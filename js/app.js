@@ -377,9 +377,16 @@ function applyFilters() {
 // ----- Validation des envois par un administrateur -----
 const isValidated = e => (e.validation || 'VALIDE') === 'VALIDE';
 function shipmentDisplayItems(items) {
-  const groups=new Map(), lots=new Map(), visible=[];
+  const groups=new Map(), lots=new Map(), mixedAP=new Map(), visible=[];
   for(const item of items) {
     const detail=item.colisage_detail, packing=detail?.ap_pack;
+    if(detail?.ap_stock_box_id){
+      const key=JSON.stringify([detail.ap_stock_box_id,detail.ap_trace?.type,Number(detail.poids_bobine)]);
+      if(!mixedAP.has(key)){const line={...item,quantite:'0',cartons:0,colisage_detail:{...detail,qte:0},boxRanges:[],_apOrders:[]};mixedAP.set(key,line);visible.push(line);}
+      const line=mixedAP.get(key);line.quantite=String(Number(line.quantite)+Number(item.quantite));line.cartons+=Number(item.cartons)||0;line.colisage_detail.qte=Number(line.quantite);
+      if(detail.ap_trace){line.boxRanges.push('De '+detail.ap_trace.first+' à '+detail.ap_trace.last);if(!line._apOrders.includes(detail.ap_trace.ap_numero))line._apOrders.push(detail.ap_trace.ap_numero);line.designation=[apProductSpec(detail.ap_trace.type)?.label,line._apOrders.join(' + '),'Carton mixte '+detail.carton_mixte].filter(Boolean).join(' · ');}
+      continue;
+    }
     if(!detail?.ap_production_id || !apProductSpec(packing?.type)) {
       if(detail?.ap_production_id||!item.reference) {visible.push(item);continue;}
       const normalize=value=>String(value||'').trim().toUpperCase();
@@ -394,6 +401,7 @@ function shipmentDisplayItems(items) {
       line.cartons+=cartonsOfItem(item);
       continue;
     }
+    if(detail?.ap_stock_box_id){visible.push(item);continue;}
     const spec=apProductSpec(packing.type), settings=apPackingSettings(packing.settings,spec);
     const key=JSON.stringify([packing.groupId||packing.orderId||packing.orderNumber||item.destinataire,item.destinataire,packing.type,settings,!!packing.settings?.regroupement_h2]);
     if(!groups.has(key)) {
@@ -446,7 +454,7 @@ function pendingCount() { return state.expeditions.filter(e => !isValidated(e)).
 
 async function preflightShipment(id) {
  const {data,error}=await state.supabase.rpc('lt_check_shipment',{p_id:id});
- if(error){toast('Contrôle indisponible : '+error.message+'. Vérifiez la migration 5.2.1.','error');return false;}
+ if(error){toast('Contrôle indisponible : '+error.message+'. Vérifiez la migration 5.3.0.','error');return false;}
  const errors=[...new Set(data?.errors||[])],warnings=[...new Set(data?.warnings||[])];
  if(errors.length){await confirmDialog('Validation impossible :\n'+errors.join('\n'),'Fermer','Retour');return false;}
  if(warnings.length&&!await confirmDialog('Points à vérifier avant le départ :\n'+warnings.join('\n')+'\nConfirmer la validation ?'))return false;
@@ -635,6 +643,7 @@ function nextNumEnvoi(dateStr) {
 }
 
 function openExpeditionModal(id) {
+  const packingEditor=document.getElementById('dispatchPackingEditor');if(packingEditor){packingEditor.dataset.signature='';packingEditor._currentRows=null;}
   if (!requireOperator()) return;
   const isEdit = !!id, exp = isEdit ? state.expeditions.find(e => e.id === id) : null;
   if (isEdit && !exp) return;
@@ -713,6 +722,7 @@ function addItemRow(item = {}) {
   tr.dataset.detail = det ? JSON.stringify(det) : '';
   if (det && det.reception_id) tr.dataset.reception = det.reception_id;
   if (det && det.mixte) tr.dataset.mixte = '1';
+  if(det?.ap_stock_box_id)tr.dataset.apStockBox=det.ap_stock_box_id;
   if (det?.ap_production_id) {
     for (const field of ['reference','categorie','designation','destinataire','unite','cartons',...(!det.ap_pack?['quantite']:[])]) {
       tr.querySelector('[data-field="'+field+'"]').readOnly = true;
@@ -759,7 +769,8 @@ function addItemRow(item = {}) {
     updateModalTotals();
   });
   tr.querySelector('[data-remove]').addEventListener('click', () => {
-    if (tr.dataset.stockBox) {
+    if(tr.dataset.apStockBox){$$('#itemsBody tr').filter(row=>row.dataset.apStockBox===tr.dataset.apStockBox).forEach(row=>row.remove());}
+    else if (tr.dataset.stockBox) {
       $$('#itemsBody tr').filter(row => row.dataset.stockBox === tr.dataset.stockBox).forEach(row => row.remove());
     } else tr.remove();
     updateModalTotals();
@@ -813,7 +824,7 @@ function regroupAPCartons(rows) {
   const groups=new Map();
   for(const row of rows) {
     const detail=getDetail(row), packing=detail?.ap_pack;
-    if(!packing?.orderId || !apProductSpec(packing.type)) continue;
+    if(detail?.ap_stock_box_id || !packing?.orderId || !apProductSpec(packing.type)) continue;
     const key=JSON.stringify([packing.groupId||packing.orderId,packing.type,apPackingSettings(packing.settings,apProductSpec(packing.type))]);
     if(!groups.has(key)) groups.set(key,[]);
     groups.get(key).push({row,detail,packing});
@@ -860,7 +871,7 @@ function regroupReferenceCartons(rows) {
   const groups=new Map();
   for(const row of rows) {
     const detail=getDetail(row);
-    if(!detail?.stock_par_reference||detail.manual||!detail.qpc||!detail.type_carton) continue;
+    if(!detail?.stock_par_reference||detail.dispatch_plan||detail.manual||!detail.qpc||!detail.type_carton) continue;
     const field=name=>row.querySelector('[data-field="'+name+'"]').value;
     if(!field('reference')) continue;
     const key=JSON.stringify([field('reference'),field('destinataire'),field('unite'),
@@ -887,12 +898,13 @@ function updateModalTotals() {
   renderAPCartonSummary(rows);
   const mixed = new Set();
   rows.forEach(tr => {
-    if (tr.dataset.mixte === '1') { mixed.add(tr.dataset.stockBox || 'historique'); return; }
+    if (tr.dataset.mixte === '1') { mixed.add(tr.dataset.stockBox || tr.dataset.apStockBox || 'historique'); return; }
     total += cartonsOfItem({cartons:tr.querySelector('[data-field="cartons"]').value});
   });
   total += mixed.size;
   $('#modalTotal').textContent = `Total : ${total} carton(s)` + (mixed.size ? ` (dont ${mixed.size} mixte(s))` : '');
   $('#itemsCount').textContent = `${rows.length}`;
+  if(typeof renderDispatchPacking==='function')renderDispatchPacking();
 }
 function collectItems() {
   const mixed = new Set();
@@ -901,7 +913,7 @@ function collectItems() {
     const d = getDetail(tr), mixte = !!(d && d.mixte);
     let cartons = cartonsOfItem({cartons:get('cartons')});
     if (mixte) {
-      const key = tr.dataset.stockBox || 'historique';
+      const key = tr.dataset.stockBox || d.ap_stock_box_id || 'historique';
       cartons = mixed.has(key) ? 0 : 1;
       mixed.add(key);
       d.qte = parseInt(digitsOnly(get('quantite')), 10) || 0;
@@ -931,17 +943,15 @@ async function saveExpeditionOnce() {
     if(!items.length)return;
   }
   if (!items.length) return toast("Ajoutez un article ou importez une commande avant d’enregistrer.", "error");
+  if(typeof validateDispatchPlans==='function'){const error=validateDispatchPlans(items);if(error)return toast(error,'warning');}
   const badQty = firstBadQuantity();
   if (badQty) { badQty.classList.add('inp-error'); badQty.focus(); return toast("Quantité invalide : saisissez un nombre entier supérieur à 0 (sans virgule).", "error"); }
   
   const limitErr = state.isAdmin ? null : await checkProductionLimits(items.filter(i => !i.colisage_detail?.stock_box_id));
   if (limitErr) return toast(limitErr, "error");
-  // carton mixte : poids estimé (carton vide + articles) <= 15 kg
-  const mix = items.filter(i => i.colisage_detail?.mixte && !i.colisage_detail.stock_box_id).map(i => ({ qte: parseQty(i.quantite), poids_bobine: i.colisage_detail.poids_bobine }));
-  if (mix.length && !state.isAdmin) {
-    const kg = window.LTColis.mixedWeight(mix, items.find(i=>i.colisage_detail?.mixte&&!i.colisage_detail.stock_box_id)?.colisage_detail.carton_mixte || 'H2');
-    if (kg > window.LTColis.MAX_CARTON_KG && !await confirmDialog(`Le carton mixte pèserait environ ${kg.toLocaleString('fr-FR')} kg (maximum ${window.LTColis.MAX_CARTON_KG} kg). Enregistrer quand même ?`)) return;
-  }
+  const mixedGroups=new Map();
+  for(const item of items){const d=item.colisage_detail;if(!d?.mixte||d.stock_box_id)continue;const key=d.ap_stock_box_id||'historique';if(!mixedGroups.has(key))mixedGroups.set(key,[]);mixedGroups.get(key).push(item);}
+  for(const group of mixedGroups.values()){const type=group[0].colisage_detail.carton_mixte||'H2';const kg=LTColis.mixedWeight(group.map(item=>({qte:Number(item.quantite),poids_bobine:item.colisage_detail.poids_bobine})),type);if(kg>15&&!await confirmDialog('Un carton mixte pèse '+kg+' kg. Vérifier et confirmer ?'))return;}
   const payload = { 
     p_id: $('#expId').value || null, 
     p_date_envoi: dateVal, 
@@ -1222,6 +1232,8 @@ async function availableAPShipmentItems(orderId, includeDraft) {
   ]);
   const byOrder=new Map(orders.map(order=>[order.id,order]));
   const packingGroups=await APGrouping.load(state.supabase);
+  const {error:expiryError}=await state.supabase.rpc('lt_expire_stock_boxes');if(expiryError)throw expiryError;
+  const boxed=await readLogiTrakRows(state.supabase,'lt_ap_stock_boxes');
   const wantedIds=orderId?APGrouping.members(orderId,packingGroups):null;
   if(orderId&&!apProductSpec(byOrder.get(orderId)?.type_produit)) throw new Error('Commande Algérie Poste introuvable ou type de produit manquant.');
   const reserved=new Map();
@@ -1231,6 +1243,7 @@ async function availableAPShipmentItems(orderId, includeDraft) {
     if(expedition.id===editingId) continue;
     for(const item of expedition.items) add(item.colisage_detail?.ap_production_id,item.quantite);
   }
+  for(const box of boxed.filter(box=>!box.expedition_id))for(const part of box.contenu)add(part.run_id,part.quantity);
   if(includeDraft) {
     for(const row of $$('#itemsBody tr')) add(getDetail(row)?.ap_production_id,row.querySelector('[data-field="quantite"]').value);
   }
@@ -1341,6 +1354,7 @@ async function openRequestedShipment() {
   const request = requestedShipment;
   if (!request) return;
   requestedShipment = null;
+  if (request.apBox) {openExpeditionModal();return importAPStockBox(request.apBox);}
   if (request.apOrder) return openAPShipment(request.apOrder);
   openExpeditionModal();
   if (request.lots) await importLotsByIds(request.lots.split(',').filter(Boolean));
@@ -1370,9 +1384,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Depuis l'accueil ou la production : envois.html?new=1 ouvre directement la page « Nouvel envoi »
   const q = new URLSearchParams(location.search);
   const isNew = q.get('new') === '1';
-  const hasLots = q.has('lots') || q.has('carton') || q.has('reception') || q.has('commande-ap');
+  const hasLots = q.has('lots') || q.has('carton') || q.has('reception') || q.has('commande-ap') || q.has('carton-ap');
   if (isNew || hasLots) {
-    requestedShipment = { lots: q.get('lots'), carton: q.get('carton'), apOrder: q.get('commande-ap'), reception: q.get('reception') };
+    requestedShipment = { lots: q.get('lots'), carton: q.get('carton'), apOrder: q.get('commande-ap'), apBox:q.get('carton-ap'), reception: q.get('reception') };
     await openRequestedShipment();
   }
   if (q.has('new') || q.has('login') || q.has('admin') || hasLots) {
@@ -1453,7 +1467,7 @@ async function checkProductionLimits(items) {
       for (const raw of data) {
         const lot = { ...raw, quantite_produite: +raw.quantite_produite, qte_par_carton: +raw.qte_par_carton || 1 };
         const label = `Lot ${lot.of_numero} (${lot.reference})`;
-        if (!lot.colisage_valide) return `${label} : le colisage n'est pas rempli. Remplissez-le dans la page Colisage avant d'expédier.`;
+
         const reserved=shippedSplit(lot.id);
         const remaining=lot.quantite_produite-reserved.n-reserved.m-reservedStockFor(lot.id);
         const requested=items.filter(item=>item.production_id===lot.id).reduce((sum,item)=>sum+parseQty(item.quantite),0);
@@ -1573,19 +1587,6 @@ function renderProdPicker() {
   open.forEach(({ lot, av }) => {
     const search = [lot.of_numero, lot.reference, lot.designation, lot.categorie, lot.type_carton, lot.matiere].join(' ').toLowerCase();
     const tot = (lot.quantite_produite - (shippedSplit(lot.id).n + shippedSplit(lot.id).m));
-    if (!lot.colisage_valide && !state.isAdmin) {
-      const qs = new URLSearchParams({ ref: lot.reference || '', cat: lot.categorie || '', des: lot.designation || '', prod: lot.id });
-      normalHtml += `<div class="pp-row panel-soft p-3 flex flex-wrap items-center gap-3" data-nocol="1" data-search="${esc(search)}" style="opacity:.85">${headOf(lot)}
-        <div class="text-[11px]" style="color:var(--text-muted)">Dispo : <b>${fmtNum(tot)}</b> ${esc(lot.unite)} • <span class="text-amber-500 font-bold">colisage à remplir</span></div></div>
-        <a href="colisage.html?${qs}" target="_blank" rel="noopener" class="btn btn-secondary"><i class="fa-solid fa-boxes-packing text-amber-500 text-xs"></i>Remplir le colisage</a></div>`;
-      return;
-    }
-    if (av.blocked) {
-      normalHtml += `<div class="pp-row panel-soft p-3 flex flex-wrap items-center gap-3" data-nocol="1" data-search="${esc(search)}" style="opacity:.85">${headOf(lot)}
-        <div class="text-[11px]" style="color:var(--text-muted)">Dispo : <b>${fmtNum(tot)}</b> ${esc(lot.unite)} • <span class="text-amber-500 font-bold">reliquat de ${window.LTColis.remainderOf(lot)} à décider</span></div></div>
-        <a href="colisage.html?prod=${encodeURIComponent(lot.id)}" target="_blank" rel="noopener" class="btn btn-secondary"><i class="fa-solid fa-circle-question text-amber-500 text-xs"></i>Décider le reliquat</a></div>`;
-      return;
-    }
     if (av.normal > 0) {
       const ref=lot.reference||lot.designation||lot.of_numero;
       if(!byReference.has(ref)) byReference.set(ref,{rows:[],clients:new Set(),totals:new Map()});
@@ -1781,7 +1782,7 @@ async function importFromProduction() {
       }
       return;
     }
-    const lot = state.production.find(l => l.id === row.dataset.id); if (!lot || (!lot.colisage_valide && !state.isAdmin)) return;
+    const lot = state.production.find(l => l.id === row.dataset.id); if (!lot) return;
     const qty = parseQty(row.querySelector('.pp-qty').value);
     if (qty < 1) return;
     if (row.classList.contains('pp-mix')) { const existing=$$('#itemsBody tr').map(getDetail).find(d=>d?.mixte&&!d.stock_box_id); picked.push({ lot, qty, mixte: true, mixedType:existing?.carton_mixte||$('#ppMixedType').value }); return; }

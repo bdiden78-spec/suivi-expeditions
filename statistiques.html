@@ -132,6 +132,13 @@
 
 
 
+    function splitProductionStats(lots,additions){return lots.flatMap(lot=>{
+      const sessions=additions.filter(a=>a.production_id===lot.id).sort((a,b)=>a.date_production.localeCompare(b.date_production));
+      const sum=sessions.reduce((n,a)=>n+Number(a.quantity),0),base=Math.max(0,Number(lot.quantite_produite)-sum);let budget=Number(lot.quantite_produite)-base;
+      const rows=base?[{...lot,quantite_produite:base}]:[];
+      for(const a of sessions){const quantity=Math.min(budget,Number(a.quantity));if(quantity>0){rows.push({...lot,date_production:a.date_production,quantite_produite:quantity});budget-=quantity;}}
+      return rows;
+    });}
     async function loadData() {
       const status = $('#statsStatus');
       status.textContent = 'Chargement des données…';
@@ -145,7 +152,7 @@
             readLogiTrakRows(client, 'lignes_expedition', 'id,expedition_id,production_id,created_at,reference,designation,categorie,destinataire,quantite'),
           ]),
           Promise.all([readLogiTrakRows(client,'ap_productions','id,commande_id,date_production,statut,quantite_imprimee'),readLogiTrakRows(client,'ap_commandes','id,client')]),
-          readLogiTrakRows(client, 'production', 'id,date_production,reference,designation,categorie,type_produit,quantite_produite'),
+          Promise.all([readLogiTrakRows(client, 'production', 'id,date_production,reference,designation,categorie,type_produit,quantite_produite'),readLogiTrakRows(client,'lt_production_additions')]),
         ]);
         if (shipments.status === 'fulfilled') state.expeditions = attachLogiTrakItems(...shipments.value);
         else { console.warn(shipments.reason); failures.push('Classements des envois indisponibles.'); }
@@ -155,7 +162,7 @@
           const clients=new Map(orders.map(order=>[order.id,order.client]));
           state.postal=runs.filter(run=>run.statut==='TERMINE').map(run=>({...run,client:clients.get(run.commande_id)}));
         } else failures.push('Top 5 Algérie Poste indisponible.');
-        if (production.status === 'fulfilled') state.production = production.value.filter(row=>LTColis.categoryId(row.categorie)!=='AP');
+        if (production.status === 'fulfilled') {const [lots,additions]=production.value;state.production=splitProductionStats(lots,additions).filter(row=>LTColis.categoryId(row.categorie)!=='AP');}
         else { console.warn(production.reason); failures.push('Production mensuelle indisponible.'); }
       } catch (error) { console.warn(error); failures.push('Connexion aux statistiques indisponible.'); }
       status.textContent = failures.join(' ');
@@ -548,7 +555,7 @@
       await loadData();
     });
   </script>
-  <script src="js/nav.js?v=5.2.1"></script>
+  <script src="js/nav.js?v=5.3.0"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

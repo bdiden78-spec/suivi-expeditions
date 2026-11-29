@@ -1,12 +1,12 @@
 /* ==========================================================
    LogiTrak — Barre d'onglets, identité visuelle et contrôles
    Palette officielle Eurequat Algérie (Bleu marine, Cyan & Orange vif)
-   Version v5.2.1 — Thème Clair Dynamique & Personnalisation
+   Version v5.3.0 — Thème Clair Dynamique & Personnalisation
    ========================================================== */
 (function () {
   'use strict';
 
-  const APP_VERSION = 'v5.2.1';
+  const APP_VERSION = 'v5.3.0';
 
   /* ---------- Identité Visuelle Immuable Eurequat Algérie ---------- */
   const BRAND_LOGO = 'assets/logitrak-eurequat.jpg';
@@ -152,15 +152,13 @@
     .sig-badge{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;color:var(--text-muted)}
     .sig-name,.sig-ver{font-weight:800;color:var(--accent)}
     .dz-dots{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin:0 .5em}
-    .dz-dots i{display:inline-block;width:15px;height:10px;transform:skewX(-14deg);border-radius:2.5px;background:var(--dot);box-shadow:0 0 0 1px var(--border-strong,#cbd5e1);transition:transform .25s cubic-bezier(0.16,1,0.3,1),box-shadow .25s cubic-bezier(0.16,1,0.3,1);animation:dzDotBreath 4s ease-in-out infinite}
-    .dz-dots i:nth-child(1){background:#006233;box-shadow:0 0 6px rgba(0,98,51,0.4),0 0 0 1px rgba(0,98,51,0.5);animation-delay:0s}
-    .dz-dots i:nth-child(2){background:#ffffff;box-shadow:0 0 6px rgba(15,23,42,0.15),0 0 0 1px #cbd5e1;animation-delay:.35s}
-    .dz-dots i:nth-child(3){background:#d21034;box-shadow:0 0 6px rgba(210,16,52,0.4),0 0 0 1px rgba(210,16,52,0.5);animation-delay:.7s}
+    .dz-dots i{display:inline-block;width:15px;height:10px;box-sizing:border-box;transform:skewX(-14deg);border-radius:2.5px;border:1px solid #38bdf8;background:var(--dot);box-shadow:0 1px 3px rgba(56,189,248,.25);transition:transform .25s,box-shadow .25s;animation:dzDotBreath 4s ease-in-out infinite}
+    .dz-dots i:nth-child(1){background:#006233;animation-delay:0s}
+    .dz-dots i:nth-child(2){background:#d21034;animation-delay:.35s}
+    .dz-dots i:nth-child(3){background:#fff;animation-delay:.7s}
     @keyframes dzDotBreath{0%,100%{transform:skewX(-14deg) scale(1)}50%{transform:skewX(-14deg) scale(1.18) translateY(-1px);filter:brightness(1.15)}}
     .sig-badge:hover .dz-dots i{transform:skewX(-14deg) scale(1.22) translateY(-2px)}
-    .sig-badge:hover .dz-dots i:nth-child(1){box-shadow:0 0 12px rgba(0,98,51,0.65),0 0 0 1px #006233}
-    .sig-badge:hover .dz-dots i:nth-child(2){box-shadow:0 0 10px rgba(15,23,42,0.25),0 0 0 1px #94a3b8}
-    .sig-badge:hover .dz-dots i:nth-child(3){box-shadow:0 0 12px rgba(210,16,52,0.65),0 0 0 1px #d21034}
+    .sig-badge:hover .dz-dots i{border-color:#38bdf8;box-shadow:0 0 6px rgba(56,189,248,.4)}
     @media print{.nav-bar,#appFooter{display:none !important}}
 
     /* Dropdown Profil Opérateur */
@@ -301,7 +299,7 @@
     const ft = document.createElement('footer');
     ft.id = 'appFooter'; ft.className = 'no-print';
     ft.innerHTML = '<p style="font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--text-muted)">LogiTrak • Eurequat Algérie • Usine Tlemcen</p>' +
-      '<p><span class="sig-badge"><span>Designed by</span> <span class="sig-name">Boumediene</span> <span>© 2026</span> <span class="sig-ver">' + APP_VERSION + '</span><span class="dz-dots" id="sigDzDots" role="button" tabindex="0" title="Cliquer pour afficher les coordonnées du propriétaire" aria-label="Informations propriétaire Boumediene"><i style="--dot:#006233"></i><i style="--dot:#fff"></i><i style="--dot:#d21034"></i></span><span>Tous droits réservés</span></span></p>';
+      '<p><span class="sig-badge"><span>Designed by</span> <span class="sig-name">Boumediene</span> <span>© 2026</span> <span class="sig-ver">' + APP_VERSION + '</span><span class="dz-dots" id="sigDzDots" role="button" tabindex="0" title="Cliquer pour afficher les coordonnées du propriétaire" aria-label="Informations propriétaire Boumediene"><i style="--dot:#006233"></i><i style="--dot:#d21034"></i><i style="--dot:#fff"></i></span><span>Tous droits réservés</span></span></p>';
     document.body.appendChild(ft);
   }
 
@@ -320,7 +318,7 @@
           <img src="assets/favicon.ico" alt="LogiTrak" width="44" height="44" style="width:44px;height:44px;object-fit:contain">
         </div>
         <div class="space-y-2">
-          <h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">v5.2.1</span></h3>
+          <h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">v5.3.0</span></h3>
           <div class="p-3.5 rounded-xl border space-y-2" style="background:var(--bg-soft);border-color:var(--border)">
             <p class="text-xs text-slate-700 font-bold">
               Contacter le propriétaire sur :
@@ -711,4 +709,4 @@
 })();
 
 (()=>{const add=()=>{const h=document.getElementById('headerActions');if(h&&!document.getElementById('operationsLink')){const a=document.createElement('a');a.id='operationsLink';a.href='operations.html';a.className='nav-btn';a.innerHTML='<i class="fa-solid fa-bell"></i><span>Suivi & alertes</span>';h.append(a);}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();
-(()=>{const src=new URL('pointrak-download.js?v=5.2.1-1',document.currentScript.src);const script=document.createElement('script');script.src=src.href;document.head.append(script);})();
+(()=>{const src=new URL('pointrak-download.js?v=5.3.0-1',document.currentScript.src);const script=document.createElement('script');script.src=src.href;document.head.append(script);})();

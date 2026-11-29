@@ -8,15 +8,19 @@ async function loadAPColisage() {
   const requested=params.get('commande-ap');
   section.classList.remove('hidden');
   try {
+    const {error:expireError}=await state.sb.rpc('lt_expire_stock_boxes');if(expireError)throw expireError;
     const [orders,runs,lines]=await Promise.all([readLogiTrakRows(state.sb,'ap_commandes'),readLogiTrakRows(state.sb,'ap_productions'),readLogiTrakRows(state.sb,'lignes_expedition','ap_production_id,quantite')]);
     let packingGroups=await APGrouping.load(state.sb);
     const reserved=new Map();
     for(const line of lines) if(line.ap_production_id) reserved.set(line.ap_production_id,(reserved.get(line.ap_production_id)||0)+Number(String(line.quantite||'').replace(/[^0-9]/g,'')||0));
     async function refreshSnapshot(){
-      const [freshOrders,freshRuns,freshLines,freshGroups]=await Promise.all([readLogiTrakRows(state.sb,'ap_commandes'),readLogiTrakRows(state.sb,'ap_productions'),readLogiTrakRows(state.sb,'lignes_expedition','ap_production_id,quantite'),APGrouping.load(state.sb)]);
+      const [freshOrders,freshRuns,freshLines,freshGroups,freshBoxes]=await Promise.all([readLogiTrakRows(state.sb,'ap_commandes'),readLogiTrakRows(state.sb,'ap_productions'),readLogiTrakRows(state.sb,'lignes_expedition','ap_production_id,quantite'),APGrouping.load(state.sb),readLogiTrakRows(state.sb,'lt_ap_stock_boxes')]);
       orders.splice(0,orders.length,...freshOrders);runs.splice(0,runs.length,...freshRuns);packingGroups=freshGroups;reserved.clear();
       for(const line of freshLines)if(line.ap_production_id)reserved.set(line.ap_production_id,(reserved.get(line.ap_production_id)||0)+Number(String(line.quantite||'').replace(/[^0-9]/g,'')||0));
+      for(const box of freshBoxes.filter(box=>!box.expedition_id))for(const part of box.contenu)reserved.set(part.run_id,(reserved.get(part.run_id)||0)+Number(part.quantity));
     }
+    const stockBoxes=await readLogiTrakRows(state.sb,'lt_ap_stock_boxes');
+    for(const box of stockBoxes.filter(box=>!box.expedition_id))for(const part of box.contenu)reserved.set(part.run_id,(reserved.get(part.run_id)||0)+Number(part.quantity));
     section.dataset.loaded='1';
     const editor=document.getElementById('apPackingEditor');
     const runSelect=editor.elements.run;

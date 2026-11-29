@@ -40,6 +40,7 @@ function printed(id) { return orderRuns(id).filter(run => APtrace.completed(run)
 function shippedForRun(runId) {
   return apState.shipments.filter(line => line.ap_production_id === runId).reduce((sum, line) => sum + Number(line.quantite || 0), 0);
 }
+function boxedForRun(id){return (apState.stockBoxes||[]).filter(box=>!box.expedition_id).reduce((sum,box)=>sum+box.contenu.filter(part=>part.run_id===id).reduce((n,part)=>n+Number(part.quantity),0),0);}
 function remainingForPrint(order) {
   return order.quantite_demandee - orderRuns(order.id).reduce((sum, run) =>
     sum + Number(run.statut === 'EN_COURS' ? run.quantite_prevue : run.quantite_imprimee), 0);
@@ -130,6 +131,8 @@ async function loadAP() {
   ]);
   apState.shipments = shipments.filter(line => line.ap_production_id);
   apState.packingGroups = await APGrouping.load(sb);
+  const {error:boxError}=await sb.rpc('lt_expire_stock_boxes');if(boxError)throw boxError;
+  apState.stockBoxes=await readLogiTrakRows(sb,'lt_ap_stock_boxes');
   apState.machines=machines;
   apState.orders = orders.sort((a, b) => b.date_commande.localeCompare(a.date_commande) || b.created_at.localeCompare(a.created_at));
   apState.runs = runs.sort((a, b) => a.date_production.localeCompare(b.date_production) || a.created_at.localeCompare(b.created_at));
@@ -401,13 +404,13 @@ function renderProductionTab() {
     const completed = apState.runs.filter(r => memberIds.includes(r.commande_id)&&APtrace.completed(r));
     if (!completed.length) continue;
     const totalProduced = completed.reduce((s, r) => s + Number(r.quantite_imprimee || 0), 0);
-    const totalShipped = completed.reduce((s, r) => s + shippedForRun(r.id), 0);
+    const totalShipped = completed.reduce((s, r) => s + shippedForRun(r.id)+boxedForRun(r.id), 0);
     const availableIds = Math.max(0, totalProduced - totalShipped);
     if (availableIds <= 0) continue;
 
     const groups=new Map();
     for(const run of completed) {
-      const remaining=Math.max(0,Number(run.quantite_imprimee)-shippedForRun(run.id));
+      const remaining=Math.max(0,Number(run.quantite_imprimee)-shippedForRun(run.id)-boxedForRun(run.id));
       if(!remaining) continue;
       const key=JSON.stringify(apPackingSettings(run,spec));
       if(!groups.has(key)) groups.set(key,{run,quantity:0});

@@ -4,6 +4,7 @@ window.APproducts = {
   N_GC: { label:'Intérieur · GC — Grand Compte', category:'NATIONAL', copies:2 },
   I_RR: { label:'International · RR', category:'INTERNATIONAL', copies:3 },
   I_CP: { label:'International · CP', category:'INTERNATIONAL', copies:3 },
+  I_2EX: { label:'International · 2 exemplaires', category:'INTERNATIONAL', copies:2 },
 };
 function apProductSpec(code) {
   const product = Object.hasOwn(APproducts, code) ? APproducts[code] : null;

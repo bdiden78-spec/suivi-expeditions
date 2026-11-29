@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.2.1-install-nexa-1">
+  <link rel="stylesheet" href="css/style.css?v=5.3.0-install-nexa-1">
 
   <style>
     .kpi{padding:16px 18px;border-radius:var(--radius);border-top:3px solid var(--accent);box-shadow:var(--shadow-card);transition:all .22s cubic-bezier(0.16,1,0.3,1)}
@@ -97,8 +97,8 @@ html[data-production-view="recept"] .page-heading h2::after{content:"Réceptions
 html[data-production-view="stock"] .page-heading p,
 html[data-production-view="recept"] .page-heading p{display:none}
 </style>
-<script src="js/pwa.js?v=5.2.1-install-nexa-1"></script>
-</head>
+<script src="js/pwa.js?v=5.3.0-install-nexa-1"></script>
+<style>#ribbonDropFields[hidden]{display:none!important}</style></head>
 <body data-production-section="fab" data-module="production" class="min-h-screen flex flex-col antialiased">
 
   <header class="app-header relative z-30 no-print">
@@ -194,7 +194,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
             <div><label class="lbl" for="fClient">Client</label><input id="fClient" value="STOCK" class="inp input-uppercase" list="prodClients" placeholder="STOCK" autocomplete="off"><datalist id="prodClients"></datalist></div>
             <div class="col-span-2 lg:col-span-4 panel-soft p-3"><div class="flex items-center justify-between gap-2 mb-2"><label class="lbl" for="fLot">Numéros de lot — facultatif</label><button type="button" class="btn btn-secondary" onclick="addProductBatch()">+ Ajouter un n° de lot</button></div><div id="productBatchRows" class="space-y-2"></div><p id="productBatchInfo" class="text-xs mt-2" role="status"></p></div>
             <!-- Colisage de la référence : rempli automatiquement depuis la page Colisage -->
-            <div id="colisInfo" class="col-span-2 lg:col-span-4 px-4 py-3 rounded-xl text-xs" style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);color:var(--text-muted)"></div>
+            <div id="ribbonDropFields" hidden class="col-span-2 lg:col-span-4 grid grid-cols-2 gap-3"><label class="lbl">Laize du jumbo utilisé (mm) — facultatif<input id="fRibbonWidth" type="number" min="0" step="0.01" class="inp" oninput="recalcDropsAndLinear()"></label><label class="lbl">Bobines filles par drop — facultatif<input id="fRibbonDrops" type="number" min="1" step="1" class="inp" oninput="recalcDropsAndLinear()"></label></div><div id="colisInfo" class="col-span-2 lg:col-span-4 px-4 py-3 rounded-xl text-xs" style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);color:var(--text-muted)"></div>
 
             <!-- Calculateur Découpe & Drops (Outillage & Bobine Mère) -->
             <details id="cuttingBox" class="col-span-2 lg:col-span-4 p-4 rounded-xl border space-y-3" style="background:rgba(99,102,241,.03);border-color:rgba(99,102,241,.25)"><summary class="font-bold cursor-pointer">Calculateur de bobines mères — facultatif</summary>
@@ -305,7 +305,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
                   <th class="p-3 pl-5">OF / Date</th>
                   <th class="p-3">Produit &amp; Spécifications</th>
                   <th class="p-3 text-right">Produit</th>
-                  <th class="p-3 text-center">Colisage (Cartons)</th>
+                  <th class="p-3 text-center">Colisage à l’envoi</th>
                   <th class="p-3 text-right">Expédié</th>
                   <th class="p-3 text-right">Reste</th>
                   <th class="p-3">Statut</th>
@@ -325,7 +325,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
           <div class="panel kpi" style="border-top-color:var(--accent)"><small>Références Actives</small><b id="kStockRefs" class="text-indigo-400">0</b></div>
           <div class="panel kpi" style="border-top-color:var(--success)"><small>Stock Disponible Réel</small><b id="kStockDispo" class="text-emerald-500">0</b></div>
           <div class="panel kpi" style="border-top-color:var(--warning)"><small>Stock Réservé en cours</small><b id="kStockReserve" class="text-amber-500">0</b></div>
-          <div class="panel kpi" style="border-top-color:var(--info)"><small>Cartons Prêts (Estimés)</small><b id="kStockCartons">0</b></div>
+          <div class="panel kpi" style="border-top-color:var(--info)"><small>Cartons estimés (non affectés)</small><b id="kStockCartons">0</b></div>
         </section>
 
         <!-- Filtres et Actions du Stock -->
@@ -384,7 +384,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
                   <th class="p-3">Désignation &amp; Catégorie</th>
                   <th class="p-3 text-center">Unité</th>
                   <th class="p-3 text-right text-sky-600">Stock Disponible</th>
-                  <th class="p-3 text-center">Cartons Prêts</th>
+                  <th class="p-3 text-center">Cartons estimés</th>
                   <th class="p-3 text-right text-amber-500">Réservé (BL)</th>
                   <th class="p-3 text-right">Total Produit</th>
                   <th class="p-3 text-center">Commandes / OFs</th>
@@ -923,6 +923,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       refreshLabels();
       renderColisInfo();
       updateProductBatchInfo();
+      document.getElementById('ribbonDropFields').hidden=type!=='RUBAN';
     }
 
     /* ----- Ordre de fabrication verrouillé : MOyymm-xxxx ----- */
@@ -1192,25 +1193,36 @@ html[data-production-view="recept"] .page-heading p{display:none}
       const width=Number(match[1].replace(',','.')),height=Number(match[2].replace(',','.'));
       return width>0&&height>0?{width,height}:null;
     }
+    function productionDropInfo(lot,plaques){
+      const cat=typeFromCat(lot.categorie),rfid=productReference(lot.reference,lot.categorie).rfid&&cat==='ETIQUETTE';
+      const plaque=plaques.find(p=>p.id===lot.plaque_id);
+      const perDrop=rfid?1:cat==='RUBAN'?(lot.drop_mode==='TTR_MANUEL'?Number(lot.bobines_par_drop)||null:null):(plaque?Number(plaque.nb_poses_front)||null:null);
+      if(!perDrop)return null;const qty=Number(lot.quantite_produite)||0,unit=String(lot.unite||'').toUpperCase();const coils=/^(ID|ETQ|ETIQUETTES?)$/.test(unit)?Math.ceil(qty/(Number(lot.etq_par_bobine)||1000)):qty;
+      return {perDrop,drops:Math.ceil(coils/perDrop)};
+    }
     function recalcDropsAndLinear() {
       const plqId = $('#fPlaque')?.value;
       const bobId = $('#fBobineMere')?.value;
       const plaque = state.plaques.find(p => p.id === plqId);
       const bobine = state.bobines.find(b => b.id === bobId);
 
-      const qty = intOf($('#fTarget')?.value) || 0;
+      const qty = intOf($('#fQty')?.value) || 0;
       const ref = up('#fRef');
       const fiche = ficheOf(ref);
 
       // 1. Bobines par drop = poses de front de la plaque
-      const poses = Math.max(1,intOf($('#fCalcPoses').value)||1);
+      const traits=productReference(up('#fRef'),$('#fCat').value);
+      const ribbon=typeFromCat($('#fCat').value)==='RUBAN';
+      const rfid=traits.rfid&&typeFromCat($('#fCat').value)==='ETIQUETTE';
+      const poses=rfid?1:ribbon?(intOf($('#fRibbonDrops').value)||null):(plaque?Math.max(1,Number(plaque.nb_poses_front)||1):null);
+      $('#fCalcPoses').value=poses||'';$('#fCalcPoses').readOnly=true;
       const resCoilsPerDrop = $('#resCoilsPerDrop');
-      if (resCoilsPerDrop) resCoilsPerDrop.textContent = fmtNum(poses);
+      if (resCoilsPerDrop) resCoilsPerDrop.textContent = poses?fmtNum(poses):'—';
       const resPosesDetail = $('#resPosesDetail');
       if (resPosesDetail) {
         resPosesDetail.textContent = plaque
           ? `${poses} pose(s) de front • ${plaque.largeur_etiquette}x${plaque.hauteur_etiquette} mm`
-          : '1 pose par défaut (standard)';
+          : rfid?'RFID : 1 bobine par drop':ribbon?'Bobines filles par drop saisies par l’opérateur':'Sélectionnez une plaque pour calculer les drops';
       }
 
       // 2. Étiquettes par bobine fille
@@ -1228,9 +1240,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if (resTotalCoils) resTotalCoils.textContent = fmtNum(totalCoils);
 
       // 4. Nombre de drops (coupes / levées d'enrouleur)
-      const totalDrops = totalCoils > 0 ? Math.ceil(totalCoils / poses) : 0;
+      const totalDrops = poses && totalCoils > 0 ? Math.ceil(totalCoils / poses) : null;
       const resTotalDrops = $('#resTotalDrops');
-      if (resTotalDrops) resTotalDrops.textContent = fmtNum(totalDrops);
+      if (resTotalDrops) resTotalDrops.textContent = totalDrops===null?'—':fmtNum(totalDrops);
 
       // 5. Linéaire par bobine fille
       const cut=parseCut($('#fCut').value);
@@ -1245,7 +1257,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
       // 6. Linéaire brut consommé sur la bobine mère
       const gachePct = Math.max(0,Number($('#fGachePct').value)||0);
-      const usefulLinear = totalDrops * lenPerCoil;
+      const usefulLinear = (totalDrops||0) * lenPerCoil;
       const totalLinear = Math.round(usefulLinear * (1 + gachePct / 100));
       const resTotalLinear = $('#resTotalLinear');
       if (resTotalLinear) resTotalLinear.textContent = fmtNum(totalLinear) + ' m';
@@ -1268,6 +1280,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       }
 
       return {
+        drop_mode: poses?(rfid?'RFID':ribbon?'TTR_MANUEL':'PLAQUE'):null,
         plaque_id: plqId || null,
         bobine_mere_id: bobId || null,
         nb_poses_front: poses,
@@ -1347,9 +1360,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if (!info) return;
       info.textContent = 'Les quantités produites sont ajoutées au stock par référence. Le choix des cartons se fait lors de la préparation de l’envoi.';
     }
-    function productBatchPrefix(){
+    function productBatchPrefix(dateOverride){
       const category=String($('#fCat').value||'').toUpperCase(),ref=String($('#fRef').value||'').toUpperCase();
-      const year=String($('#fDate').value||logitrakToday()).slice(2,4);
+      const year=String(dateOverride||$('#fDate').value||logitrakToday()).slice(2,4);
       if(category.includes('PVC')||ref.startsWith('PVC'))return 'CL'+year+'-';
       if(category.includes('RFID'))return 'RFL'+year+'-';
       if(category.includes('RUBAN')||category.includes('TTR'))return 'RL'+year+'-';
@@ -1357,10 +1370,10 @@ html[data-production-view="recept"] .page-heading p{display:none}
       return '';
     }
     function refreshProductBatchPrefixes(){
-      const prefix=productBatchPrefix();
       document.querySelectorAll('#productBatchRows > div').forEach(row=>{
         const number=row.querySelector('[data-batch="number"]');
         const badge=row.querySelector('[data-batch="prefix"]');
+        const prefix=productBatchPrefix(row.dataset.batchDate);
         if(!number||!badge)return;
         const match=number.value.match(/^(?:RFL|EL|RL|CL)[0-9]{2}-([0-9]{4})$/);
         if(prefix&&match)number.value=match[1];
@@ -1371,7 +1384,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
     }
     function addProductBatch(value = {}) {
       const box=document.getElementById('productBatchRows');
-      const row=document.createElement('div');row.className='flex flex-wrap items-center gap-2';
+      const row=document.createElement('div');row.className='flex flex-wrap items-center gap-2';if(value.date_production)row.dataset.batchDate=value.date_production;
       const number=document.createElement('input');number.type='text';number.className='inp font-mono-code flex-1';number.dataset.batch='number';number.placeholder='N° de lot';number.maxLength=100;number.value=value.numero||'';number.setAttribute('aria-label','Numéro de lot');
       const quantity=document.createElement('input');quantity.type='number';quantity.min='1';quantity.max='2147483647';quantity.step='1';quantity.className='inp text-right font-mono-code';quantity.style.width='180px';quantity.dataset.batch='quantity';quantity.placeholder='Quantité (facultative)';quantity.value=value.quantite??'';quantity.setAttribute('aria-label','Quantité de ce lot');
       const prefix=document.createElement('span');prefix.dataset.batch='prefix';prefix.className='font-mono-code font-bold';
@@ -1385,7 +1398,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       const values=[],seen=new Set();let assigned=0;
       for(const row of document.querySelectorAll('#productBatchRows > div')){
         const suffix=row.querySelector('[data-batch="number"]').value.trim().toUpperCase();
-        const prefix=productBatchPrefix();
+        const prefix=productBatchPrefix(row.dataset.batchDate);
         const numero=suffix?(prefix+suffix):'';
         const raw=row.querySelector('[data-batch="quantity"]').value.trim();
         if(!numero&&!raw)continue;
@@ -1394,14 +1407,14 @@ html[data-production-view="recept"] .page-heading p{display:none}
         if(seen.has(numero))throw Error('Le numéro de lot '+numero+' est saisi deux fois. Regroupez ses quantités.');
         seen.add(numero);const quantite=raw===''?null:Number(raw);
         if(quantite!==null&&(!Number.isSafeInteger(quantite)||quantite<1||quantite>2147483647))throw Error('La quantité du lot '+numero+' doit être un entier positif.');
-        assigned+=quantite||0;values.push({numero,quantite});
+        assigned+=quantite||0;values.push({numero,quantite,date_production:row.dataset.batchDate||$('#fDate').value});
       }
       if(assigned>qty)throw Error('Les quantités des lots ('+assigned+') dépassent la quantité produite ou ajoutée ('+qty+').');
       return values;
     }
     function setProductBatches(lot) {
       document.getElementById('productBatchRows').replaceChildren();
-      const batches=Array.isArray(lot?.lots_tracabilite)&&lot.lots_tracabilite.length?lot.lots_tracabilite:lot?.numero_lot?[{numero:lot.numero_lot,quantite:null}]:[{}];
+      const batches=Array.isArray(lot?.lots_tracabilite)&&lot.lots_tracabilite.length?lot.lots_tracabilite:lot?.numero_lot&&!lot?.lots_historiques?.length?[{numero:lot.numero_lot,quantite:null}]:[{}];
       batches.forEach(addProductBatch);
     }
     function updateProductBatchInfo(){
@@ -1411,7 +1424,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
       catch(error){$('#productBatchInfo').textContent=error.message;$('#productBatchInfo').style.color='var(--danger)';}
     }
     function productBatchLabel(lot){
-      return Array.isArray(lot.lots_tracabilite)&&lot.lots_tracabilite.length?lot.lots_tracabilite.map(batch=>batch.numero+(batch.quantite!==null?' ('+fmtNum(batch.quantite)+' '+(lot.unite||'UN')+')':'')).join(' · '):lot.numero_lot||lot.id?.slice(0,8)||'—';
+      const current=Array.isArray(lot.lots_tracabilite)?lot.lots_tracabilite.map(batch=>batch.numero+(batch.quantite!==null?' ('+fmtNum(batch.quantite)+' '+(lot.unite||'UN')+')':'')):[];
+      const legacy=Array.isArray(lot.lots_historiques)?lot.lots_historiques.map(batch=>batch.numero+' (historique)'):[];
+      return [...new Set([...current,...legacy])].join(' · ')||lot.numero_lot||lot.id?.slice(0,8)||'—';
     }
     function resetForm() {
       if ($('#productionCreateEditor')) $('#productionCreateEditor').open=false;
@@ -1423,6 +1438,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       $('#fCalcGap').value=3;
       state.editId = null;
       state.resumeId = null;
+      $('#fRibbonWidth').value='';$('#fRibbonDrops').value='';
       updateResumeQuantities();
       delete $('#fClient').dataset.manual;
       ['#fRef', '#fDes', '#fQty', '#fClient', '#fLot'].forEach(s => { if ($(s)) $(s).value = ''; });
@@ -1451,6 +1467,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if ($('#productionCreateEditor')) $('#productionCreateEditor').open=true;
       state.editId = resume ? null : id;
       state.resumeId = resume ? id : null;
+      $('#fRibbonWidth').value=l.jumbo_laize_mm||'';$('#fRibbonDrops').value=l.drop_mode==='TTR_MANUEL'?(l.bobines_par_drop||''):'';
       updateResumeQuantities();
       $('#fOF').readOnly=!state.isAdmin&&(resume||!l.of_numero.endsWith('-0000'));
       $('#fOF').value = l.of_numero || '';
@@ -1498,7 +1515,12 @@ html[data-production-view="recept"] .page-heading p{display:none}
       };
     }
 
-    async function saveLot() {
+    let savingProduction=false;
+    async function saveLot(){
+      if(savingProduction)return;savingProduction=true;$('#btnSave').disabled=true;
+      try{await saveLotOnce();}finally{savingProduction=false;$('#btnSave').disabled=false;}
+    }
+    async function saveLotOnce() {
       if (!state.isOperator) return toast('Connexion opérateur requise.', 'warning');
       const of = up('#fOF'), ref = up('#fRef'), des = up('#fDes');
       const qty = intOf($('#fQty').value);
@@ -1524,6 +1546,11 @@ html[data-production-view="recept"] .page-heading p{display:none}
       
       let batches;
       try { batches=readProductBatches(qty); } catch(error) { return toast(error.message,'warning'); }
+      if(typeFromCat($('#fCat').value)==='RUBAN'){
+        const width=$('#fRibbonWidth').value.trim(),coils=$('#fRibbonDrops').value.trim();
+        if(width&&(!Number.isFinite(Number(width))||Number(width)<=0))return bad('#fRibbonWidth','La laize doit être positive lorsqu’elle est renseignée.');
+        if(coils&&(!Number.isSafeInteger(Number(coils))||Number(coils)<1||Number(coils)>2147483647))return bad('#fRibbonDrops','Saisissez un nombre entier positif de bobines filles par drop.');
+      }
       const calculated=recalcDropsAndLinear();
       const dropsData={...calculated,bobine_mere_id:null,lineaire_total_consomme_m:0};
       const core = {
@@ -1536,6 +1563,8 @@ html[data-production-view="recept"] .page-heading p{display:none}
         // Outillage découpe, drops & matière
         plaque_id: dropsData.plaque_id,
         bobine_mere_id: dropsData.bobine_mere_id,
+        jumbo_laize_mm: typeFromCat($('#fCat').value)==='RUBAN'?(Number($('#fRibbonWidth').value)||null):null,
+        drop_mode: dropsData.drop_mode,
         nb_poses_front: dropsData.nb_poses_front,
         bobines_par_drop: dropsData.bobines_par_drop,
         nb_drops: dropsData.nb_drops,
@@ -1546,7 +1575,11 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
       let savedId = state.editId, lot = null;
       try {
-        if (state.editId) {
+        if(original){
+          const {data,error}=await state.sb.rpc('lt_resume_production',{p_source:original.id,p_quantity:qty,p_date:core.date_production,p_batches:batches,p_details:core});
+          if(error)throw error;savedId=data.id;
+          toast(data.merged?'Quantité ajoutée au même stock de production.':'Reprise ajoutée : '+fmtNum(data.shipped)+' unité(s) sont déjà affectées à des envois ; leur traçabilité est conservée.','success');
+        } else if (state.editId) {
           lot = state.lots.find(x => x.id === state.editId);
           if (lot && !canModifyLot(lot)) return toast(LOCK_MSG, 'error');
           if (lot && qty < shippedOf(lot)) return bad('#fQty', `Déjà ${fmtNum(shippedOf(lot))} expédiés : la quantité produite ne peut pas être inférieure.`);
@@ -1565,8 +1598,10 @@ html[data-production-view="recept"] .page-heading p{display:none}
           }
           upd.gabarit=core.gabarit;upd.dim_produit=core.dim_produit;
           if(traits.packet) upd.cartes_par_paquet=traits.packet;
-          const { error } = await state.sb.from('production').update(upd).eq('id', state.editId);
+          Object.assign(upd,{nb_cartons_total:0,qte_carton_partiel:0,qte_reliquat:0,reliquat_mode:'',reliquat_carton:''});
+          const { data:changed, error } = await state.sb.from('production').update(upd).eq('id', state.editId).select('id').maybeSingle();
           if (error) throw error;
+          if(!changed)throw new Error('Ce lot a changé ou a été regroupé. Actualisez la liste avant de le modifier.');
           toast('Lot de production modifié.', 'success');
         } else {
           const row = { ...core, created_by: state.username };
@@ -1578,6 +1613,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
           }
           row.gabarit=core.gabarit;row.dim_produit=core.dim_produit;
           if(traits.packet) row.cartes_par_paquet=traits.packet;
+          Object.assign(row,{nb_cartons_total:0,qte_carton_partiel:0,qte_reliquat:0,reliquat_mode:'',reliquat_carton:''});
           const { data, error } = await state.sb.from('production').insert(row).select('id').single();
           if (error) throw error;
           savedId = data?.id;
@@ -1615,12 +1651,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       render();
 
       const saved = state.lots.find(x => x.id === savedId);
-      if (ref && !fiche && savedId && !saved?.colisage_valide) {
-        // Nouvelle référence : le colisage doit être rempli
-        const go = await confirmDialog(`Nouvelle référence ${ref} : son colisage n'existe pas encore. Voulez-vous le remplir maintenant ?`, 'Remplir le colisage', 'Plus tard');
-        if (go) { location.href = 'colisage.html?' + new URLSearchParams({ ref, cat: core.categorie, des, prod: savedId }).toString(); return; }
-        toast(`Colisage de la référence ${ref} à remplir (page Colisage) : le lot ne peut pas être expédié avant.`, 'warning');
-      }
+      toast('Production disponible en stock. Le colisage sera choisi dans l’envoi.','info');
     }
 
     async function deleteLot(id) {
@@ -1679,6 +1710,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
       const previous=previousProductionRows(lot).reduce((sum,row)=>sum+Number(row.quantite_produite||0),0);
       $('#fPreviousQty').value=fmtNum(previous)+' '+($('#fUni').value||'UN');
       $('#fResumeTotal').value=fmtNum(previous+intOf($('#fQty').value))+' '+($('#fUni').value||'UN');
+      const shipped=previousProductionRows(lot).reduce((sum,row)=>sum+shippedOf(row),0);
+      const validated=previousProductionRows(lot).reduce((sum,row)=>sum+validatedOf(row),0);
+      document.getElementById('resumeQuantityBox').querySelector('p').textContent='Déjà produit : '+fmtNum(previous)+' · Expédié (validé) : '+fmtNum(validated)+' · Réservé aux envois en préparation : '+fmtNum(shipped-validated)+' · Encore en stock : '+fmtNum(previous-shipped)+'. '+(shipped?'La reprise conserve séparément les quantités déjà affectées.':'La quantité ajoutée rejoindra le même stock ; les cartons déjà composés seront conservés.');
       $('#resumeAdminCorrection').hidden=!state.isAdmin;
       if(state.isAdmin)$('#resumePreviousLot').innerHTML=previousProductionRows(lot).map(row=>'<option value="'+esc(row.id)+'">'+esc(row.date_production)+' · '+fmtNum(row.quantite_produite)+' '+esc(row.unite||'UN')+'</option>').join('');
     }
@@ -1694,8 +1728,8 @@ html[data-production-view="recept"] .page-heading p{display:none}
       editLot(id,true);
       $('#btnSave').textContent='Enregistrer la quantité ajoutée';
       $('#fQty').value='';
-      setProductBatches(null);
       $('#fDate').value=logitrakToday();
+      setProductBatches(null);
       $('#formTitle').textContent='Reprendre l’OF '+lot.of_numero;
       refreshLabels();updateResumeQuantities();
       $('#fQty').focus();
@@ -1727,7 +1761,10 @@ html[data-production-view="recept"] .page-heading p{display:none}
         const st = rest === 0 ? '<span class="badge st-done">Épuisé</span>' : sh > 0 ? '<span class="badge st-part">Partiel</span>' : '<span class="badge st-new">À expédier</span>';
         const R = LTColis.remainderOf(l), mode = String(l.reliquat_mode || '');
         const av = availOf(l);
+        const dropInfo=productionDropInfo(l,state.plaques);
         const enCarton = stockReserved(l.id);
+        const restHtml = '<span class="font-bold text-amber-500">' + fmtNum(rest) + ' ' + esc(l.unite || 'UN') + '</span>' +
+          (enCarton > 0 ? '<div class="text-[11px]" style="color:var(--text-muted)">' + fmtNum(enCarton) + ' en carton(s) en stock</div>' : '');
         const pkAll = l.colisage_valide ? LTColis.packing({ ...l, reliquat_carton: l.reliquat_carton || l.type_carton }, l.quantite_produite) : null;
 
         const specs = [];
@@ -1739,25 +1776,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
         if (l.type_produit === 'CARTE_PVC' && l.cartes_par_paquet) specs.push(`Paquet de ${l.cartes_par_paquet} cartes`);
 
         // Colisage (cartons) et décision du reliquat
-        let colis;
-        if (!l.colisage_valide) {
-          const qs = new URLSearchParams({ ref: l.reference || '', cat: l.categorie || '', des: l.designation || '', prod: l.id });
-          colis = `<a href="colisage.html?${qs.toString()}" class="badge st-part" title="Remplir le colisage de cette référence"><i class="fa-solid fa-triangle-exclamation"></i>Colisage à remplir</a>`;
-        } else {
-          let reliq = '';
-          if (R > 0 && !mode && av.blocked) reliq = `<button type="button" class="badge st-part op-only" style="cursor:pointer" onclick="decideReliquat('${esc(l.id)}')"><i class="fa-solid fa-circle-question"></i>Reliquat de ${R} à décider</button>`;
-          else if (mode === 'STOCK' && av.mixte > 0) reliq = `<span class="badge st-part" title="Partira dans un carton mixte"><i class="fa-solid fa-warehouse"></i>${av.mixte} en vrac (carton mixte)</span>`;
-          else if (mode === 'CARTON') reliq = `<span class="badge st-new"><i class="fa-solid fa-box"></i>Reliquat ${R} → ${esc(l.reliquat_carton || l.type_carton)}</span>`;
-          colis = `<div class="font-bold text-amber-400">${pkAll ? esc(LTColis.text(pkAll.parts)) : '—'}</div>
-            <div class="text-[11px]" style="color:var(--text-muted)">${l.qte_par_carton} ${esc(l.unite)} / ${esc(l.type_carton)}${pkAll && pkAll.kg ? ' • ≈ ' + fmtKg(pkAll.kg) + ' kg' : ''}</div>
-            ${reliq ? `<div class="mt-1">${reliq}</div>` : ''}
-            ${enCarton ? `<div class="mt-1 text-xs text-indigo-400">${fmtNum(enCarton)} affectés à un carton en stock</div>` : ''}`;
-        }
-
-        const restHtml = (l.colisage_valide && mode === 'STOCK' && R > 0)
-          ? `<div class="font-extrabold text-amber-500 text-sm">${fmtNum(rest)} ${esc(l.unite)}</div><div class="text-[11px]" style="color:var(--text-muted)">dont ${fmtNum(av.mixte)} en stock</div>`
-          : `<div class="font-extrabold text-amber-500 text-sm">${fmtNum(rest)} ${esc(l.unite)}</div>`;
-
+        let colis='<span class="text-xs">À définir lors de l’envoi</span>';
         const canEdit = canModifyLot(l);
         const actionBtns = canEdit
           ? `<button class="btn-icon op-only" onclick="editLot('${esc(l.id)}')" title="Modifier"><i class="fa-solid fa-pen-to-square text-amber-400 text-xs"></i></button>
@@ -1765,7 +1784,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
           : `<button class="btn-icon op-only" onclick="toast(LOCK_MSG,'warning')" title="Délai de 24h dépassé"><i class="fa-solid fa-lock text-slate-500 text-xs"></i></button>`;
 
         // case de sélection : seulement si le lot peut partir (colisage validé, reliquat décidé, reste > 0)
-        const canShip = (l.colisage_valide || state.isAdmin) && (!av.blocked || state.isAdmin) && rest > stockReserved(l.id);
+        const canShip = rest > stockReserved(l.id);
         const why = canShip ? 'Cocher pour expédier' : rest <= 0 ? 'Lot épuisé' : rest <= enCarton ? 'Quantité affectée à un carton en stock' : !l.colisage_valide ? 'Colisage à remplir' : 'Reliquat à décider';
         const chk = `<input type="checkbox" class="chk-ship w-4 h-4 accent-indigo-500" data-id="${esc(l.id)}" ${canShip ? '' : 'disabled'} ${state.sel.has(l.id) && canShip ? 'checked' : ''} title="${esc(why)}" onchange="toggleSel('${esc(l.id)}', this.checked)">`;
 
@@ -1779,13 +1798,13 @@ html[data-production-view="recept"] .page-heading p{display:none}
           <td class="p-3">
             <div class="flex items-center gap-2">
               <span class="font-mono-code font-bold text-indigo-400">${esc(l.reference || '-')}</span>
-              ${l.colisage_valide ? '<span class="badge st-done" title="Colisage rempli"><i class="fa-solid fa-check"></i>Colisage OK</span>' : ''}
+              ${l.colisage_valide ? '<span class="badge">Paramètres de référence</span>' : ''}
             </div>
             <div class="font-semibold">${esc(l.designation || '')}</div>
             ${l.client ? '<div class="text-xs" style="color:var(--text-muted)">Client · ' + esc(l.client) + '</div>' : ''}
             ${specs.length ? `<div class="text-[11px]" style="color:var(--text-dim)">${esc(specs.join(' • '))}</div>` : ''}
-            ${l.bobines_par_drop || l.lineaire_total_consomme_m ? `<div class="mt-1 flex flex-wrap gap-1 text-[10px]">
-              <span class="badge" style="background:rgba(99,102,241,.12);color:#4338ca" title="Prévision OF : ${l.nb_drops || 0} drops de ${l.bobines_par_drop || 1} bobine(s), calculés sur la quantité à produire"><i class="fa-solid fa-shapes mr-1"></i>${l.bobines_par_drop || 1} b/drop (${l.nb_drops || 0} drops prévus / OF)</span>
+            ${dropInfo ? `<div class="mt-1 flex flex-wrap gap-1 text-[10px]">
+              <span class="badge" style="background:rgba(99,102,241,.12);color:#4338ca" title="Calcul du lot : ${dropInfo.drops} drops de ${dropInfo.perDrop} bobine(s), calculés sur la quantité produite"><i class="fa-solid fa-shapes mr-1"></i>${dropInfo.perDrop} b/drop (${dropInfo.drops} drops pour ce lot)</span>
               ${l.lineaire_total_consomme_m ? `<span class="badge" style="background:rgba(16,185,129,.12);color:#047857" title="Linéaire brut consommé"><i class="fa-solid fa-scroll mr-1"></i>${fmtNum(l.lineaire_total_consomme_m)} m</span>` : ''}
             </div>` : ''}
           </td>
@@ -2396,7 +2415,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
             <tr>
               <th>Référence</th><th>Désignation &amp; Catégorie</th><th class="text-center">Unité</th>
               <th class="text-right">Total Produit</th><th class="text-right">Expédié</th><th class="text-right">Réservé BL</th>
-              <th class="text-right">Stock Disponible</th><th class="text-center">Cartons Prêts</th><th>OFs / Lots Liés</th>
+              <th class="text-right">Stock Disponible</th><th class="text-center">Cartons estimés</th><th>OFs / Lots Liés</th>
             </tr>
           </thead>
           <tbody>
@@ -3367,7 +3386,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
     })();
   </script>
   <script src="js/scanner.js"></script>
-  <script src="js/nav.js?v=5.2.1"></script>
+  <script src="js/nav.js?v=5.3.0"></script>
   <script>
 (() => {
  const ref=document.getElementById('fRef'), category=document.getElementById('fCat'), field=document.getElementById('fInlayField');

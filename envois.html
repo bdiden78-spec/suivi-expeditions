@@ -51,7 +51,7 @@
 #shipmentFilters #searchInput{padding-left:34px}
 @media(max-width:1000px){#shipmentFilters>div:first-child{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#shipmentFilters>div:first-child{grid-template-columns:minmax(0,1fr)}#shipmentFilters>div:last-child{justify-content:flex-start}}
-</style><script src="js/pwa.js?v=5.2.1-install-nexa-1"></script>
+</style><script src="js/pwa.js?v=5.3.0-install-nexa-1"></script>
 </head>
 <body data-module="envois" class="min-h-screen flex flex-col antialiased">
 
@@ -224,6 +224,7 @@
             <button type="button" onclick="openProdPicker()" class="btn btn-secondary font-bold text-xs" title="Choisir des lots dans la production">
               <i class="fa-solid fa-industry text-amber-500 mr-1.5"></i>Importer depuis la production
             </button>
+            <button type="button" onclick="openAPStockBoxPicker()" class="btn btn-secondary">Importer un carton mixte AP</button>
             <button type="button" onclick="openAPShipmentPicker()" class="btn btn-secondary font-bold text-xs">
               <i class="fa-solid fa-envelope-open-text text-sky-500 mr-1.5"></i>Importer Algérie Poste
             </button>
@@ -505,9 +506,10 @@
   <script src="js/data-pages.js"></script>
   <script src="js/ap-calc.js"></script>
   <script src="js/ap-products.js?v=5.0.0"></script>
-  <script src="js/ap-grouping.js?v=5.2.1-fractions-1"></script>
-  <script src="js/app.js?v=5.2.1-badge24h-4"></script>
+  <script src="js/ap-grouping.js?v=5.3.0-fractions-1"></script>
+  <script src="js/app.js?v=5.3.0-badge24h-4"></script>
   <script src="js/scanner.js"></script>
-  <script src="js/nav.js?v=5.2.1"></script>
-  </body>
+  <script src="js/nav.js?v=5.3.0"></script>
+  <script src="js/dispatch-packing.js?v=5.3.0"></script>
+</body>
 </html>

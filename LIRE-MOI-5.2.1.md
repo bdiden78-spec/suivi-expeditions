@@ -25,3 +25,13 @@ Syntaxe de 52 scripts et ressources locales contrôlées. Simulations : import d
 La nouvelle migration SQL n’a pas été exécutée sur votre base depuis cette session ; vérifier l’import et l’enregistrement réels après son installation.
 
 Pour une installation complète venant d’une version antérieure à 5.2.0, suivre aussi LIRE-MOI-5.2.0.md. Les correctifs de production, lots et PoinTrak 1.4.0 sont conservés. La messagerie annulée n’est pas incluse.
+
+Correction import AP : parcours de la collection de lignes corrigé. Si une commande AP est déjà sélectionnée et que le formulaire n’a pas encore d’articles, Enregistrer termine l’import (avec confirmation du regroupement) avant de sauvegarder. Un double clic sur Enregistrer est ignoré pendant le traitement. Aucun SQL supplémentaire pour ce correctif.
+
+Complément droits des commandes AP : exécuter également sql/v521-droits-commandes-ap.sql. Le créateur peut corriger sa commande même après 24 h ; les autres opérateurs ne peuvent pas la modifier. Seul l’administrateur peut la supprimer. APN immuable ; quantité minimale égale au total déjà produit et en cours. Les droits des autres sections et des impressions restent inchangés.
+
+Validation automatique : exécuter sql/v521-validation-24h-creation.sql comme postgres. Le script active pg_cron et installe le travail logitrak-auto-validation-24h, exécuté chaque minute. Le délai est calculé sur expeditions.created_at + 24 heures, jamais sur date_envoi. L’heure de création est fixée par la base et conservée lors des modifications. Les envois déjà en attente depuis plus de 24 h seront concernés dès le prochain passage. Les envois invalides ne sont pas forcés et apparaissent dans Suivi & alertes pour l’administrateur. Un administrateur peut toujours modifier un envoi validé.
+Si un ancien travail personnalisé de validation à 8 h existe déjà dans Supabase > Cron, le désactiver pour éviter deux règles concurrentes. Le nouveau script ne supprime aucun travail indépendant déjà présent.
+La planification prend effet après exécution sur votre Supabase ; elle n’a pas été activée depuis cette session.
+
+Correction validation automatique (alias) : si la colonne raison_blocage affiche « column reference l.expedition_id is ambiguous », exécuter sql/v521-correction-validation-alias.sql comme postgres. Il remplace uniquement le contrôle défectueux puis relance les envois échus. La table finale affiche le statut courant et les éventuelles erreurs de stock restantes. Aucun fichier de l’interface n’est à remplacer pour ce correctif serveur.

@@ -7,14 +7,12 @@ function stockReserved(lotId) {
 }
 
 function stockAvailable(lot) {
-  if (!lot.colisage_valide) return 0;
-  const n = state.shippedN[lot.id] || 0;
-  const m = state.shippedM[lot.id] || 0;
-  const partial = LTColis.partialAvailable(lot, n, m);
-  return Math.max(0, partial - stockReserved(lot.id) + (Number(editingStockCarton?.contenu[lot.id]) || 0));
+  const used=(state.shippedN[lot.id]||0)+(state.shippedM[lot.id]||0);
+  return Math.max(0,Number(lot.quantite_produite)-used-stockReserved(lot.id)+(Number(editingStockCarton?.contenu[lot.id])||0));
 }
 
 async function loadStockCartons() {
+  await state.sb.rpc('lt_expire_stock_boxes');
   const { data, error } = await state.sb.from('cartons_stock').select('*').is('expedition_id', null).order('created_at');
   stockCartons = data || [];
   $('#stockNew').disabled = !!error;
