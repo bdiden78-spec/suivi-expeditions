@@ -1447,3 +1447,13 @@ body.is-operator #visitorBar   { display: none !important; }
   .dz-dots i { animation: none !important; }
 }
 
+
+/* Signature : vert, rouge, blanc, identique dans tous les thèmes. */
+.dz-dots i{border:1px solid #38bdf8!important;box-sizing:border-box;box-shadow:0 1px 3px rgba(56,189,248,.25)!important}
+.dz-dots i:nth-child(1){background:#006233!important}
+.dz-dots i:nth-child(2){background:#d21034!important}
+.dz-dots i:nth-child(3){background:#ffffff!important}
+/* Distribution Android : panneau autonome et fenêtre d’installation. */
+.logitrak-mobile-content{text-align:center}.logitrak-mobile-content h2{font-size:22px;margin:10px 0}.logitrak-mobile-content p{margin:10px 0;line-height:1.6}.logitrak-mobile-icon{display:block;margin:0 auto}.logitrak-mobile-content [data-mobile-qr]{width:240px;max-width:100%;margin:16px auto;background:white;padding:12px;border-radius:12px}.logitrak-mobile-content .logitrak-mobile-help{font-size:12px;color:var(--text-muted)}.logitrak-mobile-content [hidden]{display:none!important}
+/* Choix des applications Android : bouton unique dans l’en-tête. */
+.nos-apps-dialog h2{font-size:22px;font-weight:800;margin-bottom:8px}.nos-apps-dialog>p{margin:10px 0;line-height:1.5}.nos-apps-choices{display:grid;gap:12px;margin:18px 0}.nos-apps-choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--border-strong);border-radius:12px;padding:14px;background:var(--bg-card);color:var(--text);cursor:pointer;transition:background .2s,border-color .2s}.nos-apps-choice:hover,.nos-apps-choice:focus-visible{background:var(--bg-hover);border-color:var(--accent)}.nos-apps-choice img{width:72px;height:60px;object-fit:contain;flex-shrink:0;border-radius:8px;background:white}.nos-apps-choice strong{display:block;font-size:15px}.nos-apps-choice small{display:block;font-size:12px;color:var(--text-muted);margin-top:5px}.nos-apps-choice:disabled{opacity:.65;cursor:wait}

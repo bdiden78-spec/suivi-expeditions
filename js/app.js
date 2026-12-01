@@ -370,10 +370,22 @@ function applyFilters() {
     return true;
   });
   
-  state.expanded = new Set(state.filtered.map(e => e.id));
+  syncShipmentExpansion(state.filtered);
   render();
 }
 
+// Each shipment stays open by default for seven days after its actual creation.
+const shipmentExpansionStatus=new Map();
+function shipmentStartsExpanded(shipment,now=Date.now()){
+  const created=Date.parse(shipment.created_at);
+  return Number.isFinite(created)&&now-created<7*24*3600000;
+}
+function syncShipmentExpansion(shipments,now=Date.now()){
+  let changed=false;
+  for(const shipment of shipments){const fresh=shipmentStartsExpanded(shipment,now),old=shipmentExpansionStatus.get(shipment.id);if(old===undefined||old!==fresh){if(fresh)state.expanded.add(shipment.id);else state.expanded.delete(shipment.id);changed=true;}shipmentExpansionStatus.set(shipment.id,fresh);}
+  return changed;
+}
+if(typeof window.setInterval==='function')window.setInterval(()=>{if(!document.hidden&&syncShipmentExpansion(state.filtered))render();},60000);
 // ----- Validation des envois par un administrateur -----
 const isValidated = e => (e.validation || 'VALIDE') === 'VALIDE';
 function shipmentDisplayItems(items) {
@@ -454,7 +466,7 @@ function pendingCount() { return state.expeditions.filter(e => !isValidated(e)).
 
 async function preflightShipment(id) {
  const {data,error}=await state.supabase.rpc('lt_check_shipment',{p_id:id});
- if(error){toast('Contrôle indisponible : '+error.message+'. Vérifiez la migration 5.3.0.','error');return false;}
+ if(error){toast('Contrôle indisponible : '+error.message+'. Vérifiez la migration 5.3.4.','error');return false;}
  const errors=[...new Set(data?.errors||[])],warnings=[...new Set(data?.warnings||[])];
  if(errors.length){await confirmDialog('Validation impossible :\n'+errors.join('\n'),'Fermer','Retour');return false;}
  if(warnings.length&&!await confirmDialog('Points à vérifier avant le départ :\n'+warnings.join('\n')+'\nConfirmer la validation ?'))return false;
@@ -1041,8 +1053,9 @@ async function loadSamples() {
 }
 
 function financialRows(e) {
-  return (e.items || []).map(it => ({
+  return shipmentDisplayItems(e.items || []).map(it => ({
     reference: String(it.reference || '-').trim(),
+    categorie:String(it.categorie||'-').trim(),destinataire:String(it.destinataire||'STOCK').trim(),cartons:cartonsOfItem(it),
     designation: String(it.designation || '-').trim(),
     unite: String(it.unite || 'UN').trim(),
     quantite: fmtNum(it.quantite || 0)
@@ -1056,55 +1069,17 @@ function buildFinancialListMessage(e) {
     `N° d'envoi : ${e.numero_bl || 'Sans numéro'}`,
     `Transporteur : ${e.transporteur || 'Non renseigné'}`,
     '',
-    'Référence | Désignation | Unité | Quantité',
-    ...rows.map(r => `${r.reference} | ${r.designation} | ${r.unite} | ${r.quantite}`)
+    'Référence | Catégorie | Désignation | Destinataire | Unité | Quantité | Cartons',
+    ...rows.map(r => `${r.reference} | ${r.categorie} | ${r.designation} | ${r.destinataire} | ${r.unite} | ${r.quantite} | ${r.cartons===0?'—':r.cartons}`)
   ].join('\n');
 }
 function financialItemsTableMarkup(e) {
-  const rows = financialRows(e);
-  const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return `<table id="financialItemsTable" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:13px;color:#172033;border:1px solid #cbd5e1;">
-    <thead><tr style="background:#1d4ed8;color:#ffffff;">
-      <th scope="col" style="padding:12px 14px;text-align:left;border:1px solid #1e40af;background:#1d4ed8;color:#ffffff;font-weight:700;">Référence</th>
-      <th scope="col" style="padding:12px 14px;text-align:left;border:1px solid #1e40af;background:#1d4ed8;color:#ffffff;font-weight:700;">Désignation</th>
-      <th scope="col" style="padding:12px 14px;text-align:center;border:1px solid #1e40af;background:#1d4ed8;color:#ffffff;font-weight:700;">Unité</th>
-      <th scope="col" style="padding:12px 14px;text-align:right;border:1px solid #1e40af;background:#1d4ed8;color:#ffffff;font-weight:700;">Quantité</th>
-    </tr></thead><tbody>${rows.map((r,i)=>`<tr style="background:${i%2?'#eff6ff':'#ffffff'};">
-      <td style="padding:11px 14px;border:1px solid #cbd5e1;color:#1d4ed8;font-weight:700;">${escHtml(r.reference)}</td>
-      <td style="padding:11px 14px;border:1px solid #cbd5e1;color:#172033;font-weight:600;">${escHtml(r.designation)}</td>
-      <td style="padding:11px 14px;border:1px solid #cbd5e1;text-align:center;color:#475569;">${escHtml(r.unite)}</td>
-      <td style="padding:11px 14px;border:1px solid #cbd5e1;text-align:right;color:#0f172a;font-weight:800;">${escHtml(r.quantite)}</td>
-    </tr>`).join('')}</tbody></table>`;
+  const rows=financialRows(e),columns=[['reference','Référence'],['categorie','Catégorie'],['designation','Désignation'],['destinataire','Destinataire'],['unite','Unité'],['quantite','Quantité'],['cartons','Cartons']];
+  const total=rows.reduce((n,row)=>n+row.cartons,0);
+  return '<table id="financialItemsTable" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;color:#172033;border:1px solid #cbd5e1"><thead><tr>'+columns.map(([,label])=>'<th scope="col" style="padding:10px;border:1px solid #1e40af;background:#1d4ed8;color:white;text-align:left">'+esc(label)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,index)=>'<tr style="background:'+(index%2?'#eff6ff':'white')+'">'+columns.map(([key])=>'<td style="padding:10px;border:1px solid #cbd5e1;'+(key==='quantite'||key==='cartons'?'text-align:right;font-weight:700':'')+'">'+esc(key==='cartons'&&row[key]===0?'—':row[key])+'</td>').join('')+'</tr>').join('')+'</tbody><tfoot><tr><th colspan="6" style="padding:10px;text-align:right;border:1px solid #cbd5e1">TOTAL CARTONS</th><td style="padding:10px;text-align:right;font-weight:800;border:1px solid #cbd5e1">'+esc(total)+'</td></tr></tfoot></table>';
 }
 function financialTableMarkup(e) {
-  const rows = financialRows(e);
-  const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return `<div style="font-family:Arial,sans-serif;color:#172033;max-width:100%;">
-    <div style="padding:20px 22px;background:#102a43;color:#fff;border-radius:12px 12px 0 0;">
-      <div style="font-size:22px;font-weight:800;margin-top:8px;">Liste des articles à facturer</div>
-      <div style="font-size:13px;color:#dbeafe;margin-top:7px;">Facturation du transport · ${escHtml(fmtDate(e.date_envoi))}</div>
-    </div>
-    <table style="border-collapse:collapse;width:100%;font-size:14px;">
-      <tbody>
-        <tr style="background:#eff6ff;"><td style="padding:10px 12px;color:#475569;font-weight:700;width:150px;border:1px solid #dbeafe;">N° d'envoi</td><td style="padding:10px 12px;font-weight:700;border:1px solid #dbeafe;">${escHtml(e.numero_bl || 'Sans numéro')}</td></tr>
-        <tr style="background:#f8fafc;"><td style="padding:10px 12px;color:#475569;font-weight:700;border:1px solid #dbeafe;">Transporteur</td><td style="padding:10px 12px;font-weight:700;border:1px solid #dbeafe;">${escHtml(e.transporteur || 'Non renseigné')}</td></tr>
-      </tbody>
-    </table>
-    <table id="financialItemsTable" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:13px;margin-top:0;">
-      <thead><tr style="background:#2563eb;color:#fff;">
-        <th style="padding:13px 12px;text-align:left;border:1px solid #1d4ed8;">Référence</th>
-        <th style="padding:13px 12px;text-align:left;border:1px solid #1d4ed8;">Désignation</th>
-        <th style="padding:13px 12px;text-align:center;border:1px solid #1d4ed8;">Unité</th>
-        <th style="padding:13px 12px;text-align:right;border:1px solid #1d4ed8;">Quantité</th>
-      </tr></thead>
-      <tbody>${rows.map((r,i)=>`<tr style="background:${i%2?'#eff6ff':'#ffffff'};">
-        <td style="padding:12px;border:1px solid #dbeafe;color:#1d4ed8;font-weight:700;white-space:nowrap;">${escHtml(r.reference)}</td>
-        <td style="padding:12px;border:1px solid #dbeafe;color:#172033;font-weight:600;">${escHtml(r.designation)}</td>
-        <td style="padding:12px;border:1px solid #dbeafe;text-align:center;color:#475569;">${escHtml(r.unite)}</td>
-        <td style="padding:12px;border:1px solid #dbeafe;text-align:right;font-weight:800;color:#0f172a;">${escHtml(r.quantite)}</td>
-      </tr>`).join('')}</tbody>
-    </table>
-  </div>`;
+  return '<div style="font-family:Arial,sans-serif;color:#172033"><h2 style="margin:0 0 12px;color:#102a43">Bordereau d’expédition</h2><p><b>'+esc(e.numero_bl||'Sans numéro')+'</b> · '+esc(fmtDate(e.date_envoi))+' · Transporteur : '+esc(e.transporteur||'Non renseigné')+'</p>'+financialItemsTableMarkup(e)+'</div>';
 }
 function openFinancialSharePreview(id, channel) {
   const e = state.expeditions.find(x => x.id === id);
@@ -1205,7 +1180,7 @@ function printExpedition(id) {
   $('#printBL').textContent = e.numero_bl || 'SANS NUM'; $('#printDate').textContent = 'Date : ' + fmtDate(e.date_envoi);
   $('#printCarrier').textContent = 'Transporteur : ' + e.transporteur; $('#printObs').textContent = e.observations ? 'Note : ' + e.observations : '';
   let total = 0;
-  $('#printBody').innerHTML = shipmentDisplayItems(e.items||[]).map(it => { total += cartonsOfItem(it); return `<tr><td style="font-family:monospace;font-weight:bold">${esc(it.reference||'-')}</td><td>${esc(it.categorie||'-')}</td><td>${esc(it.designation||'-')}</td><td style="font-weight:bold">${esc(it.destinataire||'STOCK')}</td><td style="text-align:center">${esc(it.unite||'UN')}</td><td style="text-align:right">${esc(it.quantite||'0')}</td><td style="text-align:center">${esc(it.cartons ?? '1')}</td></tr>`; }).join('');
+  $('#printBody').innerHTML = shipmentDisplayItems(e.items||[]).map(it => { total += cartonsOfItem(it); return `<tr><td style="font-family:monospace;font-weight:bold">${esc(it.reference||'-')}</td><td>${esc(it.categorie||'-')}</td><td>${esc(it.designation||'-')}</td><td style="font-weight:bold">${esc(it.destinataire||'STOCK')}</td><td style="text-align:center">${esc(it.unite||'UN')}</td><td style="text-align:right">${esc(it.quantite||'0')}</td><td style="text-align:center">${cartonsOfItem(it)===0?'—':esc(it.cartons ?? '1')}</td></tr>`; }).join('');
   $('#printTotal').textContent = total; printLogiTrakDocument($('#printArea'));
 }
 function exportCSV() {

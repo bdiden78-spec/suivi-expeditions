@@ -1,0 +1,104 @@
+function defaultPlateRowGap(material){return /\bDEST(?:RUCTIBLE)?\b/.test(String(material||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase())?6:4;}
+function plateRowGap(plaque){return defaultPlateRowGap(plaque.matiere_cible||plaque.matiere);}
+function resolveProductionPlaque(lot,plaques){
+  const explicit=plaques.find(p=>p.id===lot.plaque_id);if(explicit)return explicit;
+  const cut=parseCut(lot.gabarit||lot.dim_produit||''),norm=v=>String(v||'').trim().toUpperCase();
+  const candidates=productionPlateMatches(plaques,lot.reference,cut);
+  const linked=candidates.filter(p=>(p.references_liees||[]).some(r=>norm(r)===norm(lot.reference)));
+  let pool=linked.length?linked:candidates;
+  // A width/height match is directional: 40x20 is not interchangeable with 20x40.
+  const destructible=defaultPlateRowGap(lot.matiere)===6;
+  if(destructible){const exact=pool.filter(p=>defaultPlateRowGap(p.matiere_cible)===6);if(exact.length)pool=exact;else pool=pool.filter(p=>!p.matiere_cible||p.matiere_cible==='MULTI');}
+  else pool=pool.filter(p=>defaultPlateRowGap(p.matiere_cible)!==6);
+  return pool.length===1?pool[0]:null;
+}
+function productionLabelLength(lot,plaques){
+  if(typeFromCat(lot.categorie)!=='ETIQUETTE')return null;
+  const plaque=resolveProductionPlaque(lot,plaques);if(!plaque)return null;
+  const height=Number(plaque.hauteur_etiquette),raw=plaque.entre_pose_avance,count=Number(lot.etq_par_bobine);
+  if(raw===null||raw===undefined||raw==='')return null;
+  const gap=Number(raw);if(!Number.isFinite(height)||height<=0||!Number.isFinite(gap)||gap<0||!Number.isSafeInteger(count)||count<1)return null;
+  return {plaque,height,gap,count,metres:count*(height+gap)/1000};
+}
+/* Production 5.3.4 : champs regroupés et rappel des plaques, sans abandon du brouillon. */
+function plateDescription(p){return p.code_plaque+' · '+p.largeur_etiquette+' × '+p.hauteur_etiquette+' mm · '+p.nb_poses_front+' rangée(s) · entre rangées '+plateRowGap(p)+' mm · avancement '+(p.entre_pose_avance??3)+' mm · laize utile hors marges '+(Number(p.nb_poses_front)*Number(p.largeur_etiquette)+Math.max(0,Number(p.nb_poses_front)-1)*Number(plateRowGap(p)))+' mm';}
+function productionPlateMatches(plaques,ref,cut){
+  const norm=v=>String(v||'').trim().toUpperCase();
+  return plaques.filter(p=>(!p.statut||p.statut==='EN_SERVICE')&&((p.references_liees||[]).some(r=>norm(r)===norm(ref))||(cut&&Number(p.largeur_etiquette)===cut.width&&Number(p.hauteur_etiquette)===cut.height)))
+    .sort((a,b)=>Number((b.references_liees||[]).some(r=>norm(r)===norm(ref)))-Number((a.references_liees||[]).some(r=>norm(r)===norm(ref))));
+}
+function refreshProductionPlaques(preferred){
+  const select=document.getElementById('fPlaque'),ref=document.getElementById('fRef').value.trim().toUpperCase(),cut=parseCut(document.getElementById('fCut').value);
+  const previous=preferred||select.value,candidates=productionPlateMatches(state.plaques,ref,cut);
+  select.replaceChildren(new Option(candidates.length?'— Choisir la plaque —':'— Aucune plaque liée : choisir ou créer —',''));
+  for(const p of state.plaques.filter(p=>!p.statut||p.statut==='EN_SERVICE'))select.add(new Option(plateDescription(p),p.id));
+  const linked=candidates.filter(p=>(p.references_liees||[]).some(r=>String(r).trim().toUpperCase()===ref));
+  // Several plates can share a size but have different spacing/material: do not choose arbitrarily.
+  const chosen=state.plaques.find(p=>p.id===previous&&(!p.statut||p.statut==='EN_SERVICE')&&(preferred||candidates.some(c=>c.id===p.id)));
+  select.value=chosen?.id||(linked.length===1?linked[0].id:candidates.length===1?candidates[0].id:'');
+  const p=state.plaques.find(p=>p.id===select.value),info=document.getElementById('productionPlateInfo');
+  if(info)info.textContent=p?plateDescription(p):candidates.length>1?'Plusieurs plaques correspondent : vérifiez la matière et le gap entre rangées.':'Choisissez une plaque existante ou créez-la ; les champs de production seront conservés.';
+  if(p){document.getElementById('fCalcGap').value=p.entre_pose_avance??3;document.getElementById('fCalcPoses').value=p.nb_poses_front||'';}
+  recalcDropsAndLinear();
+}
+function createPlaqueFromProduction(){
+  if(!state.isOperator)return;
+  state.plaqueReturnToProduction=true;
+  openPlaqueModal();
+}
+function syncProductionProductFields(){
+  const type=typeFromCat(document.getElementById('fCat').value),traits=productReference(document.getElementById('fRef').value,document.getElementById('fCat').value);
+  const label=type==='ETIQUETTE',ribbon=type==='RUBAN',card=type==='CARTE_PVC';
+  const source=state.lots.find(l=>l.id===state.resumeId);
+  document.getElementById('fEtqParBob').readOnly=Boolean(source&&Number(source.etq_par_bobine)>0);
+  document.getElementById('fRibbonLength').readOnly=Boolean(source&&Number(source.lineaire_par_bobine_m)>0);
+  document.getElementById('fPlaque').disabled=Boolean(source?.plaque_id);
+  document.getElementById('productionNewPlaque').hidden=Boolean(source?.plaque_id);
+  for(const [id,show] of Object.entries({productionLabelCount:label,productionRibbonLength:ribbon,productionCards:card,productionPlateField:label,productionCutField:label||type==='AUTRE',ribbonDropFields:ribbon}))document.getElementById(id).hidden=!show;
+  document.getElementById('fEtqParBob').required=label;
+  document.getElementById('fRibbonLength').required=ribbon;
+  document.getElementById('fCardsPerPack').required=card;
+  document.getElementById('fPlaque').required=label&&!traits.rfid;
+  document.getElementById('fCardsPerPack').readOnly=Boolean(traits.packet)||Boolean(state.resumeId);
+  if(traits.packet)document.getElementById('fCardsPerPack').value=traits.packet;
+  document.getElementById('productionPlateLabel').textContent=traits.rfid?'Plaque de découpe — facultative (RFID : 1 bobine/drop)':'Plaque de découpe *';
+  document.getElementById('productionProductFields').hidden=!label&&!ribbon&&!card;
+  if(ribbon)document.getElementById('fCut').required=false;
+  const info=document.getElementById('resumeIdentity');if(info&&!state.resumeId)info.textContent='OF, référence, catégorie et client';
+}
+function setProductionResumeLayout(resume){
+  document.getElementById('productionIdentity').open=!resume;
+  for(const id of ['fOF','fRef','fDes','fClient','fCut','fTarget','fEtqParBob','fRibbonLength','fCardsPerPack','fInlay','fRibbonWidth','fRibbonDrops'])document.getElementById(id).readOnly=resume;
+  for(const id of ['fCat','fUni'])document.getElementById(id).disabled=resume;
+  // A missing plate can be supplied on resume; an existing plate remains part of the production characteristics.
+  document.getElementById('productionResumePreview').hidden=!resume;
+  const admin=document.getElementById('resumeCorrectionDetails');if(admin)admin.open=false;
+}
+function setupProductionLayout(){
+  const fields=document.getElementById('productionFields');if(!fields||document.getElementById('productionIdentity'))return;
+  fields.className='production-workflow';
+  const field=id=>{let n=document.getElementById(id);while(n.parentElement!==fields&&!['cuttingBox','resumeQuantityBox'].includes(n.parentElement?.id)){if(n.parentElement?.classList.contains('production-subgrid'))break;if(n.id==='fEtqParBob'||n.id==='fPlaque')return n.parentElement;n=n.parentElement;}return n;};
+  // Capture original field containers before moving any of them.
+  const original=Object.fromEntries(['fOF','fRef','fCat','fDes','fCut','fUni','fTarget','fQty','fDate','fClient','fInlay','fEtqParBob','fPlaque'].map(id=>[id,field(id)]));
+  original.fCut.id='productionCutField';original.fEtqParBob.id='productionLabelCount';original.fPlaque.id='productionPlateField';
+  const batches=document.getElementById('productBatchRows').parentElement,calc=document.getElementById('cuttingBox'),notice=document.getElementById('colisInfo'),ribbon=document.getElementById('ribbonDropFields'),resume=document.getElementById('resumeQuantityBox');
+  const identity=document.createElement('details');identity.id='productionIdentity';identity.className='production-block';identity.open=true;
+  identity.innerHTML='<summary><b>Commande & produit</b><span id="resumeIdentity">OF, référence, catégorie et client</span></summary><div class="production-subgrid" id="productionIdentityFields"></div>';
+  const grid=identity.querySelector('.production-subgrid');for(const id of ['fOF','fRef','fCat','fDes','fUni','fClient'])grid.append(original[id]);
+  const product=document.createElement('section');product.id='productionProductFields';product.className='production-block';product.innerHTML='<h4>Caractéristiques de fabrication</h4><div class="production-subgrid" id="productionDetailsGrid"></div>';
+  const details=product.querySelector('.production-subgrid');details.append(original.fCut,original.fEtqParBob,original.fInlay);
+  const length=document.createElement('label');length.id='productionRibbonLength';length.className='lbl';length.innerHTML='Longueur du ruban (m) *<input id="fRibbonLength" class="inp" type="number" min="0.01" step="0.01" placeholder="Ex. : 300" oninput="recalcDropsAndLinear()">';details.append(length);
+  const cards=document.createElement('label');cards.id='productionCards';cards.className='lbl';cards.innerHTML='Cartes par paquet *<input id="fCardsPerPack" class="inp" type="number" min="1" step="1" value="100">';details.append(cards);
+  original.fPlaque.querySelector('label').innerHTML='<span id="productionPlateLabel">Plaque de découpe *</span>';
+  original.fPlaque.insertAdjacentHTML('beforeend','<div class="production-plate-actions"><button type="button" id="productionNewPlaque" class="btn btn-secondary" onclick="createPlaqueFromProduction()">+ Nouvelle plaque</button><small id="productionPlateInfo"></small></div>');
+  original.fPlaque.classList.add('production-wide');details.append(original.fPlaque);product.append(ribbon);
+  const quantity=document.createElement('section');quantity.className='production-block production-quantity';quantity.innerHTML='<h4>Production à enregistrer</h4><div class="production-subgrid" id="productionQuantityFields"></div><div id="productionResumePreview" hidden><p id="resumeResult" class="production-result" aria-live="polite"></p><p id="resumeStockMessage" class="production-note"></p></div>';
+  quantity.querySelector('.production-subgrid').append(original.fTarget,original.fQty,original.fDate);
+  const previous=document.getElementById('fPreviousQty'),total=document.getElementById('fResumeTotal'),admin=document.getElementById('resumeAdminCorrection');
+  resume.replaceChildren();resume.className='production-block hidden';resume.innerHTML='<h4>Avancement de la commande</h4><div class="production-metrics"><div><small>Commandé</small><b id="resumeOrdered"></b></div><label>Déjà produit</label><div><small>Expédié</small><b id="resumeSent"></b></div><div><small>Réservé</small><b id="resumePending"></b></div><div><small>Encore en stock</small><b id="resumeStock"></b></div></div>';resume.querySelector('label').append(previous);total.type='hidden';resume.append(total);
+  const adminDetails=document.createElement('details');adminDetails.id='resumeCorrectionDetails';adminDetails.innerHTML='<summary>Correction d’un lot précédent — administrateur</summary>';adminDetails.append(...admin.childNodes);admin.replaceChildren(adminDetails);resume.append(admin);
+  fields.replaceChildren(identity,resume,product,quantity,batches,notice,calc);
+  document.getElementById('fCut').addEventListener('change',()=>refreshProductionPlaques(''));
+  document.getElementById('fPlqMaterial').addEventListener('change',()=>{document.getElementById('fPlqGapFront').value=defaultPlateRowGap(document.getElementById('fPlqMaterial').value);});
+  syncProductionProductFields();
+}

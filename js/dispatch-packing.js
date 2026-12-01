@@ -1,4 +1,4 @@
-/* Colisage volontaire au moment de l’envoi, LogiTrak 5.3.0. */
+/* Colisage volontaire au moment de l’envoi, LogiTrak 5.3.4. */
 function dispatchPlanParts(quantities,type,unitKg){
  if(!['H1','H2'].includes(type)||!quantities.length||quantities.some(n=>!Number.isSafeInteger(n)||n<1))throw Error('Indiquez des quantités entières positives par carton.');
  return quantities.map(qte=>({type,nb:1,qte,poids:Math.round((LTColis.tareOf(type)+qte*unitKg)*1000)/1000}));

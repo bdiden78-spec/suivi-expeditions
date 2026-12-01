@@ -8,5 +8,5 @@ async function openPointrak(){
  try{await qrLibrary();const qr=qrcode(0,'M');qr.addData(url.href);qr.make();dialog.querySelector('[data-qr]').innerHTML=qr.createSvgTag({cellSize:6,margin:24,scalable:true});dialog.querySelector('[data-qr] svg').setAttribute('aria-label','QR code de téléchargement de Pointrak');dialog.querySelector('[data-status]').textContent='Après téléchargement, ouvrez le fichier APK pour installer l’application.';}
  catch(error){dialog.querySelector('[data-status]').textContent=error.message+' Le bouton de téléchargement reste disponible.';}
 }
-function add(){const header=document.getElementById('headerActions');if(!header||document.getElementById('pointrakDownload'))return;const b=document.createElement('button');b.id='pointrakDownload';b.type='button';b.className='nav-btn';b.title='Télécharger Pointrak pour Android par QR code';b.innerHTML='<i class="fa-solid fa-qrcode" aria-hidden="true"></i><span>Pointrak</span>';b.onclick=openPointrak;header.append(b);}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();
+window.openPointrakDownload=openPointrak;
+})();

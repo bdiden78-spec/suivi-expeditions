@@ -69,8 +69,10 @@
     let html = b.placeholder ? `<option value="">${esc(b.placeholder)}</option>` : '';
     html += list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
     if (cur && !inList) html += `<option value="${esc(cur)}">${esc(cur)} (hors liste)</option>`;
+    if(b.manage&&isAdmin)html+='<option value="__lt_manage__">⚙ Gérer les '+(b.key==='categories'?'catégories':'unités')+'…</option>';
     el.innerHTML = html;
     el.value = !cur ? (b.placeholder ? '' : list[0]) : (inList ? norm(cur) : cur);
+    b.previous=el.value;
   }
   function refreshAll() { bound.forEach(fillOne); listeners.forEach(fn => { try { fn(); } catch {} }); }
 
@@ -78,7 +80,9 @@
     const el = typeof selOrEl === 'string' ? document.querySelector(selOrEl) : selOrEl;
     if (!el) return;
     const b = { el, key, kind: el.tagName === 'DATALIST' ? 'datalist' : 'select', placeholder: (opts && opts.placeholder) || '' };
-    bound.push(b); fillOne(b);
+    b.manage=!!opts?.manage;
+    if(b.manage){el.addEventListener('change',event=>{if(el.value==='__lt_manage__'){event.stopImmediatePropagation();el.value=b.previous||'';manage(key);}else b.previous=el.value;},true);}
+    bound.push(b); fillOne(b);b.previous=el.value;
   }
   // Affecte une valeur à un <select> lié (ajoute la valeur « hors liste » si besoin, ex. anciennes données)
   function setValue(selOrEl, v) {
@@ -89,6 +93,7 @@
       const o = document.createElement('option'); o.value = v; o.textContent = v + ' (hors liste)'; el.appendChild(o);
     }
     el.value = v;
+    const binding=bound.find(b=>b.el===el);if(binding)binding.previous=v;
   }
 
   /* ----- Chargement / enregistrement (Supabase) ----- */
@@ -105,7 +110,7 @@
     } catch (e) { /* table absente ou non connecté : on garde valeurs locales / par défaut */ }
     refreshAll();
   }
-  function setAdmin(v) { isAdmin = !!v; }
+  function setAdmin(v) { isAdmin = !!v; refreshAll(); }
 
   async function save(key, list) {
     list = clean(list, key);

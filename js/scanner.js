@@ -208,11 +208,16 @@
     if (next) next.focus();
   }
 
+  function isMobileScanner(){
+    const ua=navigator.userAgent||'';
+    if(/Windows|Macintosh|Linux x86_64/i.test(ua)&&!(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1))return false;
+    return navigator.userAgentData?.mobile===true||/Android|iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
+  }
   /* ---------- Déclencheurs ---------- */
   // Un clic sur une case Référence vide ouvre le scan
   document.addEventListener('click', e => {
     const el = e.target.closest && e.target.closest('input[data-field="reference"]');
-    if (!el || running) return;
+    if (!el || running || !isMobileScanner()) return;
     if (el.value.trim() || el.dataset.manual === '1') return;
     el.blur();
     openScanner(el);

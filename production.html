@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.3.0-install-nexa-1">
+  <link rel="stylesheet" href="css/style.css?v=5.3.4-install-nexa-1">
 
   <style>
     .kpi{padding:16px 18px;border-radius:var(--radius);border-top:3px solid var(--accent);box-shadow:var(--shadow-card);transition:all .22s cubic-bezier(0.16,1,0.3,1)}
@@ -97,8 +97,8 @@ html[data-production-view="recept"] .page-heading h2::after{content:"Réceptions
 html[data-production-view="stock"] .page-heading p,
 html[data-production-view="recept"] .page-heading p{display:none}
 </style>
-<script src="js/pwa.js?v=5.3.0-install-nexa-1"></script>
-<style>#ribbonDropFields[hidden]{display:none!important}</style></head>
+<script src="js/pwa.js?v=5.3.4-install-nexa-1"></script>
+<link rel="stylesheet" href="css/production-workflow.css?v=5.3.4"><style>#ribbonDropFields[hidden]{display:none!important}</style></head>
 <body data-production-section="fab" data-module="production" class="min-h-screen flex flex-col antialiased">
 
   <header class="app-header relative z-30 no-print">
@@ -182,12 +182,12 @@ html[data-production-view="recept"] .page-heading p{display:none}
               <p class="text-xs mt-2">Le cumul déjà produit est conservé. Saisissez uniquement la nouvelle quantité dans « Quantité à ajouter ».</p>
             </div>
             <div><label class="lbl" for="fOF">Ordre de fabrication (OF) * <span style="color:var(--text-dim);font-weight:500">MOyymm-xxxx</span></label><input id="fOF" class="inp font-mono-code input-uppercase" placeholder="MO2610-0000" maxlength="11" autocomplete="off" spellcheck="false" title="Format imposé : MOyymm-xxxx (ex. MO2610-0000)"></div>
-            <div><label class="lbl" for="fRef">Référence * <span style="color:var(--text-dim);font-weight:500">(toucher = scanner)</span></label><input id="fRef" data-field="reference" class="inp font-mono-code input-uppercase" list="refList" placeholder="📷 Réf" autocomplete="off"><div id="fInlayHint" class="flex flex-wrap gap-1 mt-1" aria-live="polite"></div></div>
+            <div><label class="lbl" for="fRef">Référence * <span style="color:var(--text-dim);font-weight:500"></span></label><input id="fRef" data-field="reference" class="inp font-mono-code input-uppercase" list="refList" placeholder="Référence" autocomplete="off"><div id="fInlayHint" class="flex flex-wrap gap-1 mt-1" aria-live="polite"></div></div>
             <label id="fInlayField" hidden class="lbl">Inlay RFID<input id="fInlay" class="inp" maxlength="160"></label>
-            <div><label class="lbl" for="fCat">Catégorie * <button type="button" class="lst-btn adm-only" onclick="Listes.manage('categories')" title="Ajouter / retirer une catégorie"><i class="fa-solid fa-gear"></i></button></label><select id="fCat" class="inp font-bold"><option value="">— Choisir —</option><option value="ETIQUETTES">ETIQUETTES</option><option value="ETIQUETTES RFID">ETIQUETTES RFID</option><option value="RUBAN TTR">RUBAN TTR</option><option value="CARTE PVC">CARTE PVC</option><option value="TAG">TAG</option></select></div>
+            <div><label class="lbl" for="fCat">Catégorie *</label><select id="fCat" class="inp font-bold"><option value="">— Choisir —</option><option value="ETIQUETTES">ETIQUETTES</option><option value="ETIQUETTES RFID">ETIQUETTES RFID</option><option value="RUBAN TTR">RUBAN TTR</option><option value="CARTE PVC">CARTE PVC</option><option value="TAG">TAG</option></select></div>
             <div><label class="lbl" for="fDes">Désignation</label><input id="fDes" class="inp input-uppercase" placeholder="Ex : ETIQUETTE TT 100x150" autocomplete="off"></div>
             <div><label class="lbl" for="fCut">Découpe (largeur × hauteur, mm) *</label><input id="fCut" class="inp" placeholder="100X150" oninput="recalcDropsAndLinear()"></div>
-            <div><label class="lbl" for="fUni">Unité de comptage <button type="button" class="lst-btn adm-only" onclick="Listes.manage('unites')" title="Ajouter / retirer une unité"><i class="fa-solid fa-gear"></i></button></label><select id="fUni" class="inp font-bold"></select></div>
+            <div><label class="lbl" for="fUni">Unité de comptage</label><select id="fUni" class="inp font-bold"></select></div>
             <div><label class="lbl" id="lblTarget" for="fTarget">Quantité de la commande *</label><input id="fTarget" class="inp text-right font-mono-code font-bold" type="number" min="1" max="2147483647" step="1" placeholder="Ex : 5000" autocomplete="off"></div>
             <div><label class="lbl" id="lblQty" for="fQty">Quantité produite *</label><input id="fQty" class="inp text-right font-mono-code font-bold" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="Ex : 100" autocomplete="off" title="Nombre entier uniquement"></div>
             <div><label class="lbl" for="fDate">Date de production</label><input id="fDate" type="date" class="inp"></div>
@@ -717,18 +717,20 @@ html[data-production-view="recept"] .page-heading p{display:none}
         <input type="hidden" id="fPlqId" value="">
         <div class="grid grid-cols-2 gap-3">
           <label class="lbl">Numéro de plaque<input id="fPlqCode" class="inp" required></label>
-          <label class="lbl">Matière ciblée<select id="fPlqMaterial" class="inp" required><option>TD</option><option>TT</option><option>PP</option><option>PET</option><option value="MULTI">Multi surfaces</option></select></label>
+          <label class="lbl">Matière ciblée<select id="fPlqMaterial" class="inp" required><option>TD</option><option>TT</option><option>PP</option><option>PET</option><option>DESTRUCTIBLE</option><option value="MULTI">Multi surfaces</option></select></label>
           <label class="lbl">Gabarit — largeur × hauteur (mm)<input id="fPlqSize" class="inp" placeholder="100X150" required><small>Laize de la bobine fille = largeur.</small></label>
           <label class="lbl">Nombre de rangées<input id="fPlqPoses" class="inp" type="number" min="1" max="30" required value="1"></label>
           <label class="lbl">Gap d’avancement (mm)<input id="fPlqGapAvance" class="inp" type="number" min="0" max="50" step="0.01" required value="3"></label>
+          <label class="lbl">Gap entre rangées (mm)<input id="fPlqGapFront" class="inp" readonly aria-readonly="true" type="number" min="0" max="50" step="0.01" value="4" required><small>4 mm ; 6 mm automatiquement pour la matière destructible.</small></label>
+          <label class="lbl">Références liées<input id="fPlqRefs" class="inp input-uppercase" placeholder="Références séparées par des virgules"><small>Liaison prioritaire pour retrouver cette plaque en production.</small><div id="plqRefsSuggested"></div></label>
           <label class="lbl">Cylindre<input id="fPlqZ" class="inp" placeholder="Z96" required pattern="[Zz]?[0-9]+"></label>
         </div>
         <div hidden>
-          <input id="fPlqNom"><input id="fPlqLarg"><input id="fPlqHaut"><input id="fPlqGapFront">
+          <input id="fPlqNom"><input id="fPlqLarg"><input id="fPlqHaut">
           <select id="fPlqForme"><option>RECTANGLE</option><option>ROND</option><option>OVALE</option><option>SPECIAL</option></select>
           <input id="fPlqMachine"><input id="fPlqRack">
           <select id="fPlqStatut"><option>EN_SERVICE</option><option>AFFUTAGE</option><option>USURE</option><option>REFORME</option></select>
-          <input id="fPlqRefs"><div id="plqRefsSuggested"></div><input id="fPlqObs">
+          <input id="fPlqObs">
         </div>
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border)]">
           <button type="button" onclick="closePlaqueModal()" class="btn btn-secondary">Annuler</button>
@@ -835,6 +837,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
   <script src="js/cartons-stock.js?v=5.1.1-stock"></script>
   <script src="js/data-pages.js"></script>
   <script src="js/calendar.js"></script>
+  <script src="js/production-workflow.js?v=5.3.4"></script>
   <script>
 
     const state = { sb: null, session: null, isOperator: false, isAdmin: false, username: '',
@@ -921,6 +924,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
         if ([...$('#fUni').options].some(o => o.value === want)) $('#fUni').value = want;
       }
       refreshLabels();
+      syncProductionProductFields();
       renderColisInfo();
       updateProductBatchInfo();
       document.getElementById('ribbonDropFields').hidden=type!=='RUBAN';
@@ -1179,6 +1183,8 @@ html[data-production-view="recept"] .page-heading p{display:none}
         $('#fCut').value=plaque.largeur_etiquette+'X'+plaque.hauteur_etiquette;
         $('#fCalcPoses').value=plaque.nb_poses_front||1;
         $('#fCalcGap').value=plaque.entre_pose_avance??3;
+        $('#productionPlateInfo').textContent=plateDescription(plaque);
+        if(plaque.entre_pose_frontale===null) $('#productionPlateInfo').textContent+=' · gap entre rangées à vérifier';
       }
       recalcDropsAndLinear();
     }
@@ -1195,15 +1201,16 @@ html[data-production-view="recept"] .page-heading p{display:none}
     }
     function productionDropInfo(lot,plaques){
       const cat=typeFromCat(lot.categorie),rfid=productReference(lot.reference,lot.categorie).rfid&&cat==='ETIQUETTE';
-      const plaque=plaques.find(p=>p.id===lot.plaque_id);
-      const perDrop=rfid?1:cat==='RUBAN'?(lot.drop_mode==='TTR_MANUEL'?Number(lot.bobines_par_drop)||null:null):(plaque?Number(plaque.nb_poses_front)||null:null);
+      const plaque=resolveProductionPlaque(lot,plaques);
+      const perDrop=rfid?1:cat==='RUBAN'?(lot.drop_mode==='TTR_MANUEL'?Number(lot.bobines_par_drop)||null:null):cat==='ETIQUETTE'?(plaque?Number(plaque.nb_poses_front)||null:null):null;
       if(!perDrop)return null;const qty=Number(lot.quantite_produite)||0,unit=String(lot.unite||'').toUpperCase();const coils=/^(ID|ETQ|ETIQUETTES?)$/.test(unit)?Math.ceil(qty/(Number(lot.etq_par_bobine)||1000)):qty;
       return {perDrop,drops:Math.ceil(coils/perDrop)};
     }
     function recalcDropsAndLinear() {
       const plqId = $('#fPlaque')?.value;
       const bobId = $('#fBobineMere')?.value;
-      const plaque = state.plaques.find(p => p.id === plqId);
+      const labelType=typeFromCat($('#fCat').value)==='ETIQUETTE';
+      const plaque = labelType?state.plaques.find(p => p.id === plqId):null;
       const bobine = state.bobines.find(b => b.id === bobId);
 
       const qty = intOf($('#fQty')?.value) || 0;
@@ -1249,7 +1256,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       const hautEtq=cut?.height||0;
       const gapAvance=Math.max(0,Number($('#fCalcGap').value)||0);
       const pasM = (hautEtq + gapAvance) / 1000;
-      const lenPerCoil = Math.round(etqPerCoil * pasM * 10) / 10;
+      const lenPerCoil = ribbon ? Number($('#fRibbonLength')?.value)||0 : Math.round(etqPerCoil * pasM * 1000000) / 1000000;
       const resLengthPerCoil = $('#resLengthPerCoil');
       if (resLengthPerCoil) resLengthPerCoil.textContent = fmtNum(lenPerCoil) + ' m';
       const resAdvanceDetail = $('#resAdvanceDetail');
@@ -1281,7 +1288,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
       return {
         drop_mode: poses?(rfid?'RFID':ribbon?'TTR_MANUEL':'PLAQUE'):null,
-        plaque_id: plqId || null,
+        plaque_id: plaque?.id || null,
         bobine_mere_id: bobId || null,
         nb_poses_front: poses,
         bobines_par_drop: poses,
@@ -1294,12 +1301,12 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
     function onRefChange() {
       const known=ficheOf(up('#fRef'))||state.lots.find(lot=>String(lot.reference||'').toUpperCase()===up('#fRef'));
-      if(known) $('#fCut').value=known.gabarit||known.dim_produit||'';
+      if(known){$('#fCut').value=known.gabarit||known.dim_produit||'';$('#fRibbonLength').value=known.type_produit==='RUBAN'?(known.lineaire_par_bobine_m||''):'';$('#fCardsPerPack').value=known.cartes_par_paquet||100;}
 
-      if (state.editId) { renderColisInfo(); recalcDropsAndLinear(); return; }
+      if (state.editId) { refreshProductionPlaques(); renderColisInfo(); recalcDropsAndLinear(); return; }
       const ref = up('#fRef');
       const previous = state.lots.find(l => ref && l.reference?.toUpperCase() === ref);
-      if (!$('#fClient').dataset.manual) $('#fClient').value = previous?.client || '';
+      if (!$('#fClient').dataset.manual) $('#fClient').value = previous?.client || 'STOCK';
       const f = ficheOf(ref);
       if (f) {
         if (f.categorie) Listes.setValue('#fCat', f.categorie);
@@ -1316,32 +1323,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
         }
       }
 
-      const dimension=parseCut($('#fCut').value);
-      const candidates=dimension?state.plaques.filter(plaque=>plaque.statut==='EN_SERVICE'&&Number(plaque.largeur_etiquette)===dimension.width&&Number(plaque.hauteur_etiquette)===dimension.height):[];
-      $('#fPlaque').replaceChildren(new Option('— Plaque facultative —',''),...candidates.map(plaque=>new Option(plaque.code_plaque+' · '+(plaque.matiere_cible||'MULTI'),plaque.id)));
-      // Détection automatique de la plaque de découpe liée
-      if (ref && state.plaques && state.plaques.length) {
-        let matched = state.plaques.find(p => Array.isArray(p.references_liees) && p.references_liees.some(r => String(r || '').toUpperCase() === ref));
-        if (!matched) {
-          const dimMatch = ref.match(/(\d{2,3})[Xx](\d{2,3})/);
-          if (dimMatch) {
-            const w = parseInt(dimMatch[1], 10), h = parseInt(dimMatch[2], 10);
-            matched = state.plaques.find(p => (+p.largeur_etiquette === w && +p.hauteur_etiquette === h) || (+p.largeur_etiquette === h && +p.hauteur_etiquette === w));
-          }
-        }
-        const fPlq = $('#fPlaque');
-        const badge = $('#plaqueDetectBadge');
-        if (matched && fPlq) {
-          fPlq.value = matched.id;
-          if (badge) {
-            badge.innerHTML = `<i class="fa-solid fa-link mr-1"></i>Plaque liée : <b>${esc(matched.code_plaque)}</b> (${matched.nb_poses_front} pos/drop)`;
-            badge.classList.remove('hidden');
-          }
-        } else if (badge) {
-          badge.classList.add('hidden');
-        }
-      }
-
+      refreshProductionPlaques(known?.plaque_id);
       // Détection automatique Bobine Mère si matière connue
       const matiereRef = (f?.matiere || '').trim().toUpperCase();
       if (matiereRef && state.bobines && state.bobines.length && !$('#fBobineMere').value) {
@@ -1438,6 +1420,8 @@ html[data-production-view="recept"] .page-heading p{display:none}
       $('#fCalcGap').value=3;
       state.editId = null;
       state.resumeId = null;
+      setProductionResumeLayout(false);
+      $('#fRibbonLength').value='';$('#fCardsPerPack').value='100';
       $('#fRibbonWidth').value='';$('#fRibbonDrops').value='';
       updateResumeQuantities();
       delete $('#fClient').dataset.manual;
@@ -1467,6 +1451,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if ($('#productionCreateEditor')) $('#productionCreateEditor').open=true;
       state.editId = resume ? null : id;
       state.resumeId = resume ? id : null;
+      setProductionResumeLayout(resume);
+      $('#fRibbonLength').value=l.type_produit==='RUBAN'?(l.lineaire_par_bobine_m||''):'';
+      $('#fCardsPerPack').value=l.cartes_par_paquet||100;
       $('#fRibbonWidth').value=l.jumbo_laize_mm||'';$('#fRibbonDrops').value=l.drop_mode==='TTR_MANUEL'?(l.bobines_par_drop||''):'';
       updateResumeQuantities();
       $('#fOF').readOnly=!state.isAdmin&&(resume||!l.of_numero.endsWith('-0000'));
@@ -1488,6 +1475,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if ($('#fEtqParBob')) $('#fEtqParBob').value = l.etq_par_bobine || '';
       if ($('#fGachePct')) $('#fGachePct').value = l.gache_pourcent || '3.0';
       applyCategoryUI(false);
+      refreshProductionPlaques(l.plaque_id||resolveProductionPlaque(l,state.plaques)?.id);
       recalcDropsAndLinear();
       $('#formTitle').innerHTML = '<i class="fa-solid fa-pen text-amber-500 mr-2"></i>Modifier le lot ' + esc(l.of_numero);
       $('#btnSave').innerHTML = '<i class="fa-solid fa-floppy-disk"></i>Enregistrer les modifications';
@@ -1530,7 +1518,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if (!$('#fCat').value) return bad('#fCat', 'Choisissez une catégorie.');
       if (!ref) return bad('#fRef','La référence est obligatoire.');
       if (!des) return bad('#fDes','La désignation est obligatoire.');
-      if (!parseCut($('#fCut').value)) return bad('#fCut','Saisissez la découpe largeur X hauteur, par exemple 100X150.');
+      if (typeFromCat($('#fCat').value)==='ETIQUETTE' && !parseCut($('#fCut').value)) return bad('#fCut','Saisissez la découpe largeur X hauteur, par exemple 100X150.');
       if (!$('#fDate').value) return bad('#fDate','La date est obligatoire.');
       if (!$('#fUni').value) return bad('#fUni', "L'unité de comptage est obligatoire.");
       const original=state.lots.find(l=>l.id===state.resumeId);
@@ -1553,7 +1541,14 @@ html[data-production-view="recept"] .page-heading p{display:none}
       }
       const calculated=recalcDropsAndLinear();
       const dropsData={...calculated,bobine_mere_id:null,lineaire_total_consomme_m:0};
+      const type=typeFromCat($('#fCat').value), isLabel=type==='ETIQUETTE';
+      if(isLabel&&!traits.rfid&&!$('#fPlaque').value)return bad('#fPlaque','Sélectionnez une plaque existante ou créez-en une sans quitter cette production.');
+      if(isLabel&&(!Number.isSafeInteger(Number($('#fEtqParBob').value))||Number($('#fEtqParBob').value)<1))return bad('#fEtqParBob','Saisissez le nombre d’étiquettes par bobine.');
+      if(type==='RUBAN'&&(!(Number($('#fRibbonLength').value)>0)||!Number.isFinite(Number($('#fRibbonLength').value))))return bad('#fRibbonLength','Saisissez la longueur du ruban en mètres.');
+      if(type==='CARTE_PVC'&&(!Number.isSafeInteger(Number($('#fCardsPerPack').value))||Number($('#fCardsPerPack').value)<1))return bad('#fCardsPerPack','Saisissez le nombre de cartes par paquet.');
       const core = {
+        etq_par_bobine:isLabel?Number($('#fEtqParBob').value):0,
+        cartes_par_paquet:type==='CARTE_PVC'?Number($('#fCardsPerPack').value):100,
         inlay:traits.rfid?inlay:'',
         of_numero: of, reference: ref, categorie: up('#fCat'), designation: des, client: up('#fClient')||'STOCK', gabarit:$('#fCut').value.trim().toUpperCase(), dim_produit:$('#fCut').value.trim().toUpperCase(),
         numero_lot: batches.map(batch=>batch.numero).join(' · '), lots_tracabilite: batches,
@@ -1596,6 +1591,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
             upd.qte_carton_partiel = R;
             if (R !== (lot.qte_reliquat || 0)) { upd.reliquat_mode = ''; upd.reliquat_carton = ''; upd.qte_reliquat = R; }
           }
+          Object.assign(upd,{etq_par_bobine:core.etq_par_bobine,cartes_par_paquet:core.cartes_par_paquet,lineaire_par_bobine_m:core.lineaire_par_bobine_m});
           upd.gabarit=core.gabarit;upd.dim_produit=core.dim_produit;
           if(traits.packet) upd.cartes_par_paquet=traits.packet;
           Object.assign(upd,{nb_cartons_total:0,qte_carton_partiel:0,qte_reliquat:0,reliquat_mode:'',reliquat_carton:''});
@@ -1611,6 +1607,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
             const remainder=qty%original.qte_par_carton;
             Object.assign(row,{nb_cartons_total:Math.ceil(qty/original.qte_par_carton),qte_carton_partiel:remainder,qte_reliquat:remainder,reliquat_mode:'',reliquat_carton:''});
           }
+          Object.assign(row,{etq_par_bobine:core.etq_par_bobine,cartes_par_paquet:core.cartes_par_paquet,lineaire_par_bobine_m:core.lineaire_par_bobine_m});
           row.gabarit=core.gabarit;row.dim_produit=core.dim_produit;
           if(traits.packet) row.cartes_par_paquet=traits.packet;
           Object.assign(row,{nb_cartons_total:0,qte_carton_partiel:0,qte_reliquat:0,reliquat_mode:'',reliquat_carton:''});
@@ -1706,15 +1703,17 @@ html[data-production-view="recept"] .page-heading p{display:none}
     function updateResumeQuantities() {
       const lot=state.lots.find(row=>row.id===state.resumeId);
       $('#resumeQuantityBox').classList.toggle('hidden',!lot);
-      if(!lot) return;
-      const previous=previousProductionRows(lot).reduce((sum,row)=>sum+Number(row.quantite_produite||0),0);
-      $('#fPreviousQty').value=fmtNum(previous)+' '+($('#fUni').value||'UN');
-      $('#fResumeTotal').value=fmtNum(previous+intOf($('#fQty').value))+' '+($('#fUni').value||'UN');
-      const shipped=previousProductionRows(lot).reduce((sum,row)=>sum+shippedOf(row),0);
-      const validated=previousProductionRows(lot).reduce((sum,row)=>sum+validatedOf(row),0);
-      document.getElementById('resumeQuantityBox').querySelector('p').textContent='Déjà produit : '+fmtNum(previous)+' · Expédié (validé) : '+fmtNum(validated)+' · Réservé aux envois en préparation : '+fmtNum(shipped-validated)+' · Encore en stock : '+fmtNum(previous-shipped)+'. '+(shipped?'La reprise conserve séparément les quantités déjà affectées.':'La quantité ajoutée rejoindra le même stock ; les cartons déjà composés seront conservés.');
+      if(!lot)return;
+      const rows=previousProductionRows(lot),previous=rows.reduce((n,r)=>n+Number(r.quantite_produite||0),0),sent=rows.reduce((n,r)=>n+shippedOf(r),0),validated=rows.reduce((n,r)=>n+validatedOf(r),0),added=intOf($('#fQty').value),target=Number($('#fTarget').value)||Number(lot.objectif_of)||0,unit=$('#fUni').value||'UN';
+      $('#fPreviousQty').value=fmtNum(previous)+' '+unit;
+      $('#fResumeTotal').value=fmtNum(previous+added)+' '+unit;
+      for(const [id,value] of Object.entries({resumeOrdered:target,resumeSent:validated,resumePending:sent-validated,resumeStock:Math.max(0,previous-sent)}))$('#'+id).textContent=fmtNum(value)+' '+unit;
+      $('#resumeResult').textContent='Après cet ajout : '+fmtNum(previous+added)+(target?' / '+fmtNum(target):'')+' produits'+(target?' — reste à fabriquer : '+fmtNum(Math.max(0,target-previous-added)):'');
+      $('#resumeResult').classList.toggle('production-over-target',target>0&&previous+added>target);
+      $('#resumeStockMessage').textContent=sent?'Une partie est déjà affectée à des envois : la reprise sera tracée séparément.':'L’ajout rejoint le stock existant ; les cartons déjà composés sont conservés.';
+      $('#resumeIdentity').textContent=[lot.of_numero,lot.reference,lot.designation,lot.client||'STOCK'].filter(Boolean).join(' · ');
       $('#resumeAdminCorrection').hidden=!state.isAdmin;
-      if(state.isAdmin)$('#resumePreviousLot').innerHTML=previousProductionRows(lot).map(row=>'<option value="'+esc(row.id)+'">'+esc(row.date_production)+' · '+fmtNum(row.quantite_produite)+' '+esc(row.unite||'UN')+'</option>').join('');
+      if(state.isAdmin)$('#resumePreviousLot').innerHTML=rows.map(row=>'<option value="'+esc(row.id)+'">'+esc(fmtDate(row.date_production))+' · '+fmtNum(row.quantite_produite)+' '+esc(row.unite||'UN')+'</option>').join('');
     }
     function correctPreviousProduction() {
       if(!state.isAdmin)return;
@@ -1726,7 +1725,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       const lot=state.lots.find(row=>row.id===id);
       if(!lot) return;
       editLot(id,true);
-      $('#btnSave').textContent='Enregistrer la quantité ajoutée';
+      $('#btnSave').textContent='Enregistrer la reprise';
       $('#fQty').value='';
       $('#fDate').value=logitrakToday();
       setProductBatches(null);
@@ -1773,6 +1772,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
         if (l.gabarit || l.dim_produit) specs.push(l.gabarit || l.dim_produit);
         if (l.mandrin) specs.push('Mandrin ' + l.mandrin);
         if (l.etq_par_bobine > 0) specs.push(`${fmtNum(l.etq_par_bobine)} étq/bob`);
+        const labelLength=productionLabelLength(l,state.plaques);
+        if(labelLength){specs.push('Gap d’avancement : '+fmtNum(labelLength.gap)+' mm');specs.push('Longueur : '+Number(labelLength.metres.toFixed(6)).toLocaleString('fr-FR',{maximumFractionDigits:6})+' m/bobine');}
+        if(l.type_produit==='RUBAN'&&l.lineaire_par_bobine_m)specs.push(fmtNum(l.lineaire_par_bobine_m)+' m / ruban');
         if (l.type_produit === 'CARTE_PVC' && l.cartes_par_paquet) specs.push(`Paquet de ${l.cartes_par_paquet} cartes`);
 
         // Colisage (cartons) et décision du reliquat
@@ -2773,7 +2775,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
 
     function plaqueReferencesBySize(plaque) {
-      const references=new Set();
+      const references=new Set(plaque.references_liees||[]);
       for(const product of [...Object.values(state.fiches),...state.lots]) {
         if(!product.reference) continue;
         const size=parseCut(product.gabarit||product.dim_produit||'');
@@ -2828,7 +2830,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
       tbody.innerHTML = filtered.map(p => {
         const poses = p.nb_poses_front || 1;
-        return `<tr><td class="p-3 font-mono-code font-bold">${esc(p.code_plaque)}</td><td class="p-3">${esc(p.matiere_cible==='MULTI'?'Multi surfaces':p.matiere_cible||'Multi surfaces')}</td><td class="p-3 whitespace-nowrap">${p.largeur_etiquette} × ${p.hauteur_etiquette}</td><td class="p-3">${poses}</td><td class="p-3">${Number(p.entre_pose_avance??3).toLocaleString('fr-FR',{maximumFractionDigits:2})}</td><td class="p-3">${p.developpement_z?'Z'+p.developpement_z:'—'}</td>
+        return `<tr><td class="p-3 font-mono-code font-bold">${esc(p.code_plaque)}</td><td class="p-3">${esc(p.matiere_cible==='MULTI'?'Multi surfaces':p.matiere_cible||'Multi surfaces')}</td><td class="p-3 whitespace-nowrap">${p.largeur_etiquette} × ${p.hauteur_etiquette}</td><td class="p-3">${poses}</td><td class="p-3"><div>Avancement : ${Number(p.entre_pose_avance??3).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div><div>Entre rangées : ${plateRowGap(p).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div></td><td class="p-3">${p.developpement_z?'Z'+p.developpement_z:'—'}</td>
 <td class="p-3"><div class="flex flex-wrap gap-1">${plaqueReferencesBySize(p).map(ref=>'<span class="badge font-mono-code">'+esc(ref)+'</span>').join('')||'—'}</div></td>
           <td class="p-3 pr-5 text-right whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
@@ -2874,7 +2876,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       $('#fPlqLarg').value = p ? p.largeur_etiquette : '';
       $('#fPlqHaut').value = p ? p.hauteur_etiquette : '';
       $('#fPlqPoses').value = p ? (p.nb_poses_front || 1) : 1;
-      $('#fPlqGapFront').value = p ? (p.entre_pose_frontale || 3.0) : 3.0;
+      $('#fPlqGapFront').value = defaultPlateRowGap(p?.matiere_cible||$('#fPlqMaterial').value);
       $('#fPlqGapAvance').value = p ? (p.entre_pose_avance ?? 3.0) : 3.0;
       $('#fPlqZ').value = p?.developpement_z ? 'Z'+p.developpement_z : '';
       $('#fPlqForme').value = p ? (p.forme || 'RECTANGLE') : 'RECTANGLE';
@@ -2892,6 +2894,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       }
 
       if (title) title.innerHTML = p ? `<i class="fa-solid fa-pen text-amber-500 mr-2"></i>Modifier la plaque ${esc(p.code_plaque)}` : '<i class="fa-solid fa-shapes text-indigo-500 mr-2"></i>Nouvelle Plaque de Découpe';
+      if(state.plaqueReturnToProduction){$('#fPlqSize').value=$('#fCut').value;$('#fPlqRefs').value=up('#fRef');}
       openProductionEditor('plaqueModal');
       $('#fPlqCode').focus();
     }
@@ -2907,6 +2910,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
     }
 
     function closePlaqueModal() {
+      state.plaqueReturnToProduction=false;
       closeProductionEditor();
     }
 
@@ -2923,7 +2927,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       const largeur_etiquette = parseFloat($('#fPlqLarg').value);
       const hauteur_etiquette = parseFloat($('#fPlqHaut').value);
       const nb_poses_front = Number($('#fPlqPoses').value);
-      const entre_pose_frontale = parseFloat($('#fPlqGapFront').value) || 3.0;
+      const entre_pose_frontale = Number($('#fPlqGapFront').value);
       const entre_pose_avance = Number($('#fPlqGapAvance').value);
       const developpement_z = parseInt($('#fPlqZ').value.replace(/^z/i,''),10)||0;
       const forme = $('#fPlqForme').value || 'RECTANGLE';
@@ -2938,9 +2942,11 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if (!largeur_etiquette || largeur_etiquette <= 0) return toast('Largeur étiquette invalide.', 'error');
       if (!hauteur_etiquette || hauteur_etiquette <= 0) return toast('Hauteur étiquette invalide.', 'error');
       if (!Number.isInteger(nb_poses_front)||nb_poses_front<1||nb_poses_front>30) return toast('Saisissez un nombre de rangées entier entre 1 et 30.', 'error');
+      if(!Number.isFinite(entre_pose_frontale)||entre_pose_frontale<0||entre_pose_frontale>50) return toast('Gap entre rangées invalide.','error');
       if(!Number.isFinite(entre_pose_avance)||entre_pose_avance<0||entre_pose_avance>50) return toast('Gap invalide.','error');
       if(!/^[Zz]?[0-9]+$/.test($('#fPlqZ').value)||developpement_z<1) return toast('Saisissez le cylindre, exemple Z96.','error');
 
+      let savedPlaqueId=id;
       const payload = {
         code_plaque,
         matiere_cible:$('#fPlqMaterial').value,
@@ -2967,14 +2973,17 @@ html[data-production-view="recept"] .page-heading p{display:none}
           toast('Plaque de découpe mise à jour.', 'success');
         } else {
           payload.created_by = state.username;
-          const { error } = await state.sb.from('plaques_decoupe').insert(payload);
+          const { data,error } = await state.sb.from('plaques_decoupe').insert(payload).select('id').single();
           if (error) throw error;
+          savedPlaqueId=data.id;
           toast('Nouvelle plaque enregistrée.', 'success');
         }
+        const returning=state.plaqueReturnToProduction;state.plaqueReturnToProduction=false;
         closePlaqueModal();
         await loadData();
         fillLists();
-        renderPlaquesView();
+        if(returning){refreshProductionPlaques(savedPlaqueId);onPlaqueChange();$('#productionCreateEditor').open=true;$('#fQty').focus();}
+        else renderPlaquesView();
       } catch (err) {
         toast('Erreur enregistrement plaque : ' + (err.message || err), 'error');
       }
@@ -3343,6 +3352,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       }
     }
 
+    setupProductionLayout();
     (function init() {
       const isAuth = (() => {
         try {
@@ -3377,16 +3387,16 @@ html[data-production-view="recept"] .page-heading p{display:none}
       $('#fRef').addEventListener('input', () => {
         if (!state.editId && ficheOf(up('#fRef'))) onRefChange(); else renderColisInfo();
       });
-      Listes.bind('#fCat', 'categories', { placeholder: '— Choisir —' });
-      Listes.bind('#fUni', 'unites');
+      Listes.bind('#fCat', 'categories', { placeholder: '— Choisir —', manage:true });
+      Listes.bind('#fUni', 'unites', { manage:true });
       Listes.bind('#fltStockCat', 'categories', { placeholder: 'Toutes catégories' });
       Listes.bind('#fRecCat', 'categories', { placeholder: '— Choisir —' });
       Listes.bind('#fRecUni', 'unites');
-      start();
+      start().catch(error=>{console.error('Démarrage production',error);showGate('<h3>Affichage de la production impossible</h3><p>'+esc(error.message||error)+'</p>');});
     })();
   </script>
   <script src="js/scanner.js"></script>
-  <script src="js/nav.js?v=5.3.0"></script>
+  <script src="js/nav.js?v=5.3.4"></script>
   <script>
 (() => {
  const ref=document.getElementById('fRef'), category=document.getElementById('fCat'), field=document.getElementById('fInlayField');

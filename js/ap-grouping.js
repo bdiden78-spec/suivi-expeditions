@@ -1,4 +1,4 @@
-/* Colisage volontaire de fractions Algérie Poste, LogiTrak 5.3.0. */
+/* Colisage volontaire de fractions Algérie Poste, LogiTrak 5.3.4. */
 window.APGrouping = (() => {
   const normalized = value => String(value || '').trim().replace(/\s+/g, ' ').toUpperCase();
   const number = value => String(value || '').replace(/\s/g, '');
