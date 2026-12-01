@@ -859,7 +859,7 @@ async function start() {
     const username = (session?.user?.email?.split('@')[0] || '').toLowerCase();
     apState.username = username || '';
     if (!username) { loginGate(); return; }
-    const { data, error } = await sb.from('operateurs').select('role').eq('username', username).maybeSingle();
+    const { data, error } = await getLogiTrakProfile(sb);
     if (error) throw error;
     apState.admin = data?.role === 'admin';
     apState.viewer = data?.role === 'visionnaire';

@@ -141,7 +141,7 @@ async function startMachines() {
       machineStatus.className = 'text-sm font-semibold text-amber-600';
       return;
     }
-    const role = await machineDB.from('operateurs').select('role').eq('username', username).maybeSingle();
+    const role = await getLogiTrakProfile(machineDB);
     if (role.error) throw role.error;
     if (!role.data) {
       machineStatus.textContent = 'Compte opérateur requis.';
@@ -167,18 +167,18 @@ async function startMachines() {
 /* ---------- Gestion des Comptes Utilisateurs ---------- */
 async function loadAccountSettings() {
   const form = document.querySelector('#accountEdit');
-  const { data, error } = await machineDB.from('operateurs').select('username').order('username');
+  const { data, error } = await machineDB.from('operateurs').select('username,role,site').order('username');
   if (error) throw error;
-  form.elements.current.replaceChildren(...data.map(row => new Option(row.username, row.username)));
-  const sync = () => { form.elements.username.value = form.elements.current.value; form.elements.password.value = ''; };
+  form.elements.current.replaceChildren(...data.map(row => new Option(row.username+' · '+(row.site==='ALGER'?'Siège d’Alger':'Usine Tlemcen'), row.username)));
+  const sync = () => { const row=data.find(r=>r.username===form.elements.current.value);form.elements.username.value = form.elements.current.value; form.elements.password.value = '';form.elements.role.value=row?.role||'operateur';form.elements.site.value=row?.site||'TLEMCEN';syncAccountSite(form); };
   form.elements.current.onchange = sync;
   sync();
   form.onsubmit = event => {
     event.preventDefault();
     const fields = form.elements;
     return machineAction(event.submitter, async () => {
-      const { error } = await machineDB.rpc('edit_logitrak_operator', {
-        p_current: fields.current.value, p_username: fields.username.value.trim().toLowerCase(), p_password: fields.password.value,
+      const { error } = await machineDB.rpc('save_logitrak_account', {
+        p_current: fields.current.value, p_username: fields.username.value.trim().toLowerCase(), p_password: fields.password.value,p_role:fields.role.value,p_site:fields.site.value,
       });
       fields.password.value = '';
       if (error) throw error;
@@ -192,14 +192,16 @@ document.querySelector('#accountCreate').onsubmit = event => {
   if (!machineAdmin) return;
   const form = event.currentTarget, fields = form.elements;
   return machineAction(event.submitter, async () => {
-    const { error } = await machineDB.rpc('create_operator', {
-      p_username: fields.username.value.trim().toLowerCase(), p_password: fields.password.value, p_role: fields.role.value,
+    const { error } = await machineDB.rpc('create_logitrak_account', {
+      p_username: fields.username.value.trim().toLowerCase(), p_password: fields.password.value, p_role: fields.role.value,p_site:fields.site.value,
     });
     fields.password.value = '';
     if (error) throw error;
-    form.reset();
+    form.reset();syncAccountSite(form);
     await loadAccountSettings();
   });
 };
 
+function syncAccountSite(form){const fields=form.elements;const reader=fields.site.value==='ALGER'&&fields.role.value!=='admin';if(reader)fields.role.value='visionnaire';const hint=form.querySelector('[data-access-hint]');if(hint)hint.textContent=fields.role.value==='admin'?'Administrateur : accès complet, quel que soit le site.':reader?'Siège d’Alger : consultation des envois, stock, statistiques, colisage et réceptions/retours. Production/Fabrication et Algérie Poste masquées.':'Usine Tlemcen : droits selon le rôle choisi.';}
+for(const id of ['accountCreate','accountEdit']){const form=document.getElementById(id);form.elements.site.onchange=()=>syncAccountSite(form);form.elements.role.onchange=()=>syncAccountSite(form);syncAccountSite(form);}
 startMachines();

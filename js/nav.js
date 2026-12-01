@@ -1,12 +1,12 @@
 /* ==========================================================
    LogiTrak — Barre d'onglets, identité visuelle et contrôles
    Palette officielle Eurequat Algérie (Bleu marine, Cyan & Orange vif)
-   Version v5.3.4 — Thème Clair Dynamique & Personnalisation
+   Version v5.5.0 — Thème Clair Dynamique & Personnalisation
    ========================================================== */
 (function () {
   'use strict';
 
-  const APP_VERSION = 'v5.3.4';
+  const APP_VERSION = 'v5.5.0';
 
   /* ---------- Identité Visuelle Immuable Eurequat Algérie ---------- */
   const BRAND_LOGO = 'assets/logitrak-eurequat.jpg';
@@ -19,7 +19,7 @@
   function getBranding() {
     return {
       logo_url: BRAND_LOGO,
-      slogan: BRAND_SLOGAN,
+      slogan: window.logitrakProfile?.site==='ALGER'?"Siège d’Alger • Suivi d'expéditions":BRAND_SLOGAN,
       app_name: BRAND_NAME
     };
   }
@@ -34,7 +34,7 @@
 
     const slogans = document.querySelectorAll('.site-label');
     slogans.forEach(el => {
-      el.innerHTML = '<i class="fa-solid fa-location-dot text-sky-500 text-[10px] mr-1"></i>' + BRAND_SLOGAN;
+      el.innerHTML = '<i class="fa-solid fa-location-dot text-sky-500 text-[10px] mr-1"></i>' + getBranding().slogan;
     });
 
     document.querySelectorAll('.app-title-name').forEach(el => { el.textContent = BRAND_NAME; });
@@ -318,7 +318,7 @@
           <img src="assets/favicon.ico" alt="LogiTrak" width="44" height="44" style="width:44px;height:44px;object-fit:contain">
         </div>
         <div class="space-y-2">
-          <h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">v5.3.4</span></h3>
+          <h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">v5.5.0</span></h3>
           <div class="p-3.5 rounded-xl border space-y-2" style="background:var(--bg-soft);border-color:var(--border)">
             <p class="text-xs text-slate-700 font-bold">
               Contacter le propriétaire sur :
@@ -479,7 +479,7 @@
 
     const isAdmin = document.body.classList.contains('is-admin');
     if (dropdownRole) {
-      dropdownRole.textContent = isAdmin ? 'Rôle : Administrateur' : 'Rôle : Opérateur';
+      dropdownRole.textContent = isAdmin ? 'Rôle : Administrateur' : window.logitrakProfile?.role==='visionnaire'?'Consultation seule':'Rôle : Opérateur';
     }
     if (btnSettings) {
       btnSettings.classList.toggle('hidden', !isAdmin);
@@ -558,7 +558,7 @@
       } else {
         document.body.classList.remove('is-admin');
         if (btnSettings) { btnSettings.classList.add('hidden'); btnSettings.style.display = 'none'; }
-        if (dropdownRole) dropdownRole.textContent = 'Rôle : Opérateur';
+        if (dropdownRole) dropdownRole.textContent = window.logitrakProfile?.role==='visionnaire'?'Consultation seule':'Rôle : Opérateur';
       }
     } catch(error) {
       console.warn(error);
@@ -713,4 +713,6 @@
 
 
 
-(()=>{const src=new URL('nos-apps.js?v=5.3.4',document.currentScript.src);const script=document.createElement('script');script.src=src.href;document.head.append(script);})();
+(()=>{const src=new URL('nos-apps.js?v=5.5.0',document.currentScript.src);const script=document.createElement('script');script.src=src.href;document.head.append(script);})();
+
+(()=>{if(window.logitrakProfile)window.dispatchEvent(new CustomEvent("logitrak-profile-ready"));})();

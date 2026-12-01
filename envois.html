@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.0.0">
+  <link rel="stylesheet" href="css/style.css?v=5.5.0">
 <style>
 #shipmentFilters{display:flex;flex-direction:column;gap:14px}
 #shipmentFilters>div:first-child{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
@@ -51,8 +51,8 @@
 #shipmentFilters #searchInput{padding-left:34px}
 @media(max-width:1000px){#shipmentFilters>div:first-child{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#shipmentFilters>div:first-child{grid-template-columns:minmax(0,1fr)}#shipmentFilters>div:last-child{justify-content:flex-start}}
-</style><script src="js/pwa.js?v=5.3.4-install-nexa-1"></script>
-</head>
+</style><script src="js/pwa.js?v=5.5.0-install-nexa-1"></script>
+<script>document.documentElement.classList.add("site-access-pending");</script></head>
 <body data-module="envois" class="min-h-screen flex flex-col antialiased">
 
 
@@ -359,7 +359,7 @@
         <form onsubmit="addOperator(event)" class="flex flex-wrap gap-2">
           <input type="text" id="opUsername" required placeholder="Pseudo" class="inp flex-1 min-w-[130px]">
           <input type="password" id="opPassword" required placeholder="Mot de passe" class="inp flex-1 min-w-[130px]">
-          <select id="opRole" class="inp w-auto"><option value="operateur">Opérateur</option><option value="admin">Admin</option></select>
+          <select id="opRole" class="inp w-auto" aria-label="Rôle"><option value="operateur">Opérateur</option><option value="visionnaire">Consultation seule</option><option value="admin">Admin</option></select><select id="opSite" class="inp w-auto" aria-label="Site"><option value="TLEMCEN">Usine Tlemcen</option><option value="ALGER">Siège d’Alger</option></select>
           <button type="submit" class="btn btn-primary">Créer</button>
         </form>
         <div id="opsList" class="divide-y text-xs" style="border-color:var(--border)"></div>
@@ -498,7 +498,7 @@
   })();
   </script>
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js"></script><script src="js/access-sites.js?v=5.5.0"></script>
   <script src="js/print-document.js"></script>
   <script src="js/calendar.js"></script>
   <script src="js/listes.js"></script>
@@ -506,10 +506,10 @@
   <script src="js/data-pages.js"></script>
   <script src="js/ap-calc.js"></script>
   <script src="js/ap-products.js?v=5.0.0"></script>
-  <script src="js/ap-grouping.js?v=5.3.4-fractions-1"></script>
-  <script src="js/app.js?v=5.3.4-badge24h-4"></script>
+  <script src="js/ap-grouping.js?v=5.5.0-fractions-1"></script>
+  <script src="js/app.js?v=5.5.0-badge24h-4"></script>
   <script src="js/scanner.js"></script>
-  <script src="js/nav.js?v=5.3.4"></script>
-  <script src="js/dispatch-packing.js?v=5.3.4"></script>
-</body>
+  <script src="js/nav.js?v=5.5.0"></script>
+  <script src="js/dispatch-packing.js?v=5.5.0"></script>
+<script src="js/mobile-draft.js?v=5.5.0"></script></body>
 </html>

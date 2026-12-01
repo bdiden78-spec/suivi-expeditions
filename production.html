@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.3.4-install-nexa-1">
+  <link rel="stylesheet" href="css/style.css?v=5.5.0">
 
   <style>
     .kpi{padding:16px 18px;border-radius:var(--radius);border-top:3px solid var(--accent);box-shadow:var(--shadow-card);transition:all .22s cubic-bezier(0.16,1,0.3,1)}
@@ -97,8 +97,8 @@ html[data-production-view="recept"] .page-heading h2::after{content:"Réceptions
 html[data-production-view="stock"] .page-heading p,
 html[data-production-view="recept"] .page-heading p{display:none}
 </style>
-<script src="js/pwa.js?v=5.3.4-install-nexa-1"></script>
-<link rel="stylesheet" href="css/production-workflow.css?v=5.3.4"><style>#ribbonDropFields[hidden]{display:none!important}</style></head>
+<script src="js/pwa.js?v=5.5.0-install-nexa-1"></script>
+<link rel="stylesheet" href="css/production-workflow.css?v=5.5.0-r2"><style>#ribbonDropFields[hidden]{display:none!important}</style><script>document.documentElement.classList.add("site-access-pending");</script></head>
 <body data-production-section="fab" data-module="production" class="min-h-screen flex flex-col antialiased">
 
   <header class="app-header relative z-30 no-print">
@@ -183,7 +183,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
             </div>
             <div><label class="lbl" for="fOF">Ordre de fabrication (OF) * <span style="color:var(--text-dim);font-weight:500">MOyymm-xxxx</span></label><input id="fOF" class="inp font-mono-code input-uppercase" placeholder="MO2610-0000" maxlength="11" autocomplete="off" spellcheck="false" title="Format imposé : MOyymm-xxxx (ex. MO2610-0000)"></div>
             <div><label class="lbl" for="fRef">Référence * <span style="color:var(--text-dim);font-weight:500"></span></label><input id="fRef" data-field="reference" class="inp font-mono-code input-uppercase" list="refList" placeholder="Référence" autocomplete="off"><div id="fInlayHint" class="flex flex-wrap gap-1 mt-1" aria-live="polite"></div></div>
-            <label id="fInlayField" hidden class="lbl">Inlay RFID<input id="fInlay" class="inp" maxlength="160"></label>
+            <label id="fInlayField" hidden class="lbl">Référence de l’inlay utilisé *<input id="fInlay" class="inp" maxlength="160"></label>
             <div><label class="lbl" for="fCat">Catégorie *</label><select id="fCat" class="inp font-bold"><option value="">— Choisir —</option><option value="ETIQUETTES">ETIQUETTES</option><option value="ETIQUETTES RFID">ETIQUETTES RFID</option><option value="RUBAN TTR">RUBAN TTR</option><option value="CARTE PVC">CARTE PVC</option><option value="TAG">TAG</option></select></div>
             <div><label class="lbl" for="fDes">Désignation</label><input id="fDes" class="inp input-uppercase" placeholder="Ex : ETIQUETTE TT 100x150" autocomplete="off"></div>
             <div><label class="lbl" for="fCut">Découpe (largeur × hauteur, mm) *</label><input id="fCut" class="inp" placeholder="100X150" oninput="recalcDropsAndLinear()"></div>
@@ -615,12 +615,12 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
         <!-- Filtres et Tableau -->
         <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="relative flex-1 min-w-[240px]">
+          <div id="plaqueFiltersRow" class="plaque-filterbar">
+            <div class="relative plaque-search">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs" style="color:var(--text-dim)"></i>
               <input id="searchPlaque" oninput="renderPlaquesView()" class="inp pl-9" placeholder="Rechercher par code plaque, nom outil, référence liée, dimension, machine…" aria-label="Rechercher plaques">
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="plaque-filters-controls">
               <div class="p-1 rounded-xl flex items-center gap-1" style="background:var(--bg-input);border:1px solid var(--border)">
                 <button id="fltPlqStat_all" class="seg active" onclick="setPlaqueStatFilter('all')">Toutes</button>
                 <button id="fltPlqStat_service" class="seg" onclick="setPlaqueStatFilter('EN_SERVICE')">En Service</button>
@@ -632,7 +632,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
           <div class="panel overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs" style="min-width:1100px">
-                <thead style="background:var(--bg-input)"><tr><th class="p-3 text-left">Numéro de plaque</th><th class="p-3 text-left">Matière ciblée</th><th class="p-3 text-left">Gabarit (mm)</th><th class="p-3 text-left">Nombre de rangées</th><th class="p-3 text-left">Gap d’avancement (mm)</th><th class="p-3 text-left">Cylindre</th><th class="p-3 text-left">Références liées</th><th class="p-3 text-left">Actions</th></tr></thead>
+                <thead style="background:var(--bg-input)"><tr><th class="p-3 text-left" aria-sort="none"><button type="button" class="plaque-sort-heading" data-plaque-sort="number" onclick="setPlaqueSort('number')">Numéro de plaque <span data-plaque-sort-icon aria-hidden="true">↕</span></button></th><th class="p-3 text-left">Année de fabrication</th><th class="p-3 text-left">Matière ciblée</th><th class="p-3 text-left" aria-sort="none"><button type="button" class="plaque-sort-heading" data-plaque-sort="size" onclick="setPlaqueSort('size')">Gabarit (mm) <span data-plaque-sort-icon aria-hidden="true">↕</span></button></th><th class="p-3 text-left">Nombre de rangées</th><th class="p-3 text-left">Gap d’avancement (mm)</th><th class="p-3 text-left" aria-sort="none"><button type="button" class="plaque-sort-heading" data-plaque-sort="cylinder" onclick="setPlaqueSort('cylinder')">Cylindre <span data-plaque-sort-icon aria-hidden="true">↕</span></button></th><th class="p-3 text-left">Références liées</th><th class="p-3 text-left">Actions</th></tr></thead>
                 <tbody id="plaqueRows" class="divide-y" style="border-color:var(--border)"></tbody>
               </table>
             </div>
@@ -829,7 +829,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
   <datalist id="refList"></datalist>
   <div id="toasts" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js"></script><script src="js/access-sites.js?v=5.5.0"></script>
   <script src="js/listes.js"></script>
   <script src="js/colisage-calc.js"></script>
   <script src="js/product-reference.js?v=2"></script>
@@ -837,7 +837,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
   <script src="js/cartons-stock.js?v=5.1.1-stock"></script>
   <script src="js/data-pages.js"></script>
   <script src="js/calendar.js"></script>
-  <script src="js/production-workflow.js?v=5.3.4"></script>
+  <script src="js/production-workflow.js?v=5.5.0-r3"></script>
   <script>
 
     const state = { sb: null, session: null, isOperator: false, isAdmin: false, username: '',
@@ -979,7 +979,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
         state.session = session;
         if (state.session?.user?.email) {
           state.username = (state.session.user.email.split('@')[0] || '').toLowerCase();
-          const r = await state.sb.from('operateurs').select('role').eq('username', state.username).maybeSingle();
+          const r = await getLogiTrakProfile(state.sb);
           if (r.data) { state.isViewer = r.data.role === 'visionnaire'; state.isOperator = !state.isViewer; state.isAdmin = r.data.role === 'admin'; }
         }
       } catch (e) { console.warn('loadRole:', e); }
@@ -1300,7 +1300,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
     }
 
     function onRefChange() {
-      const known=ficheOf(up('#fRef'))||state.lots.find(lot=>String(lot.reference||'').toUpperCase()===up('#fRef'));
+      const saved=state.lots.find(lot=>String(lot.reference||'').toUpperCase()===up('#fRef')),fiche=ficheOf(up('#fRef'));
+      const known=saved?{...fiche,...saved}:fiche;
+      setPVCProductionFlags(known);
       if(known){$('#fCut').value=known.gabarit||known.dim_produit||'';$('#fRibbonLength').value=known.type_produit==='RUBAN'?(known.lineaire_par_bobine_m||''):'';$('#fCardsPerPack').value=known.cartes_par_paquet||100;}
 
       if (state.editId) { refreshProductionPlaques(); renderColisInfo(); recalcDropsAndLinear(); return; }
@@ -1420,6 +1422,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       $('#fCalcGap').value=3;
       state.editId = null;
       state.resumeId = null;
+      $('#fPvcRfid').checked=false;$('#fPvcPrinted').checked=false;
       setProductionResumeLayout(false);
       $('#fRibbonLength').value='';$('#fCardsPerPack').value='100';
       $('#fRibbonWidth').value='';$('#fRibbonDrops').value='';
@@ -1460,6 +1463,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       $('#fOF').value = l.of_numero || '';
       $('#fTarget').value=l.objectif_of||'';
       document.getElementById("fInlay").value=l.inlay||"";
+      setPVCProductionFlags(l);
       $('#fCut').value=l.gabarit||l.dim_produit||'';
       $('#fRef').value = l.reference || '';
       Listes.setValue('#fCat', l.categorie || '');
@@ -1508,6 +1512,8 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if(savingProduction)return;savingProduction=true;$('#btnSave').disabled=true;
       try{await saveLotOnce();}finally{savingProduction=false;$('#btnSave').disabled=false;}
     }
+    function bad(selector,message){const field=$(selector);if(field){field.focus();field.scrollIntoView({block:'center',behavior:'smooth'});}toast(message,'warning');return false;}
+
     async function saveLotOnce() {
       if (!state.isOperator) return toast('Connexion opérateur requise.', 'warning');
       const of = up('#fOF'), ref = up('#fRef'), des = up('#fDes');
@@ -1528,7 +1534,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if(original&&(of!==original.of_numero||ref!==original.reference||up('#fClient')!==(original.client||'STOCK'))) return bad('#fOF','La reprise doit garder le MO, la référence et le client.');
       if(!of.endsWith('-0000')&&of!==ofBefore&&!original&&state.lots.some(l=>l.of_numero===of)) return bad('#fOF','Cet OF existe déjà. Utilisez Reprendre sur le lot concerné.');
       const fiche = ref ? ficheOf(ref) : null;
-      const traits=productReference(ref,document.getElementById('fCat').value);
+      const traits=currentProductionTraits();
       const inlay=document.getElementById('fInlay').value.trim();
       if(traits.rfid&&!inlay) return bad('#fInlay','Renseignez l’inlay RFID utilisé.');
       
@@ -1549,6 +1555,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       const core = {
         etq_par_bobine:isLabel?Number($('#fEtqParBob').value):0,
         cartes_par_paquet:type==='CARTE_PVC'?Number($('#fCardsPerPack').value):100,
+        pvc_rfid:type==='CARTE_PVC'?$('#fPvcRfid').checked:false,pvc_imprime:type==='CARTE_PVC'?$('#fPvcPrinted').checked:false,
         inlay:traits.rfid?inlay:'',
         of_numero: of, reference: ref, categorie: up('#fCat'), designation: des, client: up('#fClient')||'STOCK', gabarit:$('#fCut').value.trim().toUpperCase(), dim_produit:$('#fCut').value.trim().toUpperCase(),
         numero_lot: batches.map(batch=>batch.numero).join(' · '), lots_tracabilite: batches,
@@ -1698,7 +1705,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
     }
 
     function previousProductionRows(lot) {
-      return state.lots.filter(row=>row.of_numero===lot.of_numero && row.reference===lot.reference && (row.client||'STOCK')===(lot.client||'STOCK'));
+      return state.lots.filter(row=>row.of_numero===lot.of_numero && row.reference===lot.reference && (row.client||'STOCK')===(lot.client||'STOCK') && Boolean(row.pvc_rfid)===Boolean(lot.pvc_rfid) && Boolean(row.pvc_imprime)===Boolean(lot.pvc_imprime) && (row.inlay||'')===(lot.inlay||''));
     }
     function updateResumeQuantities() {
       const lot=state.lots.find(row=>row.id===state.resumeId);
@@ -1754,7 +1761,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       const list = all.filter(l => (state.filter === 'all' || restOf(l) > 0) &&
         (!q || [l.of_numero, l.reference, l.designation, l.categorie, l.client, l.type_carton, l.matiere, l.mandrin].join(' ').toLowerCase().includes(q)));
 
-      $('#rows').innerHTML = list.length ? list.map(l => {
+      const renderLot = l => {
         const sh = Math.min(validatedOf(l), l.quantite_produite), rest = restOf(l), pend = pendingOf(l);
         const pct = Math.round((sh + pend) / l.quantite_produite * 100);
         const st = rest === 0 ? '<span class="badge st-done">Épuisé</span>' : sh > 0 ? '<span class="badge st-part">Partiel</span>' : '<span class="badge st-new">À expédier</span>';
@@ -1802,7 +1809,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
               <span class="font-mono-code font-bold text-indigo-400">${esc(l.reference || '-')}</span>
               ${l.colisage_valide ? '<span class="badge">Paramètres de référence</span>' : ''}
             </div>
-            <div class="font-semibold">${esc(l.designation || '')}</div>
+            <div class="font-semibold">${esc(l.designation || '')}</div>${productionPVCBadges(l)}
             ${l.client ? '<div class="text-xs" style="color:var(--text-muted)">Client · ' + esc(l.client) + '</div>' : ''}
             ${specs.length ? `<div class="text-[11px]" style="color:var(--text-dim)">${esc(specs.join(' • '))}</div>` : ''}
             ${dropInfo ? `<div class="mt-1 flex flex-wrap gap-1 text-[10px]">
@@ -1822,7 +1829,8 @@ html[data-production-view="recept"] .page-heading p{display:none}
               ${targets.get(l.of_numero)>totals.get(l.of_numero)?`<button class="btn btn-secondary op-only" type="button" onclick="resumeOF('${esc(l.id)}')">Reprendre</button>`:''}
             </div>
           </td></tr>`;
-      }).join('') : `<tr><td colspan="9" class="p-10 text-center" style="color:var(--text-muted)"><i class="fa-regular fa-folder-open text-3xl mb-2 block" style="color:var(--text-dim)"></i>${state.lots.length ? 'Aucun lot ne correspond.' : 'Aucun lot de production pour le moment. Saisissez le premier ci-dessus.'}</td></tr>`;
+      };
+      $('#rows').innerHTML = list.length ? list.map(renderLot).join('') : `<tr><td colspan="9" class="p-10 text-center" style="color:var(--text-muted)"><i class="fa-regular fa-folder-open text-3xl mb-2 block" style="color:var(--text-dim)"></i>${state.lots.length ? 'Aucun lot ne correspond.' : 'Aucun lot de production pour le moment. Saisissez le premier ci-dessus.'}</td></tr>`;
       updateShipBar();
       updateTabBadges();
     }
@@ -2152,7 +2160,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
         return;
       }
 
-      tbody.innerHTML = filtered.map((item, idx) => {
+      const sections=stockListSections(filtered),ordered=sections.flatMap(section=>section.items),starts=new Map();let offset=0;
+      for(const section of sections){starts.set(offset,section);offset+=section.items.length;}
+      tbody.innerHTML = ordered.map((item, idx) => {
         const pct = item.total_produit > 0 ? Math.round(((item.expedie_valide + item.reserve_bl) / item.total_produit) * 100) : 0;
         let statusBadge = '';
         if (item.stock_dispo <= 0) {
@@ -2236,7 +2246,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
           </tr>`;
         }).join('');
 
-        return `<tr id="stockMainRow_${idx}" class="hover:bg-[var(--bg-hover)] transition cursor-pointer select-none" onclick="toggleStockDetail(${idx})" title="Cliquer pour afficher / masquer les commandes et lots">
+        return `${starts.has(idx)?stockListHeading(starts.get(idx)):''}<tr id="stockMainRow_${idx}" class="hover:bg-[var(--bg-hover)] transition cursor-pointer select-none" onclick="toggleStockDetail(${idx})" title="Cliquer pour afficher / masquer les commandes et lots">
           <td class="p-3 pl-5">
             <div class="flex items-center gap-2.5">
               <i id="stockChevron_${idx}" class="fa-solid fa-chevron-right text-sky-500 text-xs w-3 transition-transform duration-200"></i>
@@ -2817,11 +2827,13 @@ html[data-production-view="recept"] .page-heading p{display:none}
         return true;
       });
 
+      filtered.sort((a,b)=>comparePlaques(a,b,state.plaqueSort||'number',state.plaqueSortDirection||'asc'));
+      updatePlaqueSortHeadings();
       const tbody = $('#plaqueRows');
       if (!tbody) return;
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-10 text-center" style="color:var(--text-muted)">
+        tbody.innerHTML = `<tr><td colspan="9" class="p-10 text-center" style="color:var(--text-muted)">
           <i class="fa-solid fa-shapes text-3xl mb-2 block" style="color:var(--text-dim)"></i>
           ${state.plaques.length ? 'Aucune plaque ne correspond aux critères de recherche.' : 'Aucun outillage enregistré pour le moment. Cliquez sur "Nouvelle Plaque de Découpe".'}
         </td></tr>`;
@@ -2830,7 +2842,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
       tbody.innerHTML = filtered.map(p => {
         const poses = p.nb_poses_front || 1;
-        return `<tr><td class="p-3 font-mono-code font-bold">${esc(p.code_plaque)}</td><td class="p-3">${esc(p.matiere_cible==='MULTI'?'Multi surfaces':p.matiere_cible||'Multi surfaces')}</td><td class="p-3 whitespace-nowrap">${p.largeur_etiquette} × ${p.hauteur_etiquette}</td><td class="p-3">${poses}</td><td class="p-3"><div>Avancement : ${Number(p.entre_pose_avance??3).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div><div>Entre rangées : ${plateRowGap(p).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div></td><td class="p-3">${p.developpement_z?'Z'+p.developpement_z:'—'}</td>
+        return `<tr><td class="p-3 font-mono-code font-bold">${esc(p.code_plaque)}</td><td class="p-3" title="Année déduite des deux premiers chiffres du numéro de plaque">${plaqueManufacturingYear(p.code_plaque)??'—'}</td><td class="p-3">${esc(p.matiere_cible==='MULTI'?'Multi surfaces':p.matiere_cible||'Multi surfaces')}</td><td class="p-3 whitespace-nowrap">${p.largeur_etiquette} × ${p.hauteur_etiquette}</td><td class="p-3">${poses}</td><td class="p-3"><div>Avancement : ${Number(p.entre_pose_avance??3).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div><div>Entre rangées : ${plateRowGap(p).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div></td><td class="p-3">${p.developpement_z?'Z'+p.developpement_z:'—'}</td>
 <td class="p-3"><div class="flex flex-wrap gap-1">${plaqueReferencesBySize(p).map(ref=>'<span class="badge font-mono-code">'+esc(ref)+'</span>').join('')||'—'}</div></td>
           <td class="p-3 pr-5 text-right whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
@@ -3396,12 +3408,12 @@ html[data-production-view="recept"] .page-heading p{display:none}
     })();
   </script>
   <script src="js/scanner.js"></script>
-  <script src="js/nav.js?v=5.3.4"></script>
+  <script src="js/nav.js?v=5.5.0"></script>
   <script>
 (() => {
  const ref=document.getElementById('fRef'), category=document.getElementById('fCat'), field=document.getElementById('fInlayField');
  const refresh=()=>{
-  const traits=productReference(ref.value,category.value);
+  const traits=currentProductionTraits();
   field.hidden=!traits.rfid;
   renderReferenceBadges(document.getElementById('fInlayHint'),traits);
   const packet=document.getElementById('rPaquet');

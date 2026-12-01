@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.0.0">
+  <link rel="stylesheet" href="css/style.css?v=5.5.0">
 
   <style>
     .kpi{padding:16px 20px;border-radius:var(--radius);border-top:3px solid var(--accent);box-shadow:var(--shadow-card);transition:all .25s cubic-bezier(0.16,1,0.3,1)}
@@ -135,7 +135,7 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
 .welcome-package:hover{transform:none!important;animation:welcome-hover-bob 1.5s ease-in-out infinite!important}
 @keyframes welcome-hover-bob{0%,100%{translate:0 -3px;rotate:-3deg}50%{translate:0 -12px;rotate:4deg}}
 @media(prefers-reduced-motion:reduce){.welcome-package:hover{animation:none!important;translate:none;rotate:none}}
-</style></head>
+</style><script>document.documentElement.classList.add("site-access-pending");</script></head>
 <body data-module="index" class="min-h-screen flex flex-col antialiased">
 
 
@@ -153,7 +153,7 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
 
     <section class="dashboard-hero" aria-labelledby="hello">
       <div class="dashboard-intro">
-        <span class="dashboard-eyebrow"><i class="fa-solid fa-industry" aria-hidden="true"></i> Eurequat Algérie · Usine de Tlemcen</span>
+        <span class="dashboard-eyebrow"><i class="fa-solid fa-industry" aria-hidden="true"></i> Eurequat Algérie · Usine Tlemcen</span>
         <h1 id="hello">Pilotage des opérations</h1>
         <p>Suivez les lots de production, organisez le colisage et retrouvez les expéditions de l’usine.</p>
       </div>
@@ -259,7 +259,7 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
   </main>
 
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js"></script><script src="js/access-sites.js?v=5.5.0"></script>
   <script src="js/calendar.js"></script>
   <script src="js/data-pages.js"></script>
   <script>
@@ -288,8 +288,8 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
         const email = session?.user?.email;
         if (!email) return;
         username = email.split('@')[0];
-        const r = await sb.from('operateurs').select('role').eq('username', username).maybeSingle();
-        isOperator = !!r.data; isAdmin = r.data?.role === 'admin';
+        const r = await getLogiTrakProfile(sb);
+        isOperator = ['admin','operateur'].includes(r.data?.role); isAdmin = r.data?.role === 'admin';
       } catch (e) { /* mode visiteur */ }
       document.body.classList.toggle('is-operator', isOperator);
       document.body.classList.toggle('is-admin', isAdmin);
@@ -320,7 +320,7 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
 
     async function loadLots() {
       const lotsBox = $('#kLots'), shippedBox = $('#kShippedLots');
-      if (!isOperator) { lotsBox.textContent = '—'; shippedBox.textContent = '—'; return; }
+      if (!window.logitrakProfile) { lotsBox.textContent = '—'; shippedBox.textContent = '—'; return; }
       try {
         const [production, lines] = await Promise.all([
           readLogiTrakRows(sb, 'production', 'id,quantite_produite'),
@@ -397,7 +397,7 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
       if (sb) loadLots(); else { $('#kLots').textContent = '—'; $('#kShippedLots').textContent = '—'; }
     })();
   </script>
-  <script src="js/nav.js?v=5.3.4"></script>
+  <script src="js/nav.js?v=5.5.0"></script>
   <script src="js/pwa.js"></script>
 
 

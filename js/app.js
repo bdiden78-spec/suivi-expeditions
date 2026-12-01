@@ -158,7 +158,7 @@ function syncAuth(session) {
     if (session?.user?.email) {
       try {
         const username = session.user.email.split('@')[0].toLowerCase();
-        const { data, error } = await state.supabase.from('operateurs').select('role').eq('username', username).maybeSingle();
+        const { data, error } = await getLogiTrakProfile(state.supabase);
         if (error) throw error;
         state.isViewer = data?.role === 'visionnaire';
         state.isOperator = !!data && !state.isViewer;
@@ -466,7 +466,7 @@ function pendingCount() { return state.expeditions.filter(e => !isValidated(e)).
 
 async function preflightShipment(id) {
  const {data,error}=await state.supabase.rpc('lt_check_shipment',{p_id:id});
- if(error){toast('Contrôle indisponible : '+error.message+'. Vérifiez la migration 5.3.4.','error');return false;}
+ if(error){toast('Contrôle indisponible : '+error.message+'. Vérifiez la migration 5.5.0.','error');return false;}
  const errors=[...new Set(data?.errors||[])],warnings=[...new Set(data?.warnings||[])];
  if(errors.length){await confirmDialog('Validation impossible :\n'+errors.join('\n'),'Fermer','Retour');return false;}
  if(warnings.length&&!await confirmDialog('Points à vérifier avant le départ :\n'+warnings.join('\n')+'\nConfirmer la validation ?'))return false;
@@ -1013,10 +1013,10 @@ async function addOperator(e) {
 
   if (password.length < 6) return toast("Le mot de passe doit faire 6 caractères minimum.", "error");
 
-  const { error } = await state.supabase.rpc('create_operator', {
+  const { error } = await state.supabase.rpc('create_logitrak_account', {
     p_username: username,
     p_password: password,
-    p_role: role
+    p_role: role, p_site: $('#opSite').value
   });
 
   if (error) return toast('Création impossible : ' + error.message, 'error');
@@ -1841,3 +1841,5 @@ async function importLotsByIds(ids) {
   if (picked.length) { addLotRows(picked, ''); toast(`${picked.length} lot(s) ajouté(s) à l'envoi. Choisissez le destinataire de chaque ligne.`, 'success'); }
   if (skipped.length) toast('Non ajoutés : ' + skipped.join(', '), 'warning');
 }
+
+(()=>{function sync(){const site=document.getElementById('opSite'),role=document.getElementById('opRole');if(site?.value==='ALGER'&&role&&role.value!=='admin')role.value='visionnaire';}function bind(){for(const id of ['opSite','opRole'])document.getElementById(id)?.addEventListener('change',sync);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();})();

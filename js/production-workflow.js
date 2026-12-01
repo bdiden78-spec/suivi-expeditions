@@ -1,3 +1,23 @@
+function currentProductionTraits(){
+ const base=productReference(document.getElementById('fRef').value,document.getElementById('fCat').value);
+ if(typeFromCat(document.getElementById('fCat').value)!=='CARTE_PVC')return base;
+ const rfid=Boolean(document.getElementById('fPvcRfid')?.checked),printed=Boolean(document.getElementById('fPvcPrinted')?.checked);
+ return {...base,rfid,labels:[...base.labels.filter(label=>label!=='RFID'),...(rfid?['RFID']:[]),...(printed?['Carte PVC imprimée']:[])]};
+}
+function setPVCProductionFlags(record){
+ const traits=productReference(record?.reference||document.getElementById('fRef').value,record?.categorie||document.getElementById('fCat').value);
+ document.getElementById('fPvcRfid').checked=typeof record?.pvc_rfid==='boolean'?record.pvc_rfid:traits.rfid;
+ document.getElementById('fPvcPrinted').checked=typeof record?.pvc_imprime==='boolean'?record.pvc_imprime:/IMPRIM/i.test(record?.designation||'');
+}
+function productionPVCBadges(lot){
+ if(typeFromCat(lot.categorie)!=='CARTE_PVC')return '';
+ const rfid=typeof lot.pvc_rfid==='boolean'?lot.pvc_rfid:productReference(lot.reference,lot.categorie).rfid,printed=lot.pvc_imprime===true;
+ let html='<div class="pvc-production-badges">';
+ if(!rfid&&!printed)html+='<span class="badge" title="Carte PVC simple"><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Simple</span>';
+ if(printed)html+='<span class="badge" title="Carte PVC imprimée"><i class="fa-solid fa-print" aria-hidden="true"></i> Imprimée</span>';
+ if(rfid)html+='<span class="badge" title="Carte PVC RFID"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i> RFID</span>'+(lot.inlay?'<span class="text-xs">Inlay : '+esc(lot.inlay)+'</span>':'');
+ return html+'</div>';
+}
 function defaultPlateRowGap(material){return /\bDEST(?:RUCTIBLE)?\b/.test(String(material||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase())?6:4;}
 function plateRowGap(plaque){return defaultPlateRowGap(plaque.matiere_cible||plaque.matiere);}
 function resolveProductionPlaque(lot,plaques){
@@ -20,7 +40,7 @@ function productionLabelLength(lot,plaques){
   const gap=Number(raw);if(!Number.isFinite(height)||height<=0||!Number.isFinite(gap)||gap<0||!Number.isSafeInteger(count)||count<1)return null;
   return {plaque,height,gap,count,metres:count*(height+gap)/1000};
 }
-/* Production 5.3.4 : champs regroupés et rappel des plaques, sans abandon du brouillon. */
+/* Production 5.5.0 : champs regroupés et rappel des plaques, sans abandon du brouillon. */
 function plateDescription(p){return p.code_plaque+' · '+p.largeur_etiquette+' × '+p.hauteur_etiquette+' mm · '+p.nb_poses_front+' rangée(s) · entre rangées '+plateRowGap(p)+' mm · avancement '+(p.entre_pose_avance??3)+' mm · laize utile hors marges '+(Number(p.nb_poses_front)*Number(p.largeur_etiquette)+Math.max(0,Number(p.nb_poses_front)-1)*Number(plateRowGap(p)))+' mm';}
 function productionPlateMatches(plaques,ref,cut){
   const norm=v=>String(v||'').trim().toUpperCase();
@@ -47,14 +67,16 @@ function createPlaqueFromProduction(){
   openPlaqueModal();
 }
 function syncProductionProductFields(){
-  const type=typeFromCat(document.getElementById('fCat').value),traits=productReference(document.getElementById('fRef').value,document.getElementById('fCat').value);
+  const type=typeFromCat(document.getElementById('fCat').value),traits=currentProductionTraits();
   const label=type==='ETIQUETTE',ribbon=type==='RUBAN',card=type==='CARTE_PVC';
   const source=state.lots.find(l=>l.id===state.resumeId);
   document.getElementById('fEtqParBob').readOnly=Boolean(source&&Number(source.etq_par_bobine)>0);
   document.getElementById('fRibbonLength').readOnly=Boolean(source&&Number(source.lineaire_par_bobine_m)>0);
   document.getElementById('fPlaque').disabled=Boolean(source?.plaque_id);
   document.getElementById('productionNewPlaque').hidden=Boolean(source?.plaque_id);
-  for(const [id,show] of Object.entries({productionLabelCount:label,productionRibbonLength:ribbon,productionCards:card,productionPlateField:label,productionCutField:label||type==='AUTRE',ribbonDropFields:ribbon}))document.getElementById(id).hidden=!show;
+  for(const [id,show] of Object.entries({productionLabelCount:label,productionRibbonLength:ribbon,productionCards:card,productionPVCOptions:card,productionPlateField:label,productionCutField:label||type==='AUTRE',ribbonDropFields:ribbon}))document.getElementById(id).hidden=!show;
+  document.getElementById('fInlayField').hidden=!traits.rfid;document.getElementById('fInlay').required=traits.rfid;document.getElementById('fInlay').readOnly=Boolean(source&&source.inlay);
+  document.getElementById('fPvcRfid').disabled=Boolean(source);document.getElementById('fPvcPrinted').disabled=Boolean(source);
   document.getElementById('fEtqParBob').required=label;
   document.getElementById('fRibbonLength').required=ribbon;
   document.getElementById('fCardsPerPack').required=card;
@@ -97,8 +119,46 @@ function setupProductionLayout(){
   const previous=document.getElementById('fPreviousQty'),total=document.getElementById('fResumeTotal'),admin=document.getElementById('resumeAdminCorrection');
   resume.replaceChildren();resume.className='production-block hidden';resume.innerHTML='<h4>Avancement de la commande</h4><div class="production-metrics"><div><small>Commandé</small><b id="resumeOrdered"></b></div><label>Déjà produit</label><div><small>Expédié</small><b id="resumeSent"></b></div><div><small>Réservé</small><b id="resumePending"></b></div><div><small>Encore en stock</small><b id="resumeStock"></b></div></div>';resume.querySelector('label').append(previous);total.type='hidden';resume.append(total);
   const adminDetails=document.createElement('details');adminDetails.id='resumeCorrectionDetails';adminDetails.innerHTML='<summary>Correction d’un lot précédent — administrateur</summary>';adminDetails.append(...admin.childNodes);admin.replaceChildren(adminDetails);resume.append(admin);
+  const pvc=document.createElement('fieldset');pvc.id='productionPVCOptions';pvc.className='production-wide pvc-production-options';pvc.innerHTML='<legend>Caractéristiques des cartes PVC</legend><label><input id="fPvcRfid" type="checkbox"> RFID</label><label><input id="fPvcPrinted" type="checkbox"> Imprimée</label><small>Sans case cochée : carte simple. Les deux options peuvent être cochées.</small>';details.append(pvc);
   fields.replaceChildren(identity,resume,product,quantity,batches,notice,calc);
+  for(const id of ['fPvcRfid','fPvcPrinted'])document.getElementById(id).addEventListener('change',()=>{syncProductionProductFields();renderReferenceBadges(document.getElementById('fInlayHint'),currentProductionTraits());});
   document.getElementById('fCut').addEventListener('change',()=>refreshProductionPlaques(''));
   document.getElementById('fPlqMaterial').addEventListener('change',()=>{document.getElementById('fPlqGapFront').value=defaultPlateRowGap(document.getElementById('fPlqMaterial').value);});
   syncProductionProductFields();
+}
+
+// Le numéro renseigne une année seulement : aucun jour/mois n’est inventé.
+function plaqueManufacturingYear(code){const match=/^(\d{2})\d*(?=$|[\s(])/.exec(String(code??'').trim());return match?2000+Number(match[1]):null;}
+function comparePlaques(a,b,field='number',direction='asc'){
+ const number=(x,y)=>String(x??'').localeCompare(String(y??''),'fr',{numeric:true,sensitivity:'base'});
+ let result=0;
+ if(field==='size')result=(Number(a.largeur_etiquette)||0)-(Number(b.largeur_etiquette)||0)||(Number(a.hauteur_etiquette)||0)-(Number(b.hauteur_etiquette)||0);
+ else if(field==='cylinder')result=(Number(String(a.developpement_z||'').replace(/^Z/i,''))||0)-(Number(String(b.developpement_z||'').replace(/^Z/i,''))||0);
+ return (result||number(a.code_plaque,b.code_plaque))*(direction==='desc'?-1:1);
+}
+
+
+const STOCK_LIST_GROUPS=[
+ {id:'ETQ',label:'Étiquettes',icon:'fa-tags',color:'#0284c7'},
+ {id:'RFID',label:'Étiquettes RFID',icon:'fa-tower-broadcast',color:'#e11d48'},
+ {id:'RUBAN',label:'Rubans TTR',icon:'fa-scroll',color:'#d97706'},
+ {id:'PVC',label:'Cartes PVC',icon:'fa-credit-card',color:'#7c3aed'},
+ {id:'other',label:'Autres',icon:'fa-cubes',color:'#059669'}
+];
+function stockListCategory(item){const category=LTColis.categoryId(item.categorie)||LTColis.categoryId(item.type_produit);return ['ETQ','RFID','RUBAN','PVC'].includes(category)?category:'other';}
+function stockListSections(items){return STOCK_LIST_GROUPS.map(group=>({...group,items:items.filter(item=>stockListCategory(item)===group.id)})).filter(group=>group.items.length);}
+function stockListHeading(section){return '<tr class="stock-category-row" data-stock-group="'+section.id+'"><th colspan="10" style="--stock-group-color:'+section.color+'"><span class="stock-category-title"><i class="fa-solid '+section.icon+'" aria-hidden="true"></i>'+esc(section.label)+'</span><span class="stock-category-count">'+section.items.length+' référence'+(section.items.length>1?'s':'')+'</span></th></tr>';}
+
+function setPlaqueSort(field){
+ if(!['number','size','cylinder'].includes(field))return;
+ const current=state.plaqueSort||'number',direction=state.plaqueSortDirection||'asc';
+ state.plaqueSortDirection=current===field&&direction==='asc'?'desc':'asc';state.plaqueSort=field;renderPlaquesView();
+}
+function updatePlaqueSortHeadings(){
+ for(const button of document.querySelectorAll('[data-plaque-sort]')){
+  const active=button.dataset.plaqueSort===(state.plaqueSort||'number'),descending=(state.plaqueSortDirection||'asc')==='desc';
+  button.closest('th').setAttribute('aria-sort',active?(descending?'descending':'ascending'):'none');
+  button.classList.toggle('is-sorted',active);button.querySelector('[data-plaque-sort-icon]').textContent=active?(descending?'↓':'↑'):'↕';
+  button.title=active?'Cliquer pour inverser le tri':'Cliquer pour trier cette colonne';
+ }
 }

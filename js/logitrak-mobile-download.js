@@ -1,6 +1,7 @@
 /* Distribution Android LogiTrak Mobile. Réutilise le favicon et le générateur QR de LogiTrak. */
 (()=>{'use strict';
 const base=new URL('../',document.currentScript.src);let dialog,library;
+function ensureAppsStyles(){if(document.getElementById('appsDownloadStyles'))return;const link=document.createElement('link');link.id='appsDownloadStyles';link.rel='stylesheet';link.href=new URL('css/apps-download.css?v=5.5.0',base).href;document.head.append(link);}ensureAppsStyles();
 const manifestURL=new URL('downloads/logitrak-mobile-version.json',base),fixedURL=new URL('downloads/logitrak-mobile.apk',base);
 function releaseInfo(data){
  if(data?.available!==true)return {ready:false,message:'LogiTrak Mobile sera disponible après publication de son fichier APK.'};
@@ -15,8 +16,8 @@ async function latest(){
 }
 function qrLibrary(){if(window.qrcode)return Promise.resolve();if(!library)library=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('js/vendor/qrcode.js',base).href;script.onload=resolve;script.onerror=()=>{library=null;reject(Error('QR code indisponible. Utilisez le bouton de téléchargement.'));};document.head.append(script);});return library;}
 function makePanel(){const panel=document.createElement('section');panel.className='logitrak-mobile-content';
- panel.innerHTML='<img class="logitrak-mobile-icon" alt="Icône LogiTrak Mobile" width="72" height="72"><h2>LogiTrak Mobile</h2><p>Application Android</p><p data-mobile-status role="status" aria-live="polite">Vérification de la disponibilité…</p><p data-mobile-version hidden></p><div data-mobile-qr hidden></div><a data-mobile-download class="btn btn-primary" hidden>Télécharger l’APK</a><p data-mobile-notes hidden></p><p class="logitrak-mobile-help">Après téléchargement sur Android, ouvrez le fichier APK pour lancer l’installation.</p>';
- panel.querySelector('img').src=new URL('assets/logitrak-favicon-192.png',base).href;return panel;}
+ panel.innerHTML='<header class="app-download-heading"><span class="app-logo app-logo-logitrak" aria-hidden="true"><img alt=""></span><h2>LogiTrak Mobile</h2></header><p data-mobile-status role="status" aria-live="polite">Vérification de la disponibilité…</p><p data-mobile-version hidden></p><div data-mobile-qr hidden></div><a data-mobile-download class="btn btn-primary" hidden>Télécharger l’APK</a><p data-mobile-notes hidden></p>';
+ panel.querySelector('img').src=new URL('assets/logitrak-mobile-icon.png',base).href;return panel;}
 async function refresh(panel){
  const status=panel.querySelector('[data-mobile-status]'),download=panel.querySelector('[data-mobile-download]'),qrBox=panel.querySelector('[data-mobile-qr]'),version=panel.querySelector('[data-mobile-version]'),notes=panel.querySelector('[data-mobile-notes]');
  download.hidden=true;download.removeAttribute('href');qrBox.hidden=true;qrBox.replaceChildren();version.hidden=true;notes.hidden=true;status.textContent='Vérification de la disponibilité…';

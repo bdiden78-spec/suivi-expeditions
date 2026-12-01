@@ -1,8 +1,13 @@
 {
-  "available": false,
-  "packageName": null,
-  "versionCode": 0,
-  "versionName": null,
-  "apk": "logitrak-mobile.apk",
-  "notes": "LogiTrak Mobile : APK en attente de publication."
+  "applicationId": "dz.eurequat.logitrak.mobile",
+  "versionCode": 4,
+  "versionName": "0.5.1",
+  "apkUrl": "logitrak-mobile-0.5.1.apk",
+  "minAndroid": 26,
+  "notes": "LogiTrak Mobile 0.5.1 — APK fourni par le propriétaire.",
+  "sha256": "14b85bcd60aec3097c3e272d8da8aada41048c264c1f73e5266c4846e6d6ca8d",
+  "size": 2171612,
+  "available": true,
+  "packageName": "dz.eurequat.logitrak.mobile",
+  "apk": "logitrak-mobile-0.5.1.apk"
 }

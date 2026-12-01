@@ -1,4 +1,3 @@
-LogiTrak Mobile : APK en attente.
-Ne pas créer de faux fichier .apk vide.
-Après réception : publier un fichier versionné + sa copie logitrak-mobile.apk ; renseigner les versions réelles et available=true dans logitrak-mobile-version.json.
+LogiTrak Mobile 0.5.1 — versionCode 4.
+Publier ensemble logitrak-mobile.apk, logitrak-mobile-0.5.1.apk et logitrak-mobile-version.json.
 Voir LOGITRAK-MOBILE-INSTALLATION.md à la racine.

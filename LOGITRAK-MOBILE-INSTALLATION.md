@@ -1,40 +1,21 @@
-# LogiTrak Mobile — distribution APK
+# LogiTrak Mobile 0.5.1 — intégration à LogiTrak 5.5.0
 
-Structure prête ; aucun APK n’a encore été fourni, modifié ou généré. Le nom de l’application est LogiTrak Mobile et le visuel réutilise le favicon LogiTrak.
+Le bouton Nos apps ouvre le choix PoinTrak / LogiTrak Mobile. L’APK signé fourni est présent, à l’identique, sous deux noms : downloads/logitrak-mobile.apk et downloads/logitrak-mobile-0.5.1.apk.
 
-## Adresses prévues après publication
+Adresses après publication :
 - Page publique : https://logitrak.eureuquattlm.workers.dev/logitrak-mobile.html
-- APK à adresse fixe, utilisée par le QR : https://logitrak.eureuquattlm.workers.dev/downloads/logitrak-mobile.apk
-- Métadonnées de mise à jour : https://logitrak.eureuquattlm.workers.dev/downloads/logitrak-mobile-version.json
+- APK fixe du QR : https://logitrak.eureuquattlm.workers.dev/downloads/logitrak-mobile.apk
+- Version : https://logitrak.eureuquattlm.workers.dev/downloads/logitrak-mobile-version.json
+- Interface mobile web : https://logitrak.eureuquattlm.workers.dev/mobile.html
 
-Les chemins sont calculés à partir du dossier de l’application : un autre domaine ou un sous-dossier fonctionne aussi. La page de téléchargement ne demande pas de connexion ; les données de l’usine restent protégées par la connexion normale de LogiTrak.
+Version : 0.5.1 ; versionCode : 4 ; applicationId : dz.eurequat.logitrak.mobile ; Android minimum déclaré : 26 (Android 8).
+SHA256 : 14b85bcd60aec3097c3e272d8da8aada41048c264c1f73e5266c4846e6d6ca8d
+Taille : 2171612 octets.
+Aucun changement binaire, signature ou recompilation de l’APK. Les clés privées de signature restent hors de cette livraison.
 
-## Fichiers préparés
-- logitrak-mobile.html : page de téléchargement publique et état de disponibilité.
-- js/nos-apps.js : bouton commun Nos apps avec logo Android et choix PoinTrak / LogiTrak Mobile.
-- js/logitrak-mobile-download.js : fenêtre de téléchargement, page autonome, lecture de la version et QR code.
-- downloads/logitrak-mobile-version.json : contrat de version compatible dans ses noms de champs avec PoinTrak : packageName, versionCode, versionName, apk, notes. Le champ available permet de désactiver la distribution sans proposer un téléchargement cassé.
-- js/vendor/qrcode.js et assets/logitrak-favicon-192.png : ressources existantes réutilisées.
+Le fichier JSON est compatible avec le vérificateur déjà intégré à l’APK (applicationId, versionCode, versionName, apkUrl, notes) et le panneau web (available, packageName, apk). Il conserve également sha256, size et minAndroid. Le prochain APK devra garder l’applicationId et la clé de signature, augmenter versionCode au-delà de 4 et actualiser les versions dans son code Android.
+Publier d’abord le nouvel APK versionné et sa copie fixe, puis le JSON avec le SHA256 et la taille corrects. Servir le JSON sans cache et avec le type application/json ; les APK avec application/vnd.android.package-archive. Vérifier leur accès public HTTPS sans redirection de connexion.
+La mise à jour est proposée si le versionCode distant dépasse celui de l’APK installé ; Android demande confirmation de l’installation. Aucune installation silencieuse. Tester ce parcours sur téléphone ; la vérification du hash a été faite sur les fichiers fournis, pas sur un téléchargement depuis votre serveur.
 
-## État initial
-available = false ; packageName et versionName = null ; versionCode = 0. Ce zéro est un marqueur d’attente, pas la version d’un APK réel. Aucun faux fichier APK vide n’est inclus. Le bouton informe que l’APK attend sa publication et ne propose pas d’installation.
-
-## Quand le premier APK sera fourni
-1. Relever dans l’APK son package Android, son versionName et son versionCode réels.
-2. Copier l’APK signé dans downloads/logitrak-mobile-VERSION.apk.
-3. Copier exactement le même fichier sous downloads/logitrak-mobile.apk pour garder l’adresse du QR stable.
-4. Vérifier que les deux fichiers sont accessibles publiquement en HTTPS. Puis renseigner les données réelles dans le JSON, avec apk = nom du fichier versionné et available = true.
-5. Publier les APK avant le JSON. Le panneau vérifie que les deux fichiers existent avant de proposer le téléchargement.
-
-Ne pas mélanger les fichiers avec PoinTrak. Les versions et les packages des deux applications sont indépendants.
-
-## Pour les mises à jour suivantes
-Garder le package et la clé de signature Android ; augmenter le versionCode à chaque version. Publier un nouvel APK versionné, actualiser l’alias fixe puis le JSON. Le champ apk contient seulement un nom de fichier, sans URL extérieure ni chemin.
-Servir le JSON avec Cache-Control: no-store et application/json ; servir les APK avec application/vnd.android.package-archive. Ne pas rediriger ces fichiers vers une page de connexion ou le HTML de l’application. Si l’hébergeur met des fichiers en cache, purger le JSON et l’alias APK à chaque publication.
-
-## Vérification depuis l’application Android
-Le futur développeur Android doit intégrer la lecture de downloads/logitrak-mobile-version.json. Ignorer le document si available n’est pas true ; vérifier le packageName et comparer le versionCode publié à celui de l’application installée. Si le code distant est supérieur, proposer une mise à jour avec les notes et l’APK versionné résolu relativement au dossier downloads.
-La présence du JSON ne crée pas à elle seule une notification dans l’APK : cette vérification doit être programmée dans LogiTrak Mobile. L’installation de la mise à jour reste confirmée par l’utilisateur Android.
-
-## Mise à jour du site
-Aucun nouveau script SQL ni changement de base n’est nécessaire pour cette structure. PoinTrak 1.4.2 reste inclus et inchangé. Les tests locaux couvrent l’état d’attente, les chemins en sous-dossier, le QR réel, la présence des deux APK, et le refus des métadonnées invalides. Aucune publication sur le serveur n’a été effectuée.
+Les comptes Alger non administrateurs sont enregistrés comme visionnaires : leurs écritures métier sont refusées dans la base. Les nouveaux libellés de site et restrictions visuelles ont été ajoutés au site web ; l’APK fourni conserve ses écrans embarqués jusqu’à une prochaine reconstruction par son développeur.
+La partie mobile web et le transfert de brouillon vers envois.html sont inclus, en conservant la navigation récente Nos apps et les fonctions de stock/colisage 5.5.0.

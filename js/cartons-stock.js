@@ -12,7 +12,7 @@ function stockAvailable(lot) {
 }
 
 async function loadStockCartons() {
-  await state.sb.rpc('lt_expire_stock_boxes');
+  if(state.isOperator)await state.sb.rpc('lt_expire_stock_boxes');
   const { data, error } = await state.sb.from('cartons_stock').select('*').is('expedition_id', null).order('created_at');
   stockCartons = data || [];
   $('#stockNew').disabled = !!error;

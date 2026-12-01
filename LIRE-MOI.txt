@@ -1,0 +1,3 @@
+Pour LogiTrak 5.5.0 : remplacer les trois fichiers en conservant les dossiers, puis Ctrl + F5. Aucun SQL.
+Année automatique compatible avec les numéros suivis du fabricant : 1805390011 (WINK) = 2018.
+Inclut aussi le classement du Stock sans récentes et le tri des plaques par clic sur les titres.

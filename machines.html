@@ -41,8 +41,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.0.0">
-</head>
+  <link rel="stylesheet" href="css/style.css?v=5.5.0">
+<script>document.documentElement.classList.add("site-access-pending");</script></head>
 <body data-module="machines" class="min-h-screen flex flex-col">
   <header class="app-header relative z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[5.5rem] py-2.5 flex items-center justify-between gap-3">
@@ -84,7 +84,7 @@
         <h3 class="font-bold text-xs uppercase tracking-wider text-slate-700">Créer un nouveau compte</h3>
         <label class="block text-xs font-bold text-slate-700">Identifiant<input class="inp mt-1" name="username" required placeholder="ex: amine"></label>
         <label class="block text-xs font-bold text-slate-700">Mot de passe<input class="inp mt-1" name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="8 caractères min."></label>
-        <label class="block text-xs font-bold text-slate-700">Rôle<select class="inp mt-1" name="role"><option value="operateur">Opérateur</option><option value="admin">Administrateur</option></select></label>
+        <label class="block text-xs font-bold text-slate-700">Rôle<select class="inp mt-1" name="role"><option value="operateur">Opérateur</option><option value="admin">Administrateur</option><option value="visionnaire">Consultation seule</option></select></label><label class="block text-xs font-bold text-slate-700">Site<select class="inp mt-1" name="site"><option value="TLEMCEN">Usine Tlemcen</option><option value="ALGER">Siège d’Alger</option></select></label><p data-access-hint class="text-xs text-slate-600"></p>
         <button class="btn btn-primary w-full mt-2"><i class="fa-solid fa-user-plus mr-1"></i>Créer le compte</button>
       </form>
 
@@ -93,7 +93,7 @@
         <label class="block text-xs font-bold text-slate-700">Compte à modifier<select class="inp mt-1" name="current" required></select></label>
         <label class="block text-xs font-bold text-slate-700">Nouvel identifiant<input class="inp mt-1" name="username" required></label>
         <label class="block text-xs font-bold text-slate-700">Nouveau mot de passe<input class="inp mt-1" name="password" type="password" autocomplete="new-password" placeholder="Laisser vide pour ne pas modifier"></label>
-        <button class="btn btn-primary w-full mt-2"><i class="fa-solid fa-floppy-disk mr-1"></i>Enregistrer le compte</button>
+        <label class="block text-xs font-bold text-slate-700">Rôle<select class="inp mt-1" name="role"><option value="operateur">Opérateur</option><option value="visionnaire">Consultation seule</option><option value="admin">Administrateur</option></select></label><label class="block text-xs font-bold text-slate-700">Site<select class="inp mt-1" name="site"><option value="TLEMCEN">Usine Tlemcen</option><option value="ALGER">Siège d’Alger</option></select></label><p data-access-hint class="text-xs text-slate-600"></p><button class="btn btn-primary w-full mt-2"><i class="fa-solid fa-floppy-disk mr-1"></i>Enregistrer le compte</button>
       </form>
     </div>
   </section>
@@ -137,11 +137,11 @@
   </div>
 </main>
 
-<script src="js/config.js"></script>
+<script src="js/config.js"></script><script src="js/access-sites.js?v=5.5.0"></script>
 <script src="js/calendar.js"></script>
 <script src="js/data-pages.js"></script>
 <script src="js/machines.js?v=5.0.0"></script>
-<script src="js/nav.js?v=5.3.4"></script>
+<script src="js/nav.js?v=5.5.0"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>

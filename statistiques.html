@@ -42,7 +42,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.0.0">
+  <link rel="stylesheet" href="css/style.css?v=5.5.0">
   <style>
     .stat-card{position:relative;border-radius:var(--radius);padding:22px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow-card);overflow:hidden;transition:all .25s cubic-bezier(0.16,1,0.3,1)}
     .stat-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c1,var(--accent)) 50%,var(--border));box-shadow:var(--shadow-raised),0 0 20px -5px color-mix(in srgb,var(--c1,var(--accent)) 25%,transparent)}
@@ -58,7 +58,7 @@
     .monthly-total{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
     .monthly-total strong{font-size:clamp(1.1rem,2.5vw,1.45rem);font-weight:900;line-height:1.1}
     .monthly-total small{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
-  </style></head>
+  </style><script>document.documentElement.classList.add("site-access-pending");</script><link rel="stylesheet" href="css/production-periods.css?v=5.5.0"></head>
 <body data-module="statistiques" class="min-h-screen flex flex-col antialiased">
 
   <header class="app-header relative z-30 no-print">
@@ -111,14 +111,18 @@
       <div id="chartProduction"></div>
     </div>
     </div>
+    <section class="production-periods" aria-label="Production annuelle et cumulée">
+      <article class="stat-card" style="--c1:#ef4444;--c2:#eab308"><div class="period-card-head"><h3>Production générale (par année)</h3><label>Année <select id="productionAnnualYear" class="inp" aria-label="Année de production"></select></label></div><p id="productionAnnualNote"></p><div id="chartProductionAnnual"></div></article>
+      <article class="stat-card" style="--c1:#0284c7;--c2:#10b981"><h3>Production générale cumulée</h3><p id="productionAllNote"></p><div id="chartProductionAll"></div></article>
+    </section>
   </main>
 
   <div id="toasts" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js"></script><script src="js/access-sites.js?v=5.5.0"></script>
   <script src="js/calendar.js"></script>
   <script src="js/data-pages.js"></script>
-  <script src="js/colisage-calc.js"></script>
+  <script src="js/colisage-calc.js"></script><script src="js/production-periods.js?v=5.5.0"></script>
   <script>
 
     let state = { expeditions: [], production: [] };
@@ -239,6 +243,7 @@
     }
 
     function renderStatsPage() {
+      renderProductionPeriodCards(state.production);
       const theme = getComputedStyle(document.documentElement);
       const textColor = theme.getPropertyValue('--text-muted').trim();
       const gridColor = theme.getPropertyValue('--border').trim();
@@ -555,7 +560,7 @@
       await loadData();
     });
   </script>
-  <script src="js/nav.js?v=5.3.4"></script>
+  <script src="js/nav.js?v=5.5.0"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>
