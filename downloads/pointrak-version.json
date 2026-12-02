@@ -1,7 +1,9 @@
 {
   "packageName": "com.eurequat.espace",
-  "versionCode": 13,
-  "versionName": "1.4.2",
-  "apk": "pointrak-1.4.2.apk",
-  "notes": "Bouton de pointage et espace administrateur pour les validations et les présences du jour."
+  "versionCode": 14,
+  "versionName": "1.4.3",
+  "apk": "pointrak-1.4.3.apk",
+  "notes": "PoinTrak 1.4.3 — APK fourni par le propriétaire.",
+  "sha256": "29033fe3daadc263d569c6b9ca714aee3e2e13013ee6e6c5fce40c5324fe6293",
+  "size": 217740
 }

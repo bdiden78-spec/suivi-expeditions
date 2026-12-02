@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" class="h-full">
+<html lang="fr" class="h-full" data-logitrak-version="5.6.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -35,13 +35,13 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com" defer></script>
-  <script src="js/tailwind-config.js" defer></script>
+  <script src="js/tailwind-config.js?v=5.6.0" defer></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5.5.0">
-  <script src="js/config.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=5.6.0">
+  <script src="js/config.js?v=5.6.0"></script>
 
   <style>
     * { box-sizing: border-box; }
@@ -105,7 +105,7 @@
         <div class="mt-1">
           <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Authentification LogiTrak</h1>
           <p class="text-xs text-slate-500 font-medium mt-0.5">
-            <i class="fa-solid fa-location-dot text-sky-500 text-[10px] mr-1"></i>Eurequat Algérie • Usine Tlemcen
+            <i class="fa-solid fa-location-dot text-sky-500 text-[10px] mr-1"></i>Eurequat Algérie
           </p>
         </div>
       </div>
@@ -173,13 +173,13 @@
       <!-- Signature & Version -->
       <div class="text-center pt-3 border-t border-slate-100 flex flex-col items-center gap-1.5">
         <p class="text-[11px] font-semibold text-slate-400">
-          Accès restreint au personnel habilité • Usine Tlemcen
+          Accès restreint au personnel habilité
         </p>
         <span class="sig-badge text-[10px]">
           <span>Designed by</span>
           <span class="sig-name">Boumediene</span>
-          <span>© 2026</span>
-          <span class="sig-ver">v5.0.0</span>
+          <span>© 2026</span><span aria-hidden="true">|</span>
+          <span class="sig-ver">v5</span>
           <span class="dz-dots" id="sigDzDots" role="button" tabindex="0" title="Cliquer pour afficher les coordonnées du propriétaire" aria-label="Informations propriétaire Boumediene" style="cursor:pointer"><i style="--dot:#006233"></i><i style="--dot:#fff"></i><i style="--dot:#d21034"></i></span>
         </span>
       </div>
@@ -188,6 +188,8 @@
   </main>
 
   <script>
+    function loginMajorVersion(){return "v"+String(document.documentElement.dataset.logitrakVersion||"5").split(".")[0];}
+    document.querySelector(".sig-ver").textContent=loginMajorVersion();
     (function () {
       'use strict';
 
@@ -323,7 +325,7 @@
                 '<i class="fa-solid fa-crown text-amber-500"></i>' +
               '</div>' +
               '<div class="space-y-2">' +
-                '<h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">v5.0.0</span></h3>' +
+                '<h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">' + loginMajorVersion() + '</span></h3>' +
                 '<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">' +
                   '<p class="text-xs text-slate-700 font-bold">Contacter le propriétaire sur :</p>' +
                   '<a href="mailto:logitrakapp@gmail.com" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono font-extrabold text-sky-700 bg-white border border-sky-300 hover:border-sky-500 hover:bg-sky-50 transition shadow-sm">' +

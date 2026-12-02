@@ -35,14 +35,15 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/tailwind-config.js"></script>
+  <script src="js/tailwind-config.js?v=5.6.0"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.5.0">
-<script>document.documentElement.classList.add("site-access-pending");</script></head>
+  <link rel="stylesheet" href="css/style.css?v=5.6.0">
+<script>document.documentElement.classList.add("site-access-pending");</script><link rel="stylesheet" href="css/admin-dashboard.css?v=5.6.0">
+</head>
 <body data-module="machines" class="min-h-screen flex flex-col">
   <header class="app-header relative z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[5.5rem] py-2.5 flex items-center justify-between gap-3">
@@ -59,27 +60,30 @@
     <div class="flex items-center gap-3">
       <div class="heading-icon"><i class="fa-solid fa-gears"></i></div>
       <div>
-        <h1 class="text-xl font-extrabold">Paramètres & Administration</h1>
-        <p class="text-xs text-slate-500">Gestion des utilisateurs, registre des machines usine et listes de référence.</p>
+        <h1 class="text-xl font-extrabold">Administration</h1>
+        <p class="text-xs text-slate-500">Comptes, machines et postes, réglages et suivi des validations.</p>
       </div>
     </div>
   </div>
 
   <p id="machineMessage" role="status" class="text-sm font-semibold"></p>
 
-  <!-- Section Comptes Utilisateurs -->
-  <section id="accountSettings" hidden class="panel p-5 space-y-4">
+<section id="adminOverview" hidden class="admin-overview"><div class="panel"><small>UTILISATEURS</small><b id="adminUsersCount">—</b></div><div class="panel"><small>MACHINES</small><b id="adminMachinesCount">—</b></div><div class="panel"><small>POSTES RÉSERVÉS</small><b id="adminStationsCount">—</b></div><div class="panel"><small>ENVOIS ÉCHUS À VALIDER</small><b id="adminDueCount">—</b></div></section>
+<nav id="adminTabs" class="admin-tabs" aria-label="Espaces administration"><button type="button" class="seg" data-admin-tab="users">Utilisateurs</button><button type="button" class="seg" data-admin-tab="machines">Machines et postes</button><button type="button" class="seg" data-admin-tab="settings">Réglages</button><button type="button" class="seg" data-admin-tab="monitor">Suivi du système</button></nav>
+<!-- Section Comptes Utilisateurs -->
+  <section id="accountSettings" data-admin-panel="users" hidden class="panel p-5 space-y-4">
     <div class="flex items-center justify-between gap-3 border-b pb-3 border-slate-200">
       <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
         <i class="fa-solid fa-users text-emerald-600"></i> Comptes Utilisateurs
       </h2>
       <div class="flex items-center gap-2">
-        <a class="btn btn-secondary text-xs" href="envois.html?admin=ops"><i class="fa-solid fa-user-xmark mr-1 text-rose-500"></i>Supprimer un compte</a>
+        <span class="text-xs">Sélectionnez un utilisateur pour modifier son compte.</span>
         <a class="btn btn-secondary text-xs" href="envois.html?admin=config"><i class="fa-solid fa-sliders mr-1 text-sky-500"></i>Réglages LogiTrak</a>
       </div>
     </div>
     
-    <div class="grid lg:grid-cols-2 gap-4">
+<div class="admin-roster"><label class="lbl">Rechercher un utilisateur<input id="adminAccountSearch" class="inp" type="search" placeholder="Nom, rôle ou site"></label><div class="admin-table-wrap"><table><thead><tr><th>Utilisateur</th><th>Rôle</th><th>Site</th><th>Actions</th></tr></thead><tbody id="adminAccountRows"></tbody></table></div></div>
+<div class="grid lg:grid-cols-2 gap-4">
       <form id="accountCreate" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
         <h3 class="font-bold text-xs uppercase tracking-wider text-slate-700">Créer un nouveau compte</h3>
         <label class="block text-xs font-bold text-slate-700">Identifiant<input class="inp mt-1" name="username" required placeholder="ex: amine"></label>
@@ -98,7 +102,8 @@
     </div>
   </section>
 
-  <!-- Formulaire Fiche Machine -->
+<section data-admin-panel="machines" hidden class="space-y-4">
+<!-- Formulaire Fiche Machine -->
   <form id="machineForm" hidden class="panel p-5 space-y-4">
     <div class="flex items-center justify-between border-b pb-3 border-slate-200">
       <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
@@ -135,13 +140,18 @@
     </div>
     <div id="machineList" class="space-y-3"></div>
   </div>
+<section class="panel p-5 space-y-3"><div class="flex items-center justify-between"><h2 class="font-bold">Postes de travail Algérie Poste</h2><button type="button" id="adminStationsRefresh" class="btn btn-secondary">Actualiser</button></div><div id="adminStations" class="admin-stations"></div></section></section>
+<section data-admin-panel="settings" hidden class="panel p-5 space-y-4"><h2 class="font-bold">Réglages de LogiTrak</h2><div class="admin-settings-grid"><button type="button" class="admin-setting" data-manage-list="categories"><b>Catégories</b><small>Familles de produits fabriqués</small></button><button type="button" class="admin-setting" data-manage-list="unites"><b>Unités de comptage</b><small>Unités, paquets et identifiants</small></button><button type="button" class="admin-setting" data-manage-list="types_carton"><b>Types de carton</b><small>Cartons proposés au colisage</small></button><a class="admin-setting" href="colisage.html"><b>Conditionnement des références</b><small>Capacité et poids des cartons</small></a><a class="admin-setting" href="production.html?tab=plaques"><b>Plaques de découpe</b><small>Gabarits, cylindres et fournisseurs</small></a></div></section>
+<section data-admin-panel="monitor" hidden class="panel p-5 space-y-4"><div class="flex items-center justify-between gap-2"><div><h2 class="font-bold">Validation automatique des envois</h2><p class="text-xs">24 heures après la création réelle de l’envoi.</p></div><button type="button" id="adminValidationRefresh" class="btn btn-secondary">Vérifier maintenant</button></div><div id="adminValidationStatus" role="status"></div><div id="adminValidationErrors"></div></section>
 </main>
 
-<script src="js/config.js"></script><script src="js/access-sites.js?v=5.5.0"></script>
-<script src="js/calendar.js"></script>
-<script src="js/data-pages.js"></script>
-<script src="js/machines.js?v=5.0.0"></script>
-<script src="js/nav.js?v=5.5.0"></script>
-<script src="js/pwa.js"></script>
+<script src="js/config.js?v=5.6.0"></script><script src="js/access-sites.js?v=5.6.0"></script>
+<script src="js/calendar.js?v=5.6.0"></script>
+<script src="js/data-pages.js?v=5.6.0"></script>
+<script src="js/listes.js?v=5.6.0"></script>
+<script src="js/admin-dashboard.js?v=5.6.0"></script>
+<script src="js/machines.js?v=5.6.0"></script>
+<script src="js/nav.js?v=5.6.0"></script>
+<script src="js/pwa.js?v=5.6.0"></script>
 </body>
 </html>

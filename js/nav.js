@@ -1,12 +1,12 @@
 /* ==========================================================
    LogiTrak — Barre d'onglets, identité visuelle et contrôles
    Palette officielle Eurequat Algérie (Bleu marine, Cyan & Orange vif)
-   Version v5.5.0 — Thème Clair Dynamique & Personnalisation
+   Version v5.6.0 — Thème Clair Dynamique & Personnalisation
    ========================================================== */
 (function () {
   'use strict';
 
-  const APP_VERSION = 'v5.5.0';
+  const APP_VERSION = 'v5.6.0';
 
   /* ---------- Identité Visuelle Immuable Eurequat Algérie ---------- */
   const BRAND_LOGO = 'assets/logitrak-eurequat.jpg';
@@ -94,13 +94,12 @@
   /* ---------- Onglets & Navigation ---------- */
   const TABS = [
     { id: 'index',         href: 'index.html',         icon: 'fa-house',              label: 'Accueil',       c1: '#0284c7', c2: '#38bdf8' },
-    { id: 'production',    href: 'production.html',    icon: 'fa-industry',           label: 'Production',    c1: '#0ea5e9', c2: '#22d3ee' },
-    { id: 'stock',         href: 'production.html?tab=stock', icon: 'fa-warehouse',    label: 'Stock',   c1: '#00d2ff', c2: '#0284c7' },
-    { id: 'receptions',    href: 'production.html?tab=recept', icon: 'fa-truck-ramp-box', label: 'Réceptions & Retours', c1: '#ff6b00', c2: '#f59e0b' },
-    { id: 'colisage',      href: 'colisage.html',      icon: 'fa-boxes-packing',      label: 'Colisage',      c1: '#f97316', c2: '#fb923c' },
-    { id: 'envois',        href: 'envois.html',        icon: 'fa-truck-fast',         label: 'Envois',        c1: '#0284c7', c2: '#06b6d4' },
+    { id: 'production',    href: 'production.html',    icon: 'fa-industry',           label: 'Fabrication',    c1: '#0ea5e9', c2: '#22d3ee' },
     { id: 'algerie-poste', href: 'algerie-poste.html', icon: 'fa-envelope-open-text', label: 'Algérie Poste', c1: '#f97316', c2: '#fbbf24' },
+    { id: 'stock',         href: 'production.html?tab=stock', icon: 'fa-warehouse',    label: 'Stock',   c1: '#00d2ff', c2: '#0284c7' },
+    { id: 'envois',        href: 'envois.html',        icon: 'fa-truck-fast',         label: 'Expéditions',        c1: '#0284c7', c2: '#06b6d4' },
     { id: 'statistiques',  href: 'statistiques.html',  icon: 'fa-chart-pie',          label: 'Statistiques',  c1: '#1d4ed8', c2: '#0ea5e9' },
+    { id: 'machines', href: 'machines.html', icon: 'fa-gears', label: 'Administration', c1: '#059669', c2: '#0284c7' },
     { id: 'pointage',      href: 'pointage.html',      icon: 'fa-fingerprint',        label: 'Pointage',      c1: '#0891b2', c2: '#38bdf8' },
     { id: 'gestion',       href: 'https://www.gestion.eurequat-algerie.com/', external: true, icon: 'fa-briefcase', label: 'Gestion', c1: '#0284c7', c2: '#38bdf8' },
     { id: 'webmail',       href: 'https://srv29.novihost.net:2096/',         external: true, icon: 'fa-envelope',  label: 'Webmail', c1: '#ea580c', c2: '#f97316' },
@@ -110,9 +109,9 @@
   const tabParam = new URLSearchParams(location.search).get('tab');
   let current = file;
   if (file === 'production') {
-    if (tabParam === 'stock') current = 'stock';
-    else if (tabParam === 'recept') current = 'receptions';
+    if (['stock','cartons','recept'].includes(tabParam)) current = 'stock';
   }
+  if(file==='colisage') current='envois';
   if (!TABS.some(t => t.id === current)) current = 'index';
 
   /* ---------- Styles Dynamiques de Navigation ---------- */
@@ -174,6 +173,7 @@
     .user-dropdown-item i{font-size:13px;width:16px;text-align:center}
     .user-dropdown-divider{height:1px;background:var(--border);margin:4px 0}
     body:not(.is-admin) #btnDropdownSettings { display: none !important; }
+    body:not(.is-admin) #navTab_machines{display:none!important}.header-tools{display:flex;align-items:center;gap:7px}.header-tools-menu{position:relative}.header-tools-menu summary{list-style:none}.header-tools-menu summary::-webkit-details-marker{display:none}.header-tools-options{position:absolute;right:0;top:calc(100% + 8px);min-width:190px;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);box-shadow:0 10px 25px #13233922;z-index:105}.header-tools-menu:not([open]) .header-tools-options{display:none}
     .dz-dots { cursor: pointer; padding: 2px 4px; border-radius: 4px; transition: transform .2s, background-color .2s; }
     .dz-dots:hover { background: rgba(2, 132, 199, 0.12); }
   `;
@@ -206,7 +206,7 @@
               <i class="fa-solid fa-key text-amber-500"></i><span>Changer le mot de passe</span>
             </button>
             <a href="machines.html" id="btnDropdownSettings" class="user-dropdown-item hidden">
-              <i class="fa-solid fa-gears text-emerald-500"></i><span>Paramètres &amp; Machines</span>
+              <i class="fa-solid fa-gears text-emerald-500"></i><span>Administration</span>
             </a>
             <div class="user-dropdown-divider"></div>
             <button type="button" id="btnDropdownLogout" class="user-dropdown-item text-rose-500">
@@ -266,11 +266,8 @@
     const tools = document.createElement('div');
     tools.className = 'header-tools';
     tools.setAttribute('aria-label', 'Raccourcis et compte utilisateur');
-    tools.innerHTML = TABS.filter(t => ['pointage', 'gestion', 'webmail'].includes(t.id)).map(t =>
-      '<a class="nav-btn header-shortcut' + (t.id === current ? ' active' : '') + '" data-module="' + t.id +
-      '" href="' + t.href + '"' + (t.external ? ' target="_blank" rel="noopener noreferrer"' : '') +
-      ' title="' + t.label + (t.external ? ' · Nouvel onglet' : '') + '"' + (t.id === current ? ' aria-current="page"' : '') +
-      '><i class="fa-solid ' + t.icon + '" aria-hidden="true"></i><span>' + t.label + '</span></a>').join('');
+    const shortcuts=TABS.filter(t=>['pointage','gestion','webmail'].includes(t.id));
+    tools.innerHTML='<details class="header-tools-menu"><summary class="nav-btn"><i class="fa-solid fa-toolbox"></i><span>Outils</span></summary><div class="header-tools-options">'+shortcuts.map(t=>'<a class="user-dropdown-item" data-module="'+t.id+'" href="'+t.href+'"'+(t.external?' target="_blank" rel="noopener noreferrer"':'')+'><i class="fa-solid '+t.icon+'"></i>'+t.label+'</a>').join('')+'</div></details>';
     tools.appendChild(nav.querySelector('#navUserWrapper') || nav.querySelector('#navUser'));
 
     // Retirer tout ancien bouton de thème s'il subsiste
@@ -299,7 +296,7 @@
     const ft = document.createElement('footer');
     ft.id = 'appFooter'; ft.className = 'no-print';
     ft.innerHTML = '<p style="font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--text-muted)">LogiTrak • Eurequat Algérie • Usine Tlemcen</p>' +
-      '<p><span class="sig-badge"><span>Designed by</span> <span class="sig-name">Boumediene</span> <span>© 2026</span> <span class="sig-ver">' + APP_VERSION + '</span><span class="dz-dots" id="sigDzDots" role="button" tabindex="0" title="Cliquer pour afficher les coordonnées du propriétaire" aria-label="Informations propriétaire Boumediene"><i style="--dot:#006233"></i><i style="--dot:#d21034"></i><i style="--dot:#fff"></i></span><span>Tous droits réservés</span></span></p>';
+      '<p><span class="sig-badge"><span>Designed by</span> <span class="sig-name">Boumediene</span> <span>© 2026</span> <span aria-hidden="true">|</span> <span class="sig-ver">' + APP_VERSION + '</span><span class="dz-dots" id="sigDzDots" role="button" tabindex="0" title="Cliquer pour afficher les coordonnées du propriétaire" aria-label="Informations propriétaire Boumediene"><i style="--dot:#006233"></i><i style="--dot:#d21034"></i><i style="--dot:#fff"></i></span><span>Tous droits réservés</span></span></p>';
     document.body.appendChild(ft);
   }
 
@@ -318,7 +315,7 @@
           <img src="assets/favicon.ico" alt="LogiTrak" width="44" height="44" style="width:44px;height:44px;object-fit:contain">
         </div>
         <div class="space-y-2">
-          <h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">v5.5.0</span></h3>
+          <h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">v5.6.0</span></h3>
           <div class="p-3.5 rounded-xl border space-y-2" style="background:var(--bg-soft);border-color:var(--border)">
             <p class="text-xs text-slate-700 font-bold">
               Contacter le propriétaire sur :
@@ -620,60 +617,29 @@
 
   window.addEventListener('pageshow', () => document.body.classList.remove('nav-leaving'));
 })();
-(() => {
-  function moveSubmenu() {
-    const page=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');
-    const selectors={
-      production:'[id^="tabBtn_"]',
-      'algerie-poste':'button[data-ap-tab]',
-      colisage:'#tabRef,#tabLot,#tabExp'
-    };
-    if(!selectors[page]) return;
-    const buttons=[...document.querySelectorAll(selectors[page])];
-    const parent=document.getElementById('navTab_'+page);
-    if(!parent||!buttons.length) return;
-    const submenu=document.createElement('div');
-    submenu.className='section-submenu';
-    submenu.setAttribute('role','group');
-    submenu.setAttribute('aria-label','Sous-menu '+parent.textContent.trim());
-    parent.after(submenu);
-    if(page==='production'){
-      const update=tab=>{
-        submenu.hidden=tab==='stock'||tab==='recept';
-        submenu.style.display=submenu.hidden?'none':'';
-        document.getElementById('navTab_production')?.classList.toggle('active',!submenu.hidden);
-        document.getElementById('navTab_stock')?.classList.toggle('active',tab==='stock');
-        document.getElementById('navTab_receptions')?.classList.toggle('active',tab==='recept');
-      };
-      update(new URLSearchParams(location.search).get('tab'));
-      window.addEventListener('logitrak-production-tab',event=>update(event.detail));
-    }
-    const containers=new Set(buttons.map(button=>button.parentElement));
-    buttons.forEach(button=>{
-      button.classList.add('section-submenu-button');
-      button.title=button.textContent.trim();
-      submenu.append(button);
-      if(button.id==='tabBtn_stock'||button.id==='tabBtn_recept'){button.hidden=true;button.style.display='none';}
-    });
-    containers.forEach(container=>{
-      if(!container.children.length){
-        const wrapper=container.parentElement;
-        container.remove();
-        if(wrapper?.tagName==='DIV'&&!wrapper.children.length) wrapper.remove();
-      }
-    });
-  }
-  const style=document.createElement('style');
-  style.textContent=[
-    '@media screen{',
-    '#appNav .section-submenu{display:flex;flex-direction:column;gap:7px;margin:-4px 0 5px 12px;padding:6px 0 6px 9px;border-left:2px solid var(--border-strong)}',
-    '#appNav .section-submenu-button{width:100%;height:auto;min-height:36px;white-space:normal;text-align:left;display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:7px 9px;font-size:11px;line-height:1.35;transform:skewX(-8deg)}',
-    '@media(max-width:760px){body.has-nav{--lt-sidebar-width:156px}#appNav .nav-tab>span{display:inline}#appNav .nav-tab{justify-content:flex-start;font-size:11px}#appNav .section-submenu{margin-left:5px;padding-left:6px}#appNav .section-submenu-button{font-size:10px;padding:6px}#appNav .section-submenu-button .badge{display:none}}',
-    '}'
-  ].join('');
-  document.head.append(style);
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',moveSubmenu);
-  else moveSubmenu();
+(()=>{
+function addSectionMenu(parentId,label){const parent=document.getElementById(parentId);if(!parent)return null;const box=document.createElement('div');box.className='section-submenu';box.setAttribute('role','group');box.setAttribute('aria-label',label);parent.after(box);return box;}
+function addSectionLink(box,href,label,icon,active=false){const link=document.createElement('a');link.className='seg section-submenu-button'+(active?' active':'');link.href=href;if(href.includes('new=1')){link.classList.add('op-only');link.id='navNewExpedition';}link.innerHTML='<i class="fa-solid '+icon+'" aria-hidden="true"></i><span>'+label+'</span>';if(active)link.setAttribute('aria-current','page');box.append(link);return link;}
+function moveSubmenu(){
+ const page=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');
+ if(page==='production'){
+  const manufacture=addSectionMenu('navTab_production','Fabrication'),stock=addSectionMenu('navTab_stock','Stock');
+  const buttons=[...document.querySelectorAll('[id^="tabBtn_"]')],containers=new Set(buttons.map(button=>button.parentElement));
+  for(const button of buttons){const tab=button.id.replace('tabBtn_','');if(tab==='bobines'){button.hidden=true;button.style.display='none';continue;}const dest=['stock','cartons','recept'].includes(tab)?stock:manufacture;if(!dest)continue;button.classList.add('section-submenu-button');dest.append(button);}
+  for(const container of containers)if(![...container.children].some(child=>!child.hidden&&child.style.display!=='none'))container.hidden=true;
+  const update=tab=>{const inStock=['stock','cartons','recept'].includes(tab);if(manufacture)manufacture.hidden=inStock;if(stock)stock.hidden=!inStock;document.getElementById('navTab_production')?.classList.toggle('active',!inStock);document.getElementById('navTab_stock')?.classList.toggle('active',inStock);};
+  update(new URLSearchParams(location.search).get('tab'));window.addEventListener('logitrak-production-tab',event=>update(event.detail));
+ }else if(page==='algerie-poste'){
+  const box=addSectionMenu('navTab_algerie-poste','Algérie Poste'),buttons=[...document.querySelectorAll('button[data-ap-tab]')],parents=new Set(buttons.map(button=>button.parentElement));if(box){for(const button of buttons){button.classList.add('section-submenu-button');box.append(button);}for(const parent of parents)if(!parent.children.length)parent.remove();}
+ }else if(page==='envois'||page==='colisage'){
+  const box=addSectionMenu('navTab_envois','Expéditions');if(box){addSectionLink(box,'envois.html','Liste des envois','fa-list',page==='envois');addSectionLink(box,'envois.html?new=1','Nouvel envoi','fa-plus');addSectionLink(box,'colisage.html','Colisage','fa-boxes-packing',page==='colisage');if(page==='colisage')for(const button of document.querySelectorAll('#tabRef,#tabLot,#tabExp')){button.classList.add('section-submenu-button');box.append(button);}}
+ }else if(page==='machines'){
+  const box=addSectionMenu('navTab_machines','Administration');if(box){box.classList.add('admin-submenu');for(const button of document.querySelectorAll('[data-admin-tab]')){button.classList.add('section-submenu-button');box.append(button);}document.getElementById('adminTabs')?.remove();}
+ }
+ if(window.logitrakProfile)window.dispatchEvent(new CustomEvent('logitrak-profile-ready'));
+}
+const style=document.createElement('style');style.textContent='#appNav .section-submenu{display:flex;flex-direction:column;gap:7px;margin:-4px 0 5px 12px;padding:6px 0 6px 9px;border-left:2px solid var(--border-strong)}#appNav .section-submenu[hidden],body:not(.is-admin) .admin-submenu{display:none!important}#appNav .section-submenu-button{width:100%;min-height:36px;white-space:normal;text-align:left;display:flex;align-items:center;gap:6px;padding:7px 9px;font-size:11px;line-height:1.35;transform:skewX(-8deg);text-decoration:none}@media(max-width:760px){body.has-nav{--lt-sidebar-width:156px}#appNav .nav-tab>span{display:inline}#appNav .nav-tab{justify-content:flex-start;font-size:11px}#appNav .section-submenu{margin-left:5px;padding-left:6px}}';document.head.append(style);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveSubmenu);else moveSubmenu();
 })();
 (() => {
   const style = document.createElement('style');
@@ -713,6 +679,8 @@
 
 
 
-(()=>{const src=new URL('nos-apps.js?v=5.5.0',document.currentScript.src);const script=document.createElement('script');script.src=src.href;document.head.append(script);})();
+(()=>{const src=new URL('nos-apps.js?v=5.6.0',document.currentScript.src);const script=document.createElement('script');script.src=src.href;document.head.append(script);})();
 
 (()=>{if(window.logitrakProfile)window.dispatchEvent(new CustomEvent("logitrak-profile-ready"));})();
+
+(()=>{const header=document.getElementById('headerActions');if(!header)return;const organize=()=>{const nodes=[header.querySelector('.header-tools'),document.getElementById('nosAppsDownload'),document.getElementById('operationsLink'),document.getElementById('navUserWrapper')].filter(Boolean),current=[...header.children].filter(node=>nodes.includes(node));if(nodes.some((node,index)=>node!==current[index]))nodes.forEach(node=>header.append(node));};organize();if(typeof MutationObserver==='function')new MutationObserver(organize).observe(header,{childList:true});})();

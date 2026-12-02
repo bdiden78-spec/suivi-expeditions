@@ -35,13 +35,13 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/tailwind-config.js"></script>
+  <script src="js/tailwind-config.js?v=5.6.0"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.5.0">
+  <link rel="stylesheet" href="css/style.css?v=5.6.0">
 
   <style>
     .kpi{padding:16px 18px;border-radius:var(--radius);border-top:3px solid var(--accent);box-shadow:var(--shadow-card);transition:all .22s cubic-bezier(0.16,1,0.3,1)}
@@ -97,8 +97,8 @@ html[data-production-view="recept"] .page-heading h2::after{content:"Réceptions
 html[data-production-view="stock"] .page-heading p,
 html[data-production-view="recept"] .page-heading p{display:none}
 </style>
-<script src="js/pwa.js?v=5.5.0-install-nexa-1"></script>
-<link rel="stylesheet" href="css/production-workflow.css?v=5.5.0-r2"><style>#ribbonDropFields[hidden]{display:none!important}</style><script>document.documentElement.classList.add("site-access-pending");</script></head>
+<script src="js/pwa.js?v=5.6.0"></script>
+<link rel="stylesheet" href="css/production-workflow.css?v=5.6.0"><style>#ribbonDropFields[hidden]{display:none!important}</style><script>document.documentElement.classList.add("site-access-pending");</script></head>
 <body data-production-section="fab" data-module="production" class="min-h-screen flex flex-col antialiased">
 
   <header class="app-header relative z-30 no-print">
@@ -130,7 +130,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
     <div id="app" class="space-y-6 hidden">
 
       <!-- Barre d'onglets Production Hub (Front and Center) -->
-      <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] no-print shadow-sm">
+      <div id="productionQuickTools" class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] no-print shadow-sm">
         <div class="flex flex-wrap items-center gap-2" role="tablist">
           <button type="button" id="tabBtn_fab" class="seg active" onclick="switchProdTab('fab')">
             <i class="fa-solid fa-industry mr-1.5"></i>Fabrication (OF)
@@ -150,7 +150,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
             <i class="fa-solid fa-shapes mr-1.5" style="color:#6366f1"></i>Plaques de Découpe
             <span id="badgePlaquesCount" class="badge ml-1.5" style="background:rgba(99,102,241,.15);color:#6366f1">0</span>
           </button>
-          <button type="button" id="tabBtn_bobines" class="seg" onclick="switchProdTab('bobines')">
+          <button type="button" id="tabBtn_bobines" hidden style="display:none" class="seg" onclick="switchProdTab('bobines')">
             <i class="fa-solid fa-scroll mr-1.5" style="color:#10b981"></i>Matière Première
             <span id="badgeBobinesCount" class="badge ml-1.5" style="background:rgba(16,185,129,.15);color:#10b981">0</span>
           </button>
@@ -632,7 +632,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
           <div class="panel overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs" style="min-width:1100px">
-                <thead style="background:var(--bg-input)"><tr><th class="p-3 text-left" aria-sort="none"><button type="button" class="plaque-sort-heading" data-plaque-sort="number" onclick="setPlaqueSort('number')">Numéro de plaque <span data-plaque-sort-icon aria-hidden="true">↕</span></button></th><th class="p-3 text-left">Année de fabrication</th><th class="p-3 text-left">Matière ciblée</th><th class="p-3 text-left" aria-sort="none"><button type="button" class="plaque-sort-heading" data-plaque-sort="size" onclick="setPlaqueSort('size')">Gabarit (mm) <span data-plaque-sort-icon aria-hidden="true">↕</span></button></th><th class="p-3 text-left">Nombre de rangées</th><th class="p-3 text-left">Gap d’avancement (mm)</th><th class="p-3 text-left" aria-sort="none"><button type="button" class="plaque-sort-heading" data-plaque-sort="cylinder" onclick="setPlaqueSort('cylinder')">Cylindre <span data-plaque-sort-icon aria-hidden="true">↕</span></button></th><th class="p-3 text-left">Références liées</th><th class="p-3 text-left">Actions</th></tr></thead>
+                <thead style="background:var(--bg-input)"><tr><th class="p-3 text-left" aria-sort="none"><button type="button" class="plaque-sort-heading" data-plaque-sort="number" onclick="setPlaqueSort('number')">Numéro de plaque <span data-plaque-sort-icon aria-hidden="true">↕</span></button></th><th class="p-3 text-left" aria-sort="none"><button type="button" class="plaque-sort-heading" data-plaque-sort="supplier" onclick="setPlaqueSort('supplier')">Fournisseur <span data-plaque-sort-icon aria-hidden="true">↕</span></button></th><th class="p-3 text-left">Année de fabrication</th><th class="p-3 text-left">Matière ciblée</th><th class="p-3 text-left" aria-sort="none"><button type="button" class="plaque-sort-heading" data-plaque-sort="size" onclick="setPlaqueSort('size')">Gabarit (mm) <span data-plaque-sort-icon aria-hidden="true">↕</span></button></th><th class="p-3 text-left">Nombre de rangées</th><th class="p-3 text-left">Gap d’avancement (mm)</th><th class="p-3 text-left" aria-sort="none"><button type="button" class="plaque-sort-heading" data-plaque-sort="cylinder" onclick="setPlaqueSort('cylinder')">Cylindre <span data-plaque-sort-icon aria-hidden="true">↕</span></button></th><th class="p-3 text-left">Références liées</th><th class="p-3 text-left">Actions</th></tr></thead>
                 <tbody id="plaqueRows" class="divide-y" style="border-color:var(--border)"></tbody>
               </table>
             </div>
@@ -717,6 +717,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
         <input type="hidden" id="fPlqId" value="">
         <div class="grid grid-cols-2 gap-3">
           <label class="lbl">Numéro de plaque<input id="fPlqCode" class="inp" required></label>
+          <label class="lbl">Fournisseur<input id="fPlqSupplier" class="inp" list="plaqueSuppliers" placeholder="Nom du fournisseur"><datalist id="plaqueSuppliers"></datalist></label>
           <label class="lbl">Matière ciblée<select id="fPlqMaterial" class="inp" required><option>TD</option><option>TT</option><option>PP</option><option>PET</option><option>DESTRUCTIBLE</option><option value="MULTI">Multi surfaces</option></select></label>
           <label class="lbl">Gabarit — largeur × hauteur (mm)<input id="fPlqSize" class="inp" placeholder="100X150" required><small>Laize de la bobine fille = largeur.</small></label>
           <label class="lbl">Nombre de rangées<input id="fPlqPoses" class="inp" type="number" min="1" max="30" required value="1"></label>
@@ -829,15 +830,15 @@ html[data-production-view="recept"] .page-heading p{display:none}
   <datalist id="refList"></datalist>
   <div id="toasts" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
 
-  <script src="js/config.js"></script><script src="js/access-sites.js?v=5.5.0"></script>
-  <script src="js/listes.js"></script>
-  <script src="js/colisage-calc.js"></script>
-  <script src="js/product-reference.js?v=2"></script>
-  <script src="js/reliquat.js"></script>
-  <script src="js/cartons-stock.js?v=5.1.1-stock"></script>
-  <script src="js/data-pages.js"></script>
-  <script src="js/calendar.js"></script>
-  <script src="js/production-workflow.js?v=5.5.0-r3"></script>
+  <script src="js/config.js?v=5.6.0"></script><script src="js/access-sites.js?v=5.6.0"></script>
+  <script src="js/listes.js?v=5.6.0"></script>
+  <script src="js/colisage-calc.js?v=5.6.0"></script>
+  <script src="js/product-reference.js?v=5.6.0"></script>
+  <script src="js/reliquat.js?v=5.6.0"></script>
+  <script src="js/cartons-stock.js?v=5.6.0"></script>
+  <script src="js/data-pages.js?v=5.6.0"></script>
+  <script src="js/calendar.js?v=5.6.0"></script>
+  <script src="js/production-workflow.js?v=5.6.0"></script>
   <script>
 
     const state = { sb: null, session: null, isOperator: false, isAdmin: false, username: '',
@@ -1153,7 +1154,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
           state.plaques.map(p => {
             const poses = p.nb_poses_front || 1;
             const dim = `${p.largeur_etiquette}x${p.hauteur_etiquette} mm`;
-            return `<option value="${esc(p.id)}">${esc(p.code_plaque)} • ${esc(dim)} • ${poses} pose(s) (${poses} bob/drop)</option>`;
+            return `<option value="${esc(p.id)}">${esc(plaqueIdentity(p).number)} • ${esc(dim)} • ${poses} pose(s) (${poses} bob/drop)</option>`;
           }).join('');
         if (curVal) fPlq.value = curVal;
       }
@@ -1839,6 +1840,8 @@ html[data-production-view="recept"] .page-heading p{display:none}
        GESTION DES ONGLETS & SECTIONS (Fabrication, Stock, Réceptions, Cartons)
        ========================================================================== */
     function switchProdTab(tab) {
+      if(tab==='bobines')tab='fab';
+      const quickTools=document.getElementById('productionQuickTools');if(quickTools)quickTools.hidden=tab!=='stock';
       closeProductionEditor();
       document.documentElement.dataset.productionView=tab;
       state.currentTab = tab;
@@ -2815,7 +2818,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
         if (stFilter !== 'all' && p.statut !== stFilter) return false;
         if (q) {
           const match = [
-            p.code_plaque,
+            p.code_plaque, p.fournisseur,
             p.nom_outil,
             p.machine_preferee,
             p.emplacement_rack,
@@ -2833,7 +2836,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if (!tbody) return;
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-10 text-center" style="color:var(--text-muted)">
+        tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center" style="color:var(--text-muted)">
           <i class="fa-solid fa-shapes text-3xl mb-2 block" style="color:var(--text-dim)"></i>
           ${state.plaques.length ? 'Aucune plaque ne correspond aux critères de recherche.' : 'Aucun outillage enregistré pour le moment. Cliquez sur "Nouvelle Plaque de Découpe".'}
         </td></tr>`;
@@ -2842,7 +2845,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
       tbody.innerHTML = filtered.map(p => {
         const poses = p.nb_poses_front || 1;
-        return `<tr><td class="p-3 font-mono-code font-bold">${esc(p.code_plaque)}</td><td class="p-3" title="Année déduite des deux premiers chiffres du numéro de plaque">${plaqueManufacturingYear(p.code_plaque)??'—'}</td><td class="p-3">${esc(p.matiere_cible==='MULTI'?'Multi surfaces':p.matiere_cible||'Multi surfaces')}</td><td class="p-3 whitespace-nowrap">${p.largeur_etiquette} × ${p.hauteur_etiquette}</td><td class="p-3">${poses}</td><td class="p-3"><div>Avancement : ${Number(p.entre_pose_avance??3).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div><div>Entre rangées : ${plateRowGap(p).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div></td><td class="p-3">${p.developpement_z?'Z'+p.developpement_z:'—'}</td>
+        return `<tr><td class="p-3 font-mono-code font-bold">${esc(plaqueIdentity(p).number)}</td><td class="p-3">${esc(plaqueIdentity(p).supplier||'—')}</td><td class="p-3" title="Année déduite des deux premiers chiffres du numéro de plaque">${plaqueManufacturingYear(p.code_plaque)??'—'}</td><td class="p-3">${esc(p.matiere_cible==='MULTI'?'Multi surfaces':p.matiere_cible||'Multi surfaces')}</td><td class="p-3 whitespace-nowrap">${p.largeur_etiquette} × ${p.hauteur_etiquette}</td><td class="p-3">${poses}</td><td class="p-3"><div>Avancement : ${Number(p.entre_pose_avance??3).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div><div>Entre rangées : ${plateRowGap(p).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div></td><td class="p-3">${p.developpement_z?'Z'+p.developpement_z:'—'}</td>
 <td class="p-3"><div class="flex flex-wrap gap-1">${plaqueReferencesBySize(p).map(ref=>'<span class="badge font-mono-code">'+esc(ref)+'</span>').join('')||'—'}</div></td>
           <td class="p-3 pr-5 text-right whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
@@ -2881,7 +2884,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
       const p = id ? state.plaques.find(x => x.id === id) : null;
 
       $('#fPlqId').value = p ? p.id : '';
-      $('#fPlqCode').value = p ? p.code_plaque : '';
+      $('#fPlqCode').value = p ? plaqueIdentity(p).number : '';
+      $('#fPlqSupplier').value=p?plaqueIdentity(p).supplier:'';
+      $('#plaqueSuppliers').innerHTML=[...new Set(state.plaques.map(item=>plaqueIdentity(item).supplier).filter(Boolean))].sort().map(name=>'<option value="'+esc(name)+'"></option>').join('');
       $('#fPlqMaterial').value=p?.matiere_cible||'MULTI';
       $('#fPlqSize').value=p?p.largeur_etiquette+'X'+p.hauteur_etiquette:'';
       $('#fPlqNom').value = p ? p.nom_outil : '';
@@ -2905,7 +2910,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
           existingRefs.map(r => `<button type="button" class="badge hover:bg-indigo-100 font-mono-code" onclick="addRefToPlaque('${esc(r)}')">+ ${esc(r)}</button>`).join(' ');
       }
 
-      if (title) title.innerHTML = p ? `<i class="fa-solid fa-pen text-amber-500 mr-2"></i>Modifier la plaque ${esc(p.code_plaque)}` : '<i class="fa-solid fa-shapes text-indigo-500 mr-2"></i>Nouvelle Plaque de Découpe';
+      if (title) title.innerHTML = p ? `<i class="fa-solid fa-pen text-amber-500 mr-2"></i>Modifier la plaque ${esc(plaqueIdentity(p).number)}` : '<i class="fa-solid fa-shapes text-indigo-500 mr-2"></i>Nouvelle Plaque de Découpe';
       if(state.plaqueReturnToProduction){$('#fPlqSize').value=$('#fCut').value;$('#fPlqRefs').value=up('#fRef');}
       openProductionEditor('plaqueModal');
       $('#fPlqCode').focus();
@@ -2930,7 +2935,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
       e.preventDefault();
       if (!state.isOperator) return toast('Connexion opérateur requise.', 'warning');
       const id = $('#fPlqId').value || null;
-      const code_plaque = up('#fPlqCode');
+      const identity=plaqueIdentity(up('#fPlqCode'));
+      const code_plaque = identity.number;
+      const fournisseur=$('#fPlqSupplier').value.trim()||identity.supplier;
       const size=parseCut($('#fPlqSize').value);
       if(!size) return toast('Gabarit invalide, exemple 100X150.','error');
       $('#fPlqLarg').value=size.width;
@@ -2960,7 +2967,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
       let savedPlaqueId=id;
       const payload = {
-        code_plaque,
+        code_plaque, fournisseur,
         matiere_cible:$('#fPlqMaterial').value,
         nom_outil,
         largeur_etiquette,
@@ -3407,8 +3414,8 @@ html[data-production-view="recept"] .page-heading p{display:none}
       start().catch(error=>{console.error('Démarrage production',error);showGate('<h3>Affichage de la production impossible</h3><p>'+esc(error.message||error)+'</p>');});
     })();
   </script>
-  <script src="js/scanner.js"></script>
-  <script src="js/nav.js?v=5.5.0"></script>
+  <script src="js/scanner.js?v=5.6.0"></script>
+  <script src="js/nav.js?v=5.6.0"></script>
   <script>
 (() => {
  const ref=document.getElementById('fRef'), category=document.getElementById('fCat'), field=document.getElementById('fInlayField');

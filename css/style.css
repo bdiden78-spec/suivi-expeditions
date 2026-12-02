@@ -1461,3 +1461,5 @@ body.is-operator #visitorBar   { display: none !important; }
 /* Accès sites : les droits réels sont également contrôlés dans Supabase. */
 .site-access-pending .op-only,.site-access-pending .adm-only{display:none!important}
 [data-site-hidden],body.site-alger-reader .op-only,body.site-alger-reader .adm-only,body.site-alger-reader #navTab_production,body.site-alger-reader #navTab_algerie-poste,body.site-alger-reader #navNewExpedition{display:none!important}
+
+.lt-uppercase{text-transform:uppercase}

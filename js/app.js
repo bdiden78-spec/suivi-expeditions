@@ -457,6 +457,7 @@ function shipmentDisplayItems(items) {
       quantite:String(entry.quantity),cartons:parts.reduce((total,part)=>total+part.nb,0)}];
   });
 }
+function shipmentValidationLabel(shipment,isAdmin){if(!isAdmin)return 'Validé';if(shipment.valide_par==='Automatique (24 h)')return 'Validé (24h)';return 'Validé'+(shipment.valide_par&&shipment.valide_par!=='(historique)'?' par '+shipment.valide_par:'');}
 function cartonsOfItem(it) { const n = parseInt(it?.cartons); return Number.isFinite(n) ? n : 1; }
 function shipmentAutoValidationDate(expedition) {
  const created=Date.parse(expedition.created_at);return Number.isFinite(created)?new Date(created+24*3600000):null;
@@ -466,7 +467,7 @@ function pendingCount() { return state.expeditions.filter(e => !isValidated(e)).
 
 async function preflightShipment(id) {
  const {data,error}=await state.supabase.rpc('lt_check_shipment',{p_id:id});
- if(error){toast('Contrôle indisponible : '+error.message+'. Vérifiez la migration 5.5.0.','error');return false;}
+ if(error){toast('Contrôle indisponible : '+error.message+'. Vérifiez la migration 5.6.0.','error');return false;}
  const errors=[...new Set(data?.errors||[])],warnings=[...new Set(data?.warnings||[])];
  if(errors.length){await confirmDialog('Validation impossible :\n'+errors.join('\n'),'Fermer','Retour');return false;}
  if(warnings.length&&!await confirmDialog('Points à vérifier avant le départ :\n'+warnings.join('\n')+'\nConfirmer la validation ?'))return false;
@@ -556,7 +557,7 @@ function render() {
           : `<button onclick="validerEnvoi('${esc(e.id)}', true)" class="btn btn-primary" style="padding:6px 12px" title="Valider cet envoi"><i class="fa-solid fa-check"></i><span class="hidden sm:inline">Valider</span></button>`)
       : '';
     const statusBadge = validated
-      ? `<span class="badge" title="${esc(e.valide_at ? 'Validé le ' + new Date(e.valide_at).toLocaleString('fr-FR') : '')}" style="background:var(--success-bg);color:var(--success);border-color:var(--success)"><i class="fa-solid fa-circle-check"></i>Validé${e.valide_par === 'Automatique (24 h)' ? ' (24h)' : e.valide_par && e.valide_par !== '(historique)' ? ' par ' + esc(e.valide_par) : ''}</span>`
+      ? `<span class="badge" title="${esc(state.isAdmin && e.valide_at ? 'Validé le ' + new Date(e.valide_at).toLocaleString('fr-FR') : '')}" style="background:var(--success-bg);color:var(--success);border-color:var(--success)"><i class="fa-solid fa-circle-check"></i>${esc(shipmentValidationLabel(e,state.isAdmin))}</span>`
       : `<span class="badge shipment-in-progress"><i aria-hidden="true"></i>En cours</span>`;
     const editBtn = canEdit 
       ? `<button onclick="openExpeditionModal('${esc(e.id)}')" class="op-only btn-icon" title="Modifier"><i class="fa-solid fa-pen-to-square text-amber-400"></i></button>
@@ -591,7 +592,7 @@ function render() {
             <table class="w-full text-xs">
               <thead style="background:var(--bg-input)"><tr class="text-[10px] font-bold uppercase tracking-wider" style="color:var(--text-muted)"><th class="p-3 pl-5 text-left">Référence</th><th class="p-3 text-left">Catégorie</th><th class="p-3 text-left">Désignation</th><th class="p-3 text-left">Destinataire</th><th class="p-3 text-center">Unité</th><th class="p-3 text-right">Quantité</th><th class="p-3 text-center">Cartons</th></tr></thead>
               <tbody class="divide-y" style="border-color:var(--border)">
-                ${displayItems.map(it => `<tr class="hover:bg-[var(--bg-hover)] transition"><td class="p-3 pl-5 font-mono-code font-bold text-indigo-400">${esc(it.reference || '-')}</td><td class="p-3 text-slate-400 font-semibold text-xs uppercase">${esc(it.categorie || '-')}</td><td class="p-3 font-semibold">${esc(it.designation || '-')}${(it.boxRanges||[]).map(range=>`<div class="text-xs font-mono-code">${esc(range)}</div>`).join('')}</td><td class="p-3"><span class="badge ${it.destinataire==='STOCK'?'badge-stock':'badge-client'}">${esc(it.destinataire || 'STOCK')}</span></td><td class="p-3 text-center font-mono-code" style="color:var(--text-muted)">${esc(it.unite || 'UN')}</td><td class="p-3 text-right font-mono-code font-bold">${fmtNum(it.quantite)}</td><td class="p-3 text-center font-bold text-amber-400">${(it.colisage_detail && it.colisage_detail.mixte ? 'mixte' : esc(it.cartons ?? '1'))}</td></tr>`).join('') || '<tr><td colspan="7" class="p-4 text-center text-xs" style="color:var(--text-muted)">Aucun article</td></tr>'}
+                ${displayItems.map(it => `<tr class="hover:bg-[var(--bg-hover)] transition"><td class="p-3 pl-5 font-mono-code font-bold text-indigo-400">${esc(it.reference || '-')}</td><td class="p-3 text-slate-400 font-semibold text-xs uppercase">${esc(it.categorie || '-')}</td><td class="p-3 font-semibold">${esc(it.designation || '-')}${(it.boxRanges||[]).map(range=>`<div class="text-xs font-mono-code">${esc(range)}</div>`).join('')}</td><td class="p-3"><span class="badge ${it.destinataire==='STOCK'?'badge-stock':'badge-client'}">${esc(it.destinataire || 'STOCK')}</span></td><td class="p-3 text-center font-mono-code" style="color:var(--text-muted)">${esc(it.unite || 'UN')}</td><td class="p-3 text-right font-mono-code font-bold">${fmtNum(it.quantite)}</td><td class="p-3 text-center font-bold text-amber-400">${(it.colisage_detail?.sans_carton?'Sans carton':it.colisage_detail && it.colisage_detail.mixte ? 'mixte' : esc(it.cartons ?? '1'))}</td></tr>`).join('') || '<tr><td colspan="7" class="p-4 text-center text-xs" style="color:var(--text-muted)">Aucun article</td></tr>'}
               </tbody>
             </table>
           </div>
@@ -710,6 +711,7 @@ function refreshProdTag(tr) {
   let txt = 'OF ' + (tr.dataset.of || '');
   if (d && d.mixte) txt += ' • carton mixte' + (d.carton_mixte ? ' ' + d.carton_mixte : '') + (d.stock_box_id ? ' · ' + d.stock_box_id.slice(0, 8).toUpperCase() : '');
   else if (d && d.manual) txt += ' • cartons modifiés' + (window.LTColis.typesText(d) ? ' (' + window.LTColis.typesText(d) + ')' : '');
+  else if(d?.sans_carton)txt+=' • Sans carton (vrac)';
   else if (d && d.parts && d.parts.length) txt += ' • ' + window.LTColis.text(d.parts);
   tg.textContent = txt; tg.classList.remove('hidden');
 }
@@ -723,7 +725,7 @@ function addItemRow(item = {}) {
     <td class="p-2"><input class="inp input-uppercase" data-field="destinataire" list="clientsList" value="${esc(item.destinataire||'STOCK')}"></td>
     <td class="p-2"><input class="inp text-center input-uppercase" data-field="unite" list="unitsList" value="${esc(item.unite||'UN')}"></td>
     <td class="p-2"><input class="inp text-right font-mono-code" data-field="quantite" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="9" placeholder="0" title="Nombre entier uniquement (sans virgule)" value="${esc(digitsOnly(item.quantite))}"></td>
-    <td class="p-2"><input class="inp text-center font-bold text-amber-400" data-field="cartons" type="number" min="1" ${(item.colisage_detail && item.colisage_detail.mixte) ? 'disabled placeholder="mixte" value=""' : `value="${esc(item.cartons ?? '1')}"`}></td>
+    <td class="p-2"><input class="inp text-center font-bold text-amber-400" data-field="cartons" type="number" min="${item.colisage_detail?.sans_carton?0:1}" ${item.colisage_detail?.sans_carton?'readonly':''} ${(item.colisage_detail && item.colisage_detail.mixte) ? 'disabled placeholder="mixte" value=""' : `value="${esc(item.cartons ?? '1')}"`}></td>
     <td class="p-2 text-center"><button type="button" class="btn-icon" data-remove aria-label="Supprimer"><i class="fa-solid fa-xmark text-rose-400 text-xs"></i></button></td>`;
   $('#itemsBody').appendChild(tr);
   // Données issues de la production et de son colisage (copie figée enregistrée avec la ligne)
@@ -757,7 +759,7 @@ function addItemRow(item = {}) {
   // Si l'opérateur change le nombre de cartons à la main, le colisage automatique est remplacé
   tr.querySelector('[data-field="cartons"]').addEventListener('input', (e) => {
     const cleanC = digitsOnly(e.target.value);
-    e.target.value = cleanC || '1';
+    e.target.value = getDetail(tr)?.sans_carton?'0':cleanC || '1';
     tr.dataset.cartonsManual = '1';
     const d = getDetail(tr); if (d && !d.mixte) { d.manual = true; d.parts = []; setDetail(tr, d); }
     updateModalTotals();

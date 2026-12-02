@@ -47,3 +47,25 @@ function getLogiTrakClient(url, key) {
   }
 }
 window.getLogiTrakClient = getLogiTrakClient;
+
+/* Saisie métier en majuscules ; les secrets, identifiants de connexion et URL conservent leur casse. */
+function isLogiTrakUppercaseField(el){
+ if(!el||!['INPUT','TEXTAREA'].includes(el.tagName))return false;
+ if(el.tagName==='INPUT'&&!['text','search',''].includes(el.type||''))return false;
+ const name=[el.id,el.name,el.getAttribute('name'),el.getAttribute('autocomplete')].join(' ');
+ return !/password|passwd|username|identifiant|email|e-mail|mail|url|supabase|anon|token|key|secret|credential/i.test(name)&&el.getAttribute('data-preserve-case')!=='true';
+}
+function uppercaseLogiTrakField(el){
+ if(!isLogiTrakUppercaseField(el))return;
+ el.classList.add('lt-uppercase');if(el.readOnly||el.disabled)return;
+ const value=el.value,next=value.toLocaleUpperCase('fr-FR');if(value===next)return;
+ const start=el.selectionStart,end=el.selectionEnd;el.value=next;
+ if(typeof start==='number'&&typeof el.setSelectionRange==='function')el.setSelectionRange(value.slice(0,start).toLocaleUpperCase('fr-FR').length,value.slice(0,end).toLocaleUpperCase('fr-FR').length);
+}
+if(typeof document!=='undefined'){
+ const mark=root=>{if(isLogiTrakUppercaseField(root))root.classList.add('lt-uppercase');root.querySelectorAll?.('input,textarea').forEach(el=>{if(isLogiTrakUppercaseField(el))el.classList.add('lt-uppercase');});};
+ const init=()=>{mark(document);if(typeof MutationObserver==='function')new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)mark(node);}))).observe(document.body,{childList:true,subtree:true});};
+ document.addEventListener('input',event=>{if(!event.isComposing)uppercaseLogiTrakField(event.target);},true);document.addEventListener('compositionend',event=>uppercaseLogiTrakField(event.target),true);
+ document.addEventListener('submit',event=>event.target.querySelectorAll?.('input,textarea').forEach(uppercaseLogiTrakField),true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}

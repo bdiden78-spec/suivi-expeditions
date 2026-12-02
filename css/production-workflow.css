@@ -26,3 +26,7 @@
 @media(max-width:600px){#plaqueFiltersRow .plaque-search{max-width:none;flex-basis:100%}#plaqueFiltersRow .plaque-filters-controls{gap:7px}#plaqueFiltersRow select.inp{max-width:210px}}
 
 .plaque-sort-heading{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:0;padding:0;background:transparent;color:inherit;font:inherit;text-align:left}.plaque-sort-heading [data-plaque-sort-icon]{font-size:16px;color:var(--text-muted)}.plaque-sort-heading.is-sorted,.plaque-sort-heading.is-sorted [data-plaque-sort-icon]{color:var(--accent,#0284c7)}.plaque-sort-heading:focus-visible{outline:2px solid var(--accent,#0284c7);outline-offset:5px;border-radius:3px}
+
+#productionPVCOptions{margin-top:10px;padding:10px;gap:14px}#productionPVCOptions small{line-height:1.4}#fInlayField{margin-top:10px}
+
+#productionQuickTools[hidden]{display:none!important}

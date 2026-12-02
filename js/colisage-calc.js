@@ -99,6 +99,7 @@
   // « H2 + H1 »
   function typesText(detail) {
     if (!detail) return '';
+    if(detail.sans_carton)return 'VRAC';
     const types = (detail.parts || []).map(p => p.type);
     if (!types.length && detail.type_carton) types.push(up(detail.type_carton));
     if (detail.mixte) return detail.carton_mixte ? 'MIXTE ' + up(detail.carton_mixte) : 'MIXTE';
@@ -108,6 +109,7 @@
   // Poids d'une ligne d'envoi (détail enregistré avec la ligne)
   function weight(detail, cartonsCount) {
     if (!detail) return 0;
+    if(detail.sans_carton)return round3(num(detail.poids_bobine));
     if (detail.mixte) return round3(toInt(detail.qte) * num(detail.poids_bobine));
     if (detail.parts && detail.parts.length && !detail.manual) return round3(detail.parts.reduce((s, p) => s + p.nb * (p.poids || 0), 0));
     const n = toInt(cartonsCount);

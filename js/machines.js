@@ -23,6 +23,7 @@ async function loadMachines(openId) {
   ]);
   machines = registry.sort((a,b)=>a.nom.localeCompare(b.nom));
   const today = logitrakToday();
+  const count=document.getElementById('adminMachinesCount');if(count)count.textContent=machines.length;
   machineList.innerHTML = machines.map(machine=>{
     const e=escapeMachine, events=interventions.filter(event=>event.machine_id===machine.id)
       .sort((a,b)=>b.date_intervention.localeCompare(a.date_intervention));
@@ -157,7 +158,9 @@ async function startMachines() {
     }
     machineForm.hidden = false;
     document.querySelector('#accountSettings').hidden = false;
-    await Promise.all([loadAccountSettings(), loadMachines()]);
+    const sections=await Promise.allSettled([loadAccountSettings(), loadMachines()]);
+    const failures=sections.filter(result=>result.status==='rejected');if(failures.length)machineStatus.textContent=failures.map(result=>result.reason.message).join(' · ');
+    await initializeAdminDashboard();
   } catch(error) {
     machineStatus.textContent = error.message;
     machineStatus.className = 'text-sm font-semibold text-rose-600';
@@ -169,6 +172,7 @@ async function loadAccountSettings() {
   const form = document.querySelector('#accountEdit');
   const { data, error } = await machineDB.from('operateurs').select('username,role,site').order('username');
   if (error) throw error;
+  if(typeof renderAdminAccounts==='function')renderAdminAccounts(data);
   form.elements.current.replaceChildren(...data.map(row => new Option(row.username+' · '+(row.site==='ALGER'?'Siège d’Alger':'Usine Tlemcen'), row.username)));
   const sync = () => { const row=data.find(r=>r.username===form.elements.current.value);form.elements.username.value = form.elements.current.value; form.elements.password.value = '';form.elements.role.value=row?.role||'operateur';form.elements.site.value=row?.site||'TLEMCEN';syncAccountSite(form); };
   form.elements.current.onchange = sync;

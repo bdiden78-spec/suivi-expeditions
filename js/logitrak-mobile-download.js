@@ -1,7 +1,7 @@
 /* Distribution Android LogiTrak Mobile. Réutilise le favicon et le générateur QR de LogiTrak. */
 (()=>{'use strict';
 const base=new URL('../',document.currentScript.src);let dialog,library;
-function ensureAppsStyles(){if(document.getElementById('appsDownloadStyles'))return;const link=document.createElement('link');link.id='appsDownloadStyles';link.rel='stylesheet';link.href=new URL('css/apps-download.css?v=5.5.0',base).href;document.head.append(link);}ensureAppsStyles();
+function ensureAppsStyles(){if(document.getElementById('appsDownloadStyles'))return;const link=document.createElement('link');link.id='appsDownloadStyles';link.rel='stylesheet';link.href=new URL('css/apps-download.css?v=5.6.0',base).href;document.head.append(link);}ensureAppsStyles();
 const manifestURL=new URL('downloads/logitrak-mobile-version.json',base),fixedURL=new URL('downloads/logitrak-mobile.apk',base);
 function releaseInfo(data){
  if(data?.available!==true)return {ready:false,message:'LogiTrak Mobile sera disponible après publication de son fichier APK.'};

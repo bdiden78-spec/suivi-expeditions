@@ -1,6 +1,6 @@
 /* Distribution Pointrak Android — le fichier APK reste signé et inchangé. */
 (()=>{const base=new URL('../',document.currentScript.src);let dialog;let library;
-function ensureAppsStyles(){if(document.getElementById('appsDownloadStyles'))return;const link=document.createElement('link');link.id='appsDownloadStyles';link.rel='stylesheet';link.href=new URL('css/apps-download.css?v=5.5.0',base).href;document.head.append(link);}ensureAppsStyles();
+function ensureAppsStyles(){if(document.getElementById('appsDownloadStyles'))return;const link=document.createElement('link');link.id='appsDownloadStyles';link.rel='stylesheet';link.href=new URL('css/apps-download.css?v=5.6.0',base).href;document.head.append(link);}ensureAppsStyles();
 
 function qrLibrary(){if(window.qrcode)return Promise.resolve();if(!library)library=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('js/vendor/qrcode.js',base).href;s.onload=resolve;s.onerror=()=>{library=null;reject(Error('Le générateur QR ne se charge pas.'));};document.head.append(s);});return library;}
 async function openPointrak(){
