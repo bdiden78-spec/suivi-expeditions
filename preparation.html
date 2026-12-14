@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Traçabilité • LogiTrak</title>
+<link rel="icon" href="assets/favicon.ico"><link rel="stylesheet" href="css/style.css?v=7.0.0"><link rel="stylesheet" href="css/manufacturing.css?v=7.0.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script><script src="js/tailwind-config.js?v=7.0.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js?v=7.0.0"></script><script src="js/access-sites.js?v=7.0.0"></script>
+<script defer src="js/brand-switch.js?v=7.0.0"></script>
+<script defer src="js/provisional-alerts.js?v=7.0.0"></script>
+</head><body data-module="preparation">
+<header class="app-header"><div class="mfg-header"><a href="index.html"><img src="assets/logitrak-eurequat.jpg" alt="LogiTrak Eurequat Algérie" width="180"></a><span class="site-label">Usine Tlemcen</span><div id="headerActions" class="flex items-center gap-2"></div></div></header>
+<main class="mfg-main">
+<div class="mfg-heading section-heading section-trace"><div class="section-heading-identity"><div class="heading-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v16M8 4v16M12 4v16M17 4v16M20 4v16"/></svg></div><div><h1>Traçabilité</h1><p>Suivi des lots et des matières</p></div></div><div class="section-heading-actions"><button type="button" id="newOrder" hidden>Nouvelle préparation</button><button type="button" id="refresh" class="section-heading-action">Actualiser</button></div></div>
+<p id="status" role="status" aria-live="polite">Connexion…</p>
+<nav class="mfg-tabs" aria-label="Vue" hidden><button id="viewOrders" aria-pressed="false">Préparations</button><button id="viewTrace" aria-pressed="true">Traçabilité</button></nav>
+<nav id="categories" class="mfg-tabs" aria-label="Catégorie"><button data-category="ETQ" aria-pressed="true">Étiquettes</button><button data-category="RFID" aria-pressed="false">Étiquettes RFID</button><button data-category="RUBAN" aria-pressed="false">Rubans TTR</button><button data-category="PVC" aria-pressed="false">Cartes PVC</button></nav>
+<div class="trace-filters"><label class="mfg-search">Rechercher<input id="search" type="search" aria-label="Commande, client, référence, lot ou matière"></label><label class="trace-year-filter">Année<select id="traceYear"><option value="">Toutes les années</option></select></label></div>
+<section id="list" class="mfg-panel" aria-label="Commandes"></section>
+<section id="trace" class="mfg-panel" aria-label="Traçabilité" hidden></section>
+<section id="editor" class="mfg-panel" hidden><h2 id="editorTitle">Nouvelle préparation</h2>
+<form id="orderForm">
+<fieldset><legend>Commande</legend><div class="mfg-grid">
+<label>OF<input name="of_numero" required maxlength="80"></label><label>Référence<input name="reference" required maxlength="100"></label><label>Client<input name="client" required maxlength="150"></label>
+<label>Date de commande<input name="order_date" type="date" required></label><label>Date de production prévue<input name="production_date" type="date" required></label><label>Quantité commandée<input name="target" type="number" min="1" max="1000000" step="1" required></label>
+<label>Désignation<input name="designation" required></label><label>Opérateur<input name="operator"></label><label>Ligne de fabrication<input name="machine"></label><label>Paramètres machine<input name="settings"></label>
+</div></fieldset>
+<fieldset id="automatic"><legend>Caractéristiques</legend><div class="mfg-grid">
+<label>Largeur (mm)<input name="width" type="number" min="0.01" step="0.01"></label><label data-etq>Hauteur (mm)<input name="height" type="number" min="0.01" step="0.01"></label><label data-etq>Gap d’avancement (mm)<input name="gap" type="number" min="0" step="0.01"></label>
+<label data-etq>Étiquettes par bobine<input name="labels" type="number" min="1" step="1"></label><label data-etq>Rangées<input name="lanes" type="number" min="1" step="1"></label><label data-etq>Marge de laize finie (mm)<input name="edge" type="number" min="0" step="0.01"></label>
+<label data-etq>Plaque de découpe<select name="plate"><option value="">—</option></select></label><label data-ttr>Longueur du ruban (m)<input name="length" type="number" min="0.01" step="0.01"></label>
+<label>Diamètre du mandrin (mm)<input name="core" type="number" min="0.01" step="0.01"></label></div>
+<h3>Bobines mères</h3><div class="mfg-actions"><label>Bobine mère<select id="motherSelect"><option value="">—</option></select></label><button type="button" id="addMother">Ajouter</button><button type="button" id="sortMothers">Petits métrages d’abord</button></div>
+<div class="mfg-scroll"><table><thead><tr><th>Ordre</th><th>Bobine mère</th><th>Matière</th><th>Laize</th><th>Métrage</th><th>Lot de production</th><th>Actions</th></tr></thead><tbody id="mothers"></tbody></table></div>
+</fieldset>
+<fieldset id="manual" hidden><legend>Lots manuels</legend><button type="button" id="addManual">Ajouter un lot</button><div class="mfg-scroll"><table><thead><tr><th>Lot</th><th>Quantité</th><th>Matière / N° fournisseur</th><th></th></tr></thead><tbody id="manualLots"></tbody></table></div></fieldset>
+<fieldset id="rfidFields" hidden><legend>Matières RFID</legend><div class="mfg-grid"><label>Lot étiquette associé<input name="label_lot"></label><label>Fournisseur inlay<input name="inlay_supplier"></label><label>Désignation inlay<input name="inlay"></label><label>Support<input name="rfid_support"></label><label>N° matière fournisseur<input name="rfid_supplier_lot"></label><label>Puce<input name="chip"></label><label>Position / rangée<input name="rfid_position"></label></div></fieldset>
+<fieldset id="pvcFields" hidden><legend>Matières PVC</legend><div class="mfg-grid"><label>Overlay<input name="overlay"></label><label>Fournisseur overlay<input name="overlay_supplier"></label><label>PVC sheet<input name="sheet"></label><label>Fournisseur PVC sheet<input name="sheet_supplier"></label><label>PVC core / inlay core<input name="pvc_core"></label><label>Fournisseur core<input name="pvc_core_supplier"></label><label>Plaques fabriquées<input name="sheets" type="number" min="0" step="1"></label><label>Cartes par plaque<input name="cards_per_sheet" type="number" min="1" step="1"></label><label>Cartes par paquet<input name="cards_per_pack" type="number" min="1" step="1"></label><output id="pvcTotal"></output></div></fieldset>
+<fieldset><legend>Conditionnement prévu</legend><div class="mfg-grid"><label>Type de carton<input name="box_type"></label><label>Quantité par carton<input name="box_capacity" type="number" min="1" step="1"></label><label class="mfg-check"><input name="mixed_boxes" type="checkbox">Plusieurs lots par carton</label></div></fieldset>
+<label id="reasonField" hidden>Motif de correction<textarea name="reason"></textarea></label>
+<div class="mfg-actions"><button type="button" id="calculate">Calculer</button><button type="submit" id="save">Enregistrer la préparation</button><button type="button" id="cancelEdit">Fermer</button></div>
+</form><section id="preview" aria-live="polite"></section></section>
+<section id="validation" class="mfg-panel" hidden><h2>Validation de production</h2><p id="validationIdentity"></p><form id="validationForm"><label>Date de production<input id="actualDate" type="date" required></label><h3>Quantités réalisées</h3><div id="actualLots" class="mfg-grid"></div><h3>Consommations réelles (m)</h3><div id="actualMaterials" class="mfg-grid"></div><label class="mfg-check"><input id="closeOrder" type="checkbox">Clôturer la commande</label><div class="mfg-actions"><button type="submit">Valider et entrer en stock</button><button type="button" id="cancelValidation">Fermer</button></div></form></section>
+<section id="detail" class="mfg-panel" hidden></section>
+</main><script src="js/data-pages.js?v=7.0.0"></script><script src="js/manufacturing-calc.js?v=7.0.0"></script><script src="js/manufacturing.js?v=7.0.0"></script><script src="js/nav.js?v=7.0.0"></script><script src="js/pwa.js?v=7.0.0"></script></body></html>

@@ -1,11 +1,11 @@
-/* LogiTrak v5.6.0. Seuls l'écran hors connexion et son icône sont mis en cache. */
+/* LogiTrak v7.0.0. Seuls l'écran hors connexion et son icône sont mis en cache. */
 'use strict';
-const VERSION = '5.6.0';
+const VERSION = '7.0.0';
 const CACHE_PREFIX = 'logitrak-offline:' + self.registration.scope + ':';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const offlineURL = new URL('offline.html', self.registration.scope).href;
 const iconURL = new URL('assets/logitrak-favicon-192.png', self.registration.scope).href;
-const pageURLs = new Set(['', 'index.html', 'login.html', 'production.html', 'colisage.html', 'envois.html', 'statistiques.html', 'algerie-poste.html', 'pointage.html', 'machines.html', 'operations.html', 'cartons-ap.html']
+const pageURLs = new Set(['', 'index.html', 'login.html', 'production.html', 'colisage.html', 'envois.html', 'statistiques.html', 'algerie-poste.html', 'pointage.html', 'machines.html', 'operations.html', 'preparation.html', 'ordres-fabrication.html', 'cartons-ap.html']
   .map(page => new URL(page, self.registration.scope).pathname));
 
 self.addEventListener('install', event => {

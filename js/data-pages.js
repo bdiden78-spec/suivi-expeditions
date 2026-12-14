@@ -2,8 +2,9 @@
 async function readLogiTrakRows(client, table, columns = '*') {
   const rows = [];
   const size = 500;
+  const orderColumn = table === 'lt_work_order_links' ? 'order_a' : 'id';
   for (let offset = 0;; offset += size) {
-    const { data, error } = await client.from(table).select(columns).order('id').range(offset, offset + size - 1);
+    const { data, error } = await client.from(table).select(columns).order(orderColumn).range(offset, offset + size - 1);
     if (error) throw error;
     rows.push(...(data || []));
     if (!data || data.length < size) return rows;

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" class="h-full">
 <head>
+<link rel="stylesheet" href="css/tailwind-built.css?v=7.0.0">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f8fafc">
@@ -35,13 +36,13 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/tailwind-config.js?v=5.6.0"></script>
+  <script src="js/tailwind-config.js?v=7.0.0"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.6.0">
+  <link rel="stylesheet" href="css/style.css?v=7.0.0">
 
   <style>
     .kpi{padding:16px 18px;border-radius:var(--radius);border-top:3px solid var(--accent);box-shadow:var(--shadow-card);transition:all .22s cubic-bezier(0.16,1,0.3,1)}
@@ -97,8 +98,10 @@ html[data-production-view="recept"] .page-heading h2::after{content:"Réceptions
 html[data-production-view="stock"] .page-heading p,
 html[data-production-view="recept"] .page-heading p{display:none}
 </style>
-<script src="js/pwa.js?v=5.6.0"></script>
-<link rel="stylesheet" href="css/production-workflow.css?v=5.6.0"><style>#ribbonDropFields[hidden]{display:none!important}</style><script>document.documentElement.classList.add("site-access-pending");</script></head>
+<script src="js/pwa.js?v=7.0.0"></script>
+<link rel="stylesheet" href="css/production-workflow.css?v=7.0.0"><style>#ribbonDropFields[hidden]{display:none!important}</style><script>document.documentElement.classList.add("site-access-pending");</script><script defer src="js/brand-switch.js?v=7.0.0"></script>
+<script defer src="js/provisional-alerts.js?v=7.0.0"></script>
+</head>
 <body data-production-section="fab" data-module="production" class="min-h-screen flex flex-col antialiased">
 
   <header class="app-header relative z-30 no-print">
@@ -113,14 +116,15 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
   <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
 
-    <div class="page-heading flex items-center justify-between gap-3 flex-wrap">
-      <div class="flex items-center gap-3">
+    <div class="page-heading section-heading section-fabrication">
+      <div class="section-heading-identity">
         <div class="heading-icon"><i class="fa-solid fa-industry"></i></div>
         <div>
           <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Production, Stock &amp; Réceptions</h2>
           <p class="text-xs" style="color:var(--text-muted)">Fabrication des lots OF • Suivi du stock disponible • Entrées externes et retours clients prêts à l'expédition</p>
         </div>
       </div>
+      <div class="section-heading-actions no-print"><button type="button" id="newProductionPreparation" class="section-heading-action op-only">Nouvelle production</button></div>
     </div>
 
     <!-- Message : connexion / table absente -->
@@ -171,7 +175,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
         </section>
         <!-- Formulaire Opérateur -->
         <section class="panel p-4 sm:p-5 space-y-4 op-only" style="border:1px solid rgba(16,185,129,.45);box-shadow:0 0 0 3px rgba(16,185,129,.12)">
-          <details id="productionCreateEditor"><summary class="cursor-pointer" style="padding:10px 12px;border-radius:10px;background:rgba(16,185,129,.12);color:var(--success)"><span id="formTitle" class="text-sm font-extrabold"><i class="fa-solid fa-plus text-emerald-400 mr-2"></i>Nouveau lot de production</span></summary><div class="space-y-4 mt-4"><div class="flex justify-end"><button id="btnCancelEdit" type="button" onclick="resetForm()" class="btn btn-secondary hidden"><i class="fa-solid fa-xmark text-xs"></i>Annuler</button></div><input type="hidden" id="fType" value="ETIQUETTE">
+          <details id="productionCreateEditor"><summary class="cursor-pointer" style="padding:10px 12px;border-radius:10px;background:rgba(16,185,129,.12);color:var(--success)"><span id="formTitle" class="text-sm font-extrabold"><i class="fa-solid fa-plus text-emerald-400 mr-2"></i>Préparer la production</span></summary><div class="space-y-4 mt-4"><div class="flex justify-end"><button id="btnCancelEdit" type="button" onclick="resetForm()" class="btn btn-secondary hidden"><i class="fa-solid fa-xmark text-xs"></i>Annuler</button></div><input type="hidden" id="fType" value="ETIQUETTE">
           <div id="productionFields" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div id="resumeQuantityBox" class="col-span-2 lg:col-span-4 panel-soft p-3 hidden">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -716,7 +720,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       <form id="plqForm" onsubmit="savePlaque(event)" class="space-y-4">
         <input type="hidden" id="fPlqId" value="">
         <div class="grid grid-cols-2 gap-3">
-          <label class="lbl">Numéro de plaque<input id="fPlqCode" class="inp" required></label>
+          <label class="lbl">Numéro de plaque *<input id="fPlqCode" class="inp" required></label>
           <label class="lbl">Fournisseur<input id="fPlqSupplier" class="inp" list="plaqueSuppliers" placeholder="Nom du fournisseur"><datalist id="plaqueSuppliers"></datalist></label>
           <label class="lbl">Matière ciblée<select id="fPlqMaterial" class="inp" required><option>TD</option><option>TT</option><option>PP</option><option>PET</option><option>DESTRUCTIBLE</option><option value="MULTI">Multi surfaces</option></select></label>
           <label class="lbl">Gabarit — largeur × hauteur (mm)<input id="fPlqSize" class="inp" placeholder="100X150" required><small>Laize de la bobine fille = largeur.</small></label>
@@ -830,15 +834,15 @@ html[data-production-view="recept"] .page-heading p{display:none}
   <datalist id="refList"></datalist>
   <div id="toasts" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
 
-  <script src="js/config.js?v=5.6.0"></script><script src="js/access-sites.js?v=5.6.0"></script>
-  <script src="js/listes.js?v=5.6.0"></script>
-  <script src="js/colisage-calc.js?v=5.6.0"></script>
-  <script src="js/product-reference.js?v=5.6.0"></script>
-  <script src="js/reliquat.js?v=5.6.0"></script>
-  <script src="js/cartons-stock.js?v=5.6.0"></script>
-  <script src="js/data-pages.js?v=5.6.0"></script>
-  <script src="js/calendar.js?v=5.6.0"></script>
-  <script src="js/production-workflow.js?v=5.6.0"></script>
+  <script src="js/config.js?v=7.0.0"></script><script src="js/access-sites.js?v=7.0.0"></script>
+  <script src="js/listes.js?v=7.0.0"></script>
+  <script src="js/colisage-calc.js?v=7.0.0-listes-categories-1"></script>
+  <script src="js/product-reference.js?v=7.0.0"></script>
+  <script src="js/reliquat.js?v=7.0.0"></script>
+  <script src="js/cartons-stock.js?v=7.0.0"></script>
+  <script src="js/data-pages.js?v=7.0.0"></script>
+  <script src="js/calendar.js?v=7.0.0"></script>
+  <script src="js/production-workflow.js?v=7.0.0-listes-categories-1"></script>
   <script>
 
     const state = { sb: null, session: null, isOperator: false, isAdmin: false, username: '',
@@ -860,6 +864,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
     const AGE_24H = 24 * 3600 * 1000;
 
     function toast(msg, type = 'info') {
+      if (window.LTNotify) { window.LTNotify.show(msg, type); return; }
       const cfg = {
         success: { bg:'rgba(16,185,129,.15)', bd:'rgba(16,185,129,.4)', cl:'#34d399', ic:'fa-circle-check' },
         error:   { bg:'rgba(244,63,94,.15)',  bd:'rgba(244,63,94,.4)',  cl:'#fb7185', ic:'fa-circle-exclamation' },
@@ -1444,7 +1449,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if (plqBadge) plqBadge.classList.add('hidden');
       applyCategoryUI(true);
       recalcDropsAndLinear();
-      $('#formTitle').innerHTML = '<i class="fa-solid fa-plus text-emerald-400 mr-2"></i>Nouveau lot de production';
+      $('#formTitle').innerHTML = '<i class="fa-solid fa-plus text-emerald-400 mr-2"></i>Préparer la production';
       $('#btnSave').innerHTML = '<i class="fa-solid fa-floppy-disk"></i>Enregistrer le lot';
       $('#btnCancelEdit').classList.add('hidden');
     }
@@ -1513,6 +1518,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if(savingProduction)return;savingProduction=true;$('#btnSave').disabled=true;
       try{await saveLotOnce();}finally{savingProduction=false;$('#btnSave').disabled=false;}
     }
+    function cleanInt(input){input.value=String(input.value||'').replace(/[^0-9]/g,'');}
     function bad(selector,message){const field=$(selector);if(field){field.focus();field.scrollIntoView({block:'center',behavior:'smooth'});}toast(message,'warning');return false;}
 
     async function saveLotOnce() {
@@ -1840,7 +1846,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
        GESTION DES ONGLETS & SECTIONS (Fabrication, Stock, Réceptions, Cartons)
        ========================================================================== */
     function switchProdTab(tab) {
-      if(tab==='bobines')tab='fab';
+      
       const quickTools=document.getElementById('productionQuickTools');if(quickTools)quickTools.hidden=tab!=='stock';
       closeProductionEditor();
       document.documentElement.dataset.productionView=tab;
@@ -2845,7 +2851,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
       tbody.innerHTML = filtered.map(p => {
         const poses = p.nb_poses_front || 1;
-        return `<tr><td class="p-3 font-mono-code font-bold">${esc(plaqueIdentity(p).number)}</td><td class="p-3">${esc(plaqueIdentity(p).supplier||'—')}</td><td class="p-3" title="Année déduite des deux premiers chiffres du numéro de plaque">${plaqueManufacturingYear(p.code_plaque)??'—'}</td><td class="p-3">${esc(p.matiere_cible==='MULTI'?'Multi surfaces':p.matiere_cible||'Multi surfaces')}</td><td class="p-3 whitespace-nowrap">${p.largeur_etiquette} × ${p.hauteur_etiquette}</td><td class="p-3">${poses}</td><td class="p-3"><div>Avancement : ${Number(p.entre_pose_avance??3).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div><div>Entre rangées : ${plateRowGap(p).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div></td><td class="p-3">${p.developpement_z?'Z'+p.developpement_z:'—'}</td>
+        return `<tr data-plaque-id="${esc(p.id)}"><td class="p-3 font-mono-code font-bold">${esc(plaqueIdentity(p).number)}</td><td class="p-3">${esc(plaqueIdentity(p).supplier||'—')}</td><td class="p-3" title="Année déduite des deux premiers chiffres du numéro de plaque">${plaqueManufacturingYear(p.code_plaque)??'—'}</td><td class="p-3">${esc(p.matiere_cible==='MULTI'?'Multi surfaces':p.matiere_cible||'Multi surfaces')}</td><td class="p-3 whitespace-nowrap">${p.largeur_etiquette} × ${p.hauteur_etiquette}</td><td class="p-3">${poses}</td><td class="p-3"><div>Avancement : ${Number(p.entre_pose_avance??3).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div><div>Entre rangées : ${plateRowGap(p).toLocaleString('fr-FR',{maximumFractionDigits:2})} mm</div></td><td class="p-3">${p.developpement_z?'Z'+p.developpement_z:'—'}</td>
 <td class="p-3"><div class="flex flex-wrap gap-1">${plaqueReferencesBySize(p).map(ref=>'<span class="badge font-mono-code">'+esc(ref)+'</span>').join('')||'—'}</div></td>
           <td class="p-3 pr-5 text-right whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
@@ -2931,6 +2937,25 @@ html[data-production-view="recept"] .page-heading p{display:none}
       closeProductionEditor();
     }
 
+    async function findDuplicatePlaque(code, currentId) {
+      const norm = v => String(v || '').trim().toUpperCase().replace(/\s+/g, '');
+      let rows = state.plaques || [];
+      try {
+        const { data, error } = await state.sb.from('plaques_decoupe').select('id,code_plaque,fournisseur');
+        if (!error && data) rows = data;
+      } catch (_) { /* on garde la liste déjà chargée */ }
+      const wanted = norm(code);
+      return rows.find(p => p.id !== currentId && (norm(p.code_plaque) === wanted || norm(plaqueIdentity(p).number) === wanted)) || null;
+    }
+
+    document.addEventListener('change', async event => {
+      if (event.target?.id !== 'fPlqCode') return;
+      const code = plaqueIdentity(up('#fPlqCode')).number;
+      if (!code) return;
+      const duplicate = await findDuplicatePlaque(code, $('#fPlqId').value || null);
+      if (duplicate) toast(`Le numéro de plaque ${code} existe déjà${duplicate.fournisseur ? ' (fournisseur ' + duplicate.fournisseur + ')' : ''}.\nVérifiez le numéro avant d’enregistrer.`, 'warning');
+    });
+
     async function savePlaque(e) {
       e.preventDefault();
       if (!state.isOperator) return toast('Connexion opérateur requise.', 'warning');
@@ -2957,7 +2982,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
       const rawRefs = ($('#fPlqRefs').value || '').split(/[,\s]+/).map(r => r.trim().toUpperCase()).filter(Boolean);
       const references_liees = [...new Set(rawRefs)];
 
-      if (!code_plaque) return toast('Code plaque obligatoire.', 'error');
+      if (!code_plaque) { $('#fPlqCode').focus(); return toast('Le numéro de la plaque est obligatoire.', 'error'); }
+      const duplicate = await findDuplicatePlaque(code_plaque, id);
+      if (duplicate) { $('#fPlqCode').focus(); return toast(`Le numéro de plaque ${code_plaque} existe déjà${duplicate.fournisseur ? ' (fournisseur ' + duplicate.fournisseur + ')' : ''}.\nSaisissez un autre numéro.`, 'error'); }
       if (!largeur_etiquette || largeur_etiquette <= 0) return toast('Largeur étiquette invalide.', 'error');
       if (!hauteur_etiquette || hauteur_etiquette <= 0) return toast('Hauteur étiquette invalide.', 'error');
       if (!Number.isInteger(nb_poses_front)||nb_poses_front<1||nb_poses_front>30) return toast('Saisissez un nombre de rangées entier entre 1 et 30.', 'error');
@@ -3369,6 +3396,8 @@ html[data-production-view="recept"] .page-heading p{display:none}
         $('#fRef').value = params.get('ref').toUpperCase();
         onRefChange();
       }
+      window.ltProductionReady=true;
+      window.dispatchEvent(new CustomEvent('logitrak-production-ready'));
     }
 
     setupProductionLayout();
@@ -3414,8 +3443,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
       start().catch(error=>{console.error('Démarrage production',error);showGate('<h3>Affichage de la production impossible</h3><p>'+esc(error.message||error)+'</p>');});
     })();
   </script>
-  <script src="js/scanner.js?v=5.6.0"></script>
-  <script src="js/nav.js?v=5.6.0"></script>
+  <script src="js/manufacturing-calc.js?v=7.0.0-rendement-suivi-1"></script><script src="js/production-preparation.js?v=7.0.0-rendement-suivi-1"></script>
+  <script src="js/scanner.js?v=7.0.0"></script>
+  <script src="js/nav.js?v=7.0.0-alertes-mo-1"></script>
   <script>
 (() => {
  const ref=document.getElementById('fRef'), category=document.getElementById('fCat'), field=document.getElementById('fInlayField');
@@ -3452,3 +3482,4 @@ html[data-production-view="recept"] .page-heading p{display:none}
   window.addEventListener('logitrak-production-tab',sync);
 })();
 </script></body>
+

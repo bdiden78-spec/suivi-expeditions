@@ -1023,35 +1023,26 @@ body.is-operator #visitorBar   { display: none !important; }
 /* ==========================================================
    Rattachement des modules aux couleurs
    ========================================================== */
-[data-module="index"], [data-module="gestion"], [data-module="statistiques"] {
-  --module: var(--module-blue);
-  --module-bg: var(--module-blue-bg);
-}
+/* Palette unique des modules : accueil, navigation et pages. */
+[data-module="index"]{--module:#416783;--module-ink:#294960;--module-bg:#eaf1f6;--module-light:color-mix(in srgb,#416783 82%,white)}
+[data-module="ordres-fabrication"]{--module:#8056c7;--module-ink:#6137a0;--module-bg:#f0e8fc;--module-light:color-mix(in srgb,#8056c7 82%,white)}
+[data-module="production"]{--module:#009b72;--module-ink:#006d50;--module-bg:#ddf8ed;--module-light:color-mix(in srgb,#009b72 82%,white)}
+[data-module="bobines"]{--module:#648a29;--module-ink:#426018;--module-bg:#eff5df;--module-light:color-mix(in srgb,#648a29 82%,white)}
+[data-module="plaques"]{--module:#167f78;--module-ink:#0e5b56;--module-bg:#e2f4ef;--module-light:color-mix(in srgb,#167f78 82%,white)}
+[data-module="stock"]{--module:#2862a1;--module-ink:#1c4779;--module-bg:#e7f0fb;--module-light:color-mix(in srgb,#2862a1 82%,white)}
+[data-module="recept"]{--module:#c65336;--module-ink:#943a24;--module-bg:#fbece7;--module-light:color-mix(in srgb,#c65336 82%,white)}
+[data-module="colisage"]{--module:#a56b0b;--module-ink:#79500a;--module-bg:#fbf2de;--module-light:color-mix(in srgb,#a56b0b 82%,white)}
+[data-module="new"]{--module:#3f58cf;--module-ink:#3043a0;--module-bg:#edf0ff;--module-light:color-mix(in srgb,#3f58cf 82%,white)}
+[data-module="envois"]{--module:#5146ad;--module-ink:#39317f;--module-bg:#eeecfb;--module-light:color-mix(in srgb,#5146ad 82%,white)}
+[data-module="statistiques"]{--module:#ae3987;--module-ink:#812965;--module-bg:#faeaf5;--module-light:color-mix(in srgb,#ae3987 82%,white)}
+[data-module="algerie-poste"]{--module:#dc6b15;--module-ink:#9c490c;--module-bg:#fff0e0;--module-light:color-mix(in srgb,#dc6b15 82%,white)}
+[data-module="preparation"],[data-module="tracabilite"]{--module:#0784b5;--module-ink:#075d82;--module-bg:#e0f3fc;--module-light:color-mix(in srgb,#0784b5 82%,white)}
+[data-module="machines"]{--module:#52617a;--module-ink:#39455a;--module-bg:#edf0f5;--module-light:color-mix(in srgb,#52617a 82%,white)}
+[data-module="pointage"]{--module:#a43c53;--module-ink:#7b2c3e;--module-bg:#faeaf0;--module-light:color-mix(in srgb,#a43c53 82%,white)}
+[data-module="operations"]{--module:#b74545;--module-ink:#873232;--module-bg:#fbecec;--module-light:color-mix(in srgb,#b74545 82%,white)}
+[data-module="gestion"]{--module:#4b6584;--module-ink:#354960;--module-bg:#edf2f7;--module-light:color-mix(in srgb,#4b6584 82%,white)}
+[data-module="webmail"]{--module:#98702d;--module-ink:#6d501f;--module-bg:#faf3e7;--module-light:color-mix(in srgb,#98702d 82%,white)}
 
-[data-module="production"] {
-  --module: var(--module-green);
-  --module-bg: var(--module-green-bg);
-}
-
-[data-module="colisage"] {
-  --module: var(--module-amber);
-  --module-bg: var(--module-amber-bg);
-}
-
-[data-module="envois"], [data-module="new"], [data-module="pointage"] {
-  --module: var(--module-cyan);
-  --module-bg: var(--module-cyan-bg);
-}
-
-[data-module="algerie-poste"], [data-module="webmail"] {
-  --module: var(--module-rose);
-  --module-bg: var(--module-rose-bg);
-}
-
-[data-module="machines"] {
-  --module: var(--module-green);
-  --module-bg: var(--module-green-bg);
-}
 
 /* ==========================================================
    Navigation & Raccourcis Header
@@ -1463,3 +1454,78 @@ body.is-operator #visitorBar   { display: none !important; }
 [data-site-hidden],body.site-alger-reader .op-only,body.site-alger-reader .adm-only,body.site-alger-reader #navTab_production,body.site-alger-reader #navTab_algerie-poste,body.site-alger-reader #navNewExpedition{display:none!important}
 
 .lt-uppercase{text-transform:uppercase}
+
+/* En-têtes des trois étapes de fabrication. */
+.section-fabrication{--section-accent:var(--module);--section-ink:var(--module-ink);--section-wash:var(--module-bg)}
+.section-trace{--section-accent:var(--module);--section-ink:var(--module-ink);--section-wash:var(--module-bg)}
+.section-orders{--section-accent:var(--module);--section-ink:var(--module-ink);--section-wash:var(--module-bg)}
+.section-heading.section-heading{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:18px;padding:22px 26px;background:var(--bg-card,#fff);border:1px solid var(--border,#cbd5e1);border-left:4px solid var(--section-accent);border-radius:14px;box-shadow:0 3px 12px #142d4510}
+.section-heading .section-heading-identity{display:flex;align-items:center;gap:13px;min-width:0}
+.section-heading .heading-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:12px;background:var(--section-wash);color:var(--section-accent);font-size:19px;box-shadow:none;animation:none}
+.section-heading .heading-icon svg{width:24px;height:24px}
+.section-heading :is(h1,h2){font-size:26px;font-weight:800;line-height:1.2;letter-spacing:-.035em;margin:0;color:var(--text,#162f4b)}
+.section-heading p{font-size:12px;line-height:1.55;margin:5px 0 0;color:var(--text-muted,#526579)}
+.section-heading .section-heading-actions{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:10px}
+.section-heading .section-heading-action{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 16px;border:1px solid var(--section-accent);border-radius:8px;background:var(--section-wash);color:var(--section-ink);font:inherit;font-size:12px;font-weight:800;cursor:pointer;box-shadow:none;transition:background .15s,color .15s}
+.section-heading .section-heading-action:hover{background:var(--section-accent);color:#fff}
+.section-heading .section-heading-action:focus-visible{outline:2px solid var(--section-accent);outline-offset:3px}
+body[data-production-section]:not([data-production-section=fab]) .section-fabrication .section-heading-actions{display:none}
+@media(max-width:640px){.section-heading.section-heading{padding:18px 16px;gap:16px}.section-heading :is(h1,h2){font-size:22px}}
+@media print{.section-heading .section-heading-actions{display:none!important}}
+
+body[data-module]{--accent:var(--module);--accent-wash:var(--module-bg)}
+.hub-card[data-module]{--c1:var(--module);--c2:var(--module-light)}
+body:not(.is-admin) .hub-card[data-admin]{display:none}
+.nav-tab[data-module]{--tc1:var(--module)!important;--tc2:var(--module-light)!important}
+body[data-module] main .page-heading{border-left-color:var(--module)}
+body[data-module] main :is(.btn-primary,.dashboard-primary,button[type=submit]:not(.btn-secondary)){
+ background:linear-gradient(135deg,var(--module-ink),var(--module))!important;
+ box-shadow:0 4px 12px color-mix(in srgb,var(--module) 23%,transparent)!important;
+ animation:none!important
+}
+body[data-module] main :is(.seg.active,.type-pill.active,.selected-view){--tc1:var(--module);--tc2:var(--module-light)}
+body[data-module] main :is(input,select,textarea):focus-visible{outline-color:var(--module);border-color:var(--module)}
+
+body[data-module] #status:not([data-error=true]){background:var(--module-bg);color:var(--module-ink)}
+body[data-module] .mfg-main legend{color:var(--module-ink)}
+
+.dashboard-modules.dashboard-modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:16px;margin-bottom:24px}
+.dashboard-modules .hub-card{min-width:0}
+@media(max-width:1100px){.dashboard-modules.dashboard-modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.dashboard-modules.dashboard-modules{grid-template-columns:minmax(0,1fr)}}
+
+/* Activité mensuelle : trois compteurs et les MO par catégorie. */
+.dashboard-activity-heading{align-items:center;gap:16px;flex-wrap:wrap}
+.dashboard-month-filter{display:flex;flex-direction:row;align-items:center;gap:10px;font-size:12px;font-weight:700}
+.dashboard-month-filter input{min-height:36px;width:160px;border:1px solid var(--border-strong);border-radius:8px;padding:6px 10px;background:var(--bg-card);color:var(--text);font:inherit}
+.dashboard-period{margin:10px 0;color:var(--text-muted);font-size:12px}
+.dashboard-activity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dashboard-category-heading{margin-top:18px}
+.dashboard-category-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.dashboard-activity-grid .kpi{border-top-color:var(--module)}
+.dashboard-activity-grid .kpi b{color:var(--module-ink)}
+.dashboard-category-kpi{border-top-color:var(--activity-color)}
+.dashboard-category-kpi b{color:var(--activity-color)}
+.dashboard-category-kpi small{display:flex;align-items:center;gap:7px}
+.dashboard-category-kpi small i{color:var(--activity-color)}
+@media(max-width:1000px){.dashboard-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.dashboard-activity-grid,.dashboard-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-activity-grid .kpi:last-child{grid-column:1/-1}.dashboard-category-grid .kpi{padding:14px}.dashboard-month-filter{margin-left:auto}}
+
+.dashboard-category-grid .dashboard-category-kpi{border-top-color:var(--activity-color)}
+
+.work-order-reminder-button[data-unread=true]{border-color:#d97706;color:#92400e;background:#fff5d6}
+.work-order-reminder-dialog{width:min(700px,calc(100vw - 32px));max-height:85vh;overflow:auto;padding:22px;border:1px solid var(--border);border-radius:14px;color:var(--text);background:var(--bg-card)}
+.work-order-reminder-dialog::backdrop{background:#17324b66}
+.work-order-reminder-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.work-order-reminder-heading h2{font-size:18px;font-weight:800}
+.work-order-reminder{margin:12px 0;padding:14px;border:1px solid var(--border);border-left:4px solid #d97706;border-radius:9px}
+.work-order-reminder[data-kind=OVERDUE]{border-left-color:#be123c}
+.work-order-reminder h3{font-size:14px;font-weight:800;margin:0 0 6px}
+.work-order-reminder small{font-size:11px;color:var(--text-muted);font-weight:500}
+.work-order-reminder p{margin:0 0 10px;font-size:12px;line-height:1.5}
+.work-order-reminder-notice{position:fixed;right:20px;bottom:20px;display:flex;gap:8px;padding:10px;border:1px solid #e7c26d;border-radius:10px;box-shadow:0 5px 20px #142d4522;background:#fff5d6;color:#92400e;z-index:1100;max-width:calc(100vw - 40px)}
+.work-order-reminder-notice button{font-size:12px}
+.work-order-reminder-unavailable{font-size:11px;color:#92400e}
+@media print{.work-order-reminder-notice,.work-order-reminder-dialog{display:none!important}}
+
+#workOrderReminderButton[hidden],#workOrderReminderNotice[hidden]{display:none!important}

@@ -38,6 +38,7 @@ function parseQty(val) {
 // Le calcul des cartons est dans js/colisage-calc.js : une seule règle pour toutes les pages
 
 function toast(msg, type='info') {
+      if (window.LTNotify) { window.LTNotify.show(msg, type); return; }
   const cfg = {
     success: { bg:'rgba(16,185,129,.15)', bd:'rgba(16,185,129,.4)', cl:'#34d399', ic:'fa-circle-check' },
     error:   { bg:'rgba(244,63,94,.15)',  bd:'rgba(244,63,94,.4)',  cl:'#fb7185', ic:'fa-circle-exclamation' },
@@ -467,7 +468,7 @@ function pendingCount() { return state.expeditions.filter(e => !isValidated(e)).
 
 async function preflightShipment(id) {
  const {data,error}=await state.supabase.rpc('lt_check_shipment',{p_id:id});
- if(error){toast('Contrôle indisponible : '+error.message+'. Vérifiez la migration 5.6.0.','error');return false;}
+ if(error){toast('Contrôle indisponible : '+error.message+'. Vérifiez la migration 5.8.1.','error');return false;}
  const errors=[...new Set(data?.errors||[])],warnings=[...new Set(data?.warnings||[])];
  if(errors.length){await confirmDialog('Validation impossible :\n'+errors.join('\n'),'Fermer','Retour');return false;}
  if(warnings.length&&!await confirmDialog('Points à vérifier avant le départ :\n'+warnings.join('\n')+'\nConfirmer la validation ?'))return false;

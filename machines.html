@@ -35,14 +35,16 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/tailwind-config.js?v=5.6.0"></script>
+  <script src="js/tailwind-config.js?v=7.0.0"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.6.0">
-<script>document.documentElement.classList.add("site-access-pending");</script><link rel="stylesheet" href="css/admin-dashboard.css?v=5.6.0">
+  <link rel="stylesheet" href="css/style.css?v=7.0.0">
+<script>document.documentElement.classList.add("site-access-pending");</script><link rel="stylesheet" href="css/admin-dashboard.css?v=7.0.0">
+<script defer src="js/brand-switch.js?v=7.0.0"></script>
+<script defer src="js/provisional-alerts.js?v=7.0.0"></script>
 </head>
 <body data-module="machines" class="min-h-screen flex flex-col">
   <header class="app-header relative z-30 no-print">
@@ -107,7 +109,7 @@
   <form id="machineForm" hidden class="panel p-5 space-y-4">
     <div class="flex items-center justify-between border-b pb-3 border-slate-200">
       <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
-        <i class="fa-solid fa-industry text-amber-600"></i> Fiche Machine Usine
+        <i class="fa-solid fa-industry text-amber-600"></i> <span id="machineFormTitle">Fiche machine</span>
       </h2>
       <button id="machineReset" type="button" class="btn btn-secondary text-xs"><i class="fa-solid fa-plus mr-1"></i>Nouvelle fiche</button>
     </div>
@@ -125,6 +127,7 @@
         </label>
       </div>
     </div>
+    <fieldset id="machineProductionCategories" class="machine-production-categories"><legend>Catégories de production</legend><div class="machine-category-options"><label><input type="checkbox" name="categories_production" value="ETQ"> Étiquettes</label><label><input type="checkbox" name="categories_production" value="RFID"> Étiquettes RFID</label><label><input type="checkbox" name="categories_production" value="RUBAN"> Rubans TTR</label><label><input type="checkbox" name="categories_production" value="PVC"> Cartes PVC</label><label><input type="checkbox" name="categories_production" value="TAG"> Tags</label></div></fieldset>
     <label class="block text-xs font-bold text-slate-700">Observations & Notes <textarea class="inp mt-1" name="notes" rows="2" placeholder="Historique, pièces remplacées..."></textarea></label>
     <div class="flex items-center gap-2 pt-2">
       <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk mr-1"></i>Enregistrer la machine</button>
@@ -141,17 +144,18 @@
     <div id="machineList" class="space-y-3"></div>
   </div>
 <section class="panel p-5 space-y-3"><div class="flex items-center justify-between"><h2 class="font-bold">Postes de travail Algérie Poste</h2><button type="button" id="adminStationsRefresh" class="btn btn-secondary">Actualiser</button></div><div id="adminStations" class="admin-stations"></div></section></section>
-<section data-admin-panel="settings" hidden class="panel p-5 space-y-4"><h2 class="font-bold">Réglages de LogiTrak</h2><div class="admin-settings-grid"><button type="button" class="admin-setting" data-manage-list="categories"><b>Catégories</b><small>Familles de produits fabriqués</small></button><button type="button" class="admin-setting" data-manage-list="unites"><b>Unités de comptage</b><small>Unités, paquets et identifiants</small></button><button type="button" class="admin-setting" data-manage-list="types_carton"><b>Types de carton</b><small>Cartons proposés au colisage</small></button><a class="admin-setting" href="colisage.html"><b>Conditionnement des références</b><small>Capacité et poids des cartons</small></a><a class="admin-setting" href="production.html?tab=plaques"><b>Plaques de découpe</b><small>Gabarits, cylindres et fournisseurs</small></a></div></section>
+<section data-admin-panel="settings" hidden class="panel p-5 space-y-4"><h2 class="font-bold">Réglages de LogiTrak</h2><div class="admin-settings-grid"><button type="button" class="admin-setting" data-manage-list="categories"><b>Catégories</b><small>Familles de produits fabriqués</small></button><button type="button" class="admin-setting" data-manage-list="unites"><b>Unités de comptage</b><small>Unités, paquets et identifiants</small></button><button type="button" class="admin-setting" data-manage-list="types_carton"><b>Types de carton</b><small>Cartons proposés au colisage</small></button><a class="admin-setting" href="colisage.html"><b>Conditionnement des références</b><small>Capacité et poids des cartons</small></a><button type="button" class="admin-setting" data-manage-suppliers><b>Fournisseurs</b><small>Fournisseurs de matière première</small></button><a class="admin-setting" href="production.html?tab=bobines"><b>Matière première</b><small>Bobines mères et jumbos disponibles</small></a><a class="admin-setting" href="production.html?tab=plaques"><b>Plaques de découpe</b><small>Gabarits et cylindres</small></a></div><section id="adminSuppliers" hidden class="panel p-4 space-y-3"><h3 class="font-bold">Fournisseurs de matière première</h3><form id="supplierForm" class="flex flex-wrap items-end gap-2"><label class="lbl flex-1">Nom du fournisseur<input id="supplierName" class="inp" maxlength="150" required></label><button type="submit" id="supplierSave" class="btn btn-primary">Ajouter</button><button type="button" id="supplierCancel" class="btn btn-secondary" hidden>Annuler</button></form><p id="supplierStatus" role="status" class="text-xs"></p><div id="supplierRows" style="overflow:auto"></div></section></section>
 <section data-admin-panel="monitor" hidden class="panel p-5 space-y-4"><div class="flex items-center justify-between gap-2"><div><h2 class="font-bold">Validation automatique des envois</h2><p class="text-xs">24 heures après la création réelle de l’envoi.</p></div><button type="button" id="adminValidationRefresh" class="btn btn-secondary">Vérifier maintenant</button></div><div id="adminValidationStatus" role="status"></div><div id="adminValidationErrors"></div></section>
 </main>
 
-<script src="js/config.js?v=5.6.0"></script><script src="js/access-sites.js?v=5.6.0"></script>
-<script src="js/calendar.js?v=5.6.0"></script>
-<script src="js/data-pages.js?v=5.6.0"></script>
-<script src="js/listes.js?v=5.6.0"></script>
-<script src="js/admin-dashboard.js?v=5.6.0"></script>
-<script src="js/machines.js?v=5.6.0"></script>
-<script src="js/nav.js?v=5.6.0"></script>
-<script src="js/pwa.js?v=5.6.0"></script>
+<script src="js/config.js?v=7.0.0"></script><script src="js/access-sites.js?v=7.0.0"></script>
+<script src="js/calendar.js?v=7.0.0"></script>
+<script src="js/data-pages.js?v=7.0.0"></script>
+<script src="js/listes.js?v=7.0.0"></script>
+<script src="js/admin-dashboard.js?v=7.0.0"></script>
+<script src="js/admin-suppliers.js?v=7.0.0"></script>
+<script src="js/machines.js?v=7.0.0-modification-2"></script>
+<script src="js/nav.js?v=7.0.0"></script>
+<script src="js/pwa.js?v=7.0.0"></script>
 </body>
 </html>

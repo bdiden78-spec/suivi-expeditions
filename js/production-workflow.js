@@ -23,7 +23,7 @@ function productionPVCBadges(lot){
  return html+'</div>';
 }
 function defaultPlateRowGap(material){return /\bDEST(?:RUCTIBLE)?\b/.test(String(material||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase())?6:4;}
-function plateRowGap(plaque){return defaultPlateRowGap(plaque.matiere_cible||plaque.matiere);}
+function plateRowGap(plaque){const raw=plaque.entre_pose_frontale;return raw!==null&&raw!==undefined&&raw!==''&&Number.isFinite(Number(raw))&&Number(raw)>=0?Number(raw):defaultPlateRowGap(plaque.matiere_cible||plaque.matiere);}
 function resolveProductionPlaque(lot,plaques){
   const explicit=plaques.find(p=>p.id===lot.plaque_id);if(explicit)return explicit;
   const cut=parseCut(lot.gabarit||lot.dim_produit||''),norm=v=>String(v||'').trim().toUpperCase();
@@ -44,25 +44,24 @@ function productionLabelLength(lot,plaques){
   const gap=Number(raw);if(!Number.isFinite(height)||height<=0||!Number.isFinite(gap)||gap<0||!Number.isSafeInteger(count)||count<1)return null;
   return {plaque,height,gap,count,metres:count*(height+gap)/1000};
 }
-/* Production 5.6.0 : champs regroupés et rappel des plaques, sans abandon du brouillon. */
+/* Production 5.8.1 : champs regroupés et rappel des plaques, sans abandon du brouillon. */
 function plateDescription(p){return plaqueIdentity(p).number+(plaqueIdentity(p).supplier?' · '+plaqueIdentity(p).supplier:'')+' · '+p.largeur_etiquette+' × '+p.hauteur_etiquette+' mm · '+p.nb_poses_front+' rangée(s) · entre rangées '+plateRowGap(p)+' mm · avancement '+(p.entre_pose_avance??3)+' mm · laize utile hors marges '+(Number(p.nb_poses_front)*Number(p.largeur_etiquette)+Math.max(0,Number(p.nb_poses_front)-1)*Number(plateRowGap(p)))+' mm';}
 function productionPlateMatches(plaques,ref,cut){
-  const norm=v=>String(v||'').trim().toUpperCase();
-  return plaques.filter(p=>(!p.statut||p.statut==='EN_SERVICE')&&((p.references_liees||[]).some(r=>norm(r)===norm(ref))||(cut&&Number(p.largeur_etiquette)===cut.width&&Number(p.hauteur_etiquette)===cut.height)))
-    .sort((a,b)=>Number((b.references_liees||[]).some(r=>norm(r)===norm(ref)))-Number((a.references_liees||[]).some(r=>norm(r)===norm(ref))));
+  const norm=v=>String(v||'').trim().toUpperCase(),linked=p=>(p.references_liees||[]).some(r=>norm(r)===norm(ref));
+  return plaques.filter(p=>(!p.statut||p.statut==='EN_SERVICE')&&(cut?(Number(p.largeur_etiquette)===cut.width&&Number(p.hauteur_etiquette)===cut.height):(Boolean(norm(ref))&&linked(p))))
+    .sort((a,b)=>Number(linked(b))-Number(linked(a)));
 }
-function refreshProductionPlaques(preferred){
-  const select=document.getElementById('fPlaque'),ref=document.getElementById('fRef').value.trim().toUpperCase(),cut=parseCut(document.getElementById('fCut').value);
-  const previous=preferred||select.value,candidates=productionPlateMatches(state.plaques,ref,cut);
-  select.replaceChildren(new Option(candidates.length?'— Choisir la plaque —':'— Aucune plaque liée : choisir ou créer —',''));
-  for(const p of state.plaques.filter(p=>!p.statut||p.statut==='EN_SERVICE'))select.add(new Option(plateDescription(p),p.id));
-  const linked=candidates.filter(p=>(p.references_liees||[]).some(r=>String(r).trim().toUpperCase()===ref));
-  // Several plates can share a size but have different spacing/material: do not choose arbitrarily.
-  const chosen=state.plaques.find(p=>p.id===previous&&(!p.statut||p.statut==='EN_SERVICE')&&(preferred||candidates.some(c=>c.id===p.id)));
-  select.value=chosen?.id||(linked.length===1?linked[0].id:candidates.length===1?candidates[0].id:'');
+function refreshProductionPlaques(preferred,fixed=false){
+  const select=document.getElementById('fPlaque'),ref=document.getElementById('fRef').value.trim().toUpperCase(),cut=parseCut(document.getElementById('fCut').value),key=ref+'|'+(cut?cut.width+'X'+cut.height:'');
+  const previous=select.value,candidates=productionPlateMatches(state.plaques,ref,cut),sameContext=select.dataset.plateMatchKey===key;
+  select.replaceChildren(new Option(candidates.length>1?'— Plusieurs plaques : choisir —':candidates.length?'— Choisir la plaque —':'— Aucune plaque correspondante —',''));
+  for(const p of candidates)select.add(new Option(plateDescription(p),p.id));
+  const saved=(fixed||Boolean(state.editId))?candidates.find(p=>String(p.id).toUpperCase()===String(preferred||'').toUpperCase()):null;
+  const current=sameContext?candidates.find(p=>p.id===previous):null;
+  select.value=saved?.id||current?.id||(candidates.length===1?candidates[0].id:'');select.dataset.plateMatchKey=key;
   const p=state.plaques.find(p=>p.id===select.value),info=document.getElementById('productionPlateInfo');
-  if(info)info.textContent=p?plateDescription(p):candidates.length>1?'Plusieurs plaques correspondent : vérifiez la matière et le gap entre rangées.':'Choisissez une plaque existante ou créez-la ; les champs de production seront conservés.';
-  if(p){document.getElementById('fCalcGap').value=p.entre_pose_avance??3;document.getElementById('fCalcPoses').value=p.nb_poses_front||'';}
+  if(info)info.textContent=p?plateDescription(p):candidates.length>1?'Plusieurs plaques correspondent à ce gabarit : choisissez une plaque dans la liste.':'Aucune plaque correspondante : l’administrateur doit créer ou associer une plaque.';
+  document.getElementById('fCalcGap').value=p?(p.entre_pose_avance??3):'';document.getElementById('fCalcPoses').value=p?(p.nb_poses_front||''):'';
   recalcDropsAndLinear();
 }
 function createPlaqueFromProduction(){
@@ -143,15 +142,9 @@ function comparePlaques(a,b,field='number',direction='asc'){
 }
 
 
-const STOCK_LIST_GROUPS=[
- {id:'ETQ',label:'Étiquettes',icon:'fa-tags',color:'#0284c7'},
- {id:'RFID',label:'Étiquettes RFID',icon:'fa-tower-broadcast',color:'#e11d48'},
- {id:'RUBAN',label:'Rubans TTR',icon:'fa-scroll',color:'#d97706'},
- {id:'PVC',label:'Cartes PVC',icon:'fa-credit-card',color:'#7c3aed'},
- {id:'other',label:'Autres',icon:'fa-cubes',color:'#059669'}
-];
-function stockListCategory(item){const category=LTColis.categoryId(item.categorie)||LTColis.categoryId(item.type_produit);return ['ETQ','RFID','RUBAN','PVC'].includes(category)?category:'other';}
-function stockListSections(items){return STOCK_LIST_GROUPS.map(group=>({...group,items:items.filter(item=>stockListCategory(item)===group.id)})).filter(group=>group.items.length);}
+const STOCK_LIST_GROUPS=LTColis.REFERENCE_GROUPS;
+function stockListCategory(item){return LTColis.referenceCategory(item);}
+function stockListSections(items){return LTColis.referenceSections(items);}
 function stockListHeading(section){return '<tr class="stock-category-row" data-stock-group="'+section.id+'"><th colspan="10" style="--stock-group-color:'+section.color+'"><span class="stock-category-title"><i class="fa-solid '+section.icon+'" aria-hidden="true"></i>'+esc(section.label)+'</span><span class="stock-category-count">'+section.items.length+' référence'+(section.items.length>1?'s':'')+'</span></th></tr>';}
 
 function setPlaqueSort(field){

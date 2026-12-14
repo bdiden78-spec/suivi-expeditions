@@ -146,6 +146,16 @@
     return null;
   }
 
+const REFERENCE_GROUPS=[
+ {id:'ETQ',label:'Étiquettes',icon:'fa-tags',color:'#0284c7'},
+ {id:'RFID',label:'Étiquettes RFID',icon:'fa-tower-broadcast',color:'#e11d48'},
+ {id:'RUBAN',label:'Rubans TTR',icon:'fa-scroll',color:'#d97706'},
+ {id:'PVC',label:'Cartes PVC',icon:'fa-credit-card',color:'#7c3aed'},
+ {id:'other',label:'Autres',icon:'fa-cubes',color:'#059669'}
+];
+function referenceCategory(item){const category=categoryId(item.categorie)||categoryId(item.type_produit);return ['ETQ','RFID','RUBAN','PVC'].includes(category)?category:'other';}
+function referenceSections(items){return REFERENCE_GROUPS.map(group=>({...group,items:items.filter(item=>referenceCategory(item)===group.id)})).filter(group=>group.items.length);}
+
   // Algérie Poste : reconnu sur le DESTINATAIRE (pas sur la désignation, ni la référence)
   function isAlgeriePoste(destinataire) {
     const s = normSpaced(destinataire), k = s.replace(/ /g, '');
@@ -153,7 +163,7 @@
   }
 
   const api = { toInt, num, up, TARE, MAX_CARTON_KG, tareOf, boxWeight, remainderOf, needsDecision, suggestCarton, availability, partialAvailable, unitWeight,
-                packing, text, typesText, weight, mixedWeight, CATEGORIES, categoryId, isAlgeriePoste, normSpaced };
+                packing, text, typesText, weight, mixedWeight, CATEGORIES, categoryId, REFERENCE_GROUPS, referenceCategory, referenceSections, isAlgeriePoste, normSpaced };
   root.LTColis = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

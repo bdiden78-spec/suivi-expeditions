@@ -35,13 +35,13 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/tailwind-config.js?v=5.6.0"></script>
+  <script src="js/tailwind-config.js?v=7.0.0"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.6.0">
+  <link rel="stylesheet" href="css/style.css?v=7.0.0">
 
   <style>
     .kpi{padding:16px 18px;border-radius:var(--radius);border-top:3px solid var(--accent);box-shadow:var(--shadow-card);transition:all .22s cubic-bezier(0.16,1,0.3,1)}
@@ -73,7 +73,9 @@
     }
       .chip-todo{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(245,158,11,.14);color:#d97706;border:1px solid rgba(245,158,11,.4);cursor:pointer;text-decoration:none}
     .chip-todo:hover{background:rgba(245,158,11,.25)}
-  </style>
+  .stock-category-row th{padding:13px 16px;text-align:left;border-top:10px solid var(--bg-soft,#f8fafc);border-left:5px solid var(--stock-group-color);background:var(--bg-input,#eef3fa);color:var(--text,#132339)}
+.stock-category-title{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:800}.stock-category-title i{color:var(--stock-group-color);font-size:17px}.stock-category-count{display:inline-block;margin-left:14px;padding:3px 9px;border:1px solid var(--stock-group-color);border-radius:999px;font-size:11px;font-weight:600;color:var(--text,#132339);background:var(--bg-card,white)}
+</style>
 <style>
   .ap-packing-table > thead > tr > th,
   .ap-packing-table > tbody > tr > td { padding: .35rem .45rem; vertical-align: top; }
@@ -82,8 +84,10 @@
   .ap-packing-table > tbody > tr > td:last-child td,
   .ap-packing-table > tbody > tr > td:last-child th { padding: .3rem .45rem; }
 </style>
-<script src="js/pwa.js?v=5.6.0"></script>
-<script>document.documentElement.classList.add("site-access-pending");</script></head>
+<script src="js/pwa.js?v=7.0.0"></script>
+<script>document.documentElement.classList.add("site-access-pending");</script><script defer src="js/brand-switch.js?v=7.0.0"></script>
+<script defer src="js/provisional-alerts.js?v=7.0.0"></script>
+</head>
 <body data-module="colisage" class="min-h-screen flex flex-col antialiased">
 
   <header class="app-header relative z-30 no-print">
@@ -181,6 +185,27 @@
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs" style="color:var(--text-dim)"></i>
           <input id="searchRef" oninput="renderFiches()" class="inp pl-9" placeholder="Rechercher une référence, une matière, un mandrin…" aria-label="Rechercher">
         </div>
+        <div id="packingCategoryPills" class="flex flex-wrap items-center gap-2 pt-1 pb-1">
+          <span class="text-xs font-bold" style="color:var(--text-muted)"><i class="fa-solid fa-filter text-sky-500 mr-1"></i>Catégorie :</span>
+          <button type="button" class="packing-cat-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition selected-view" data-cat="" onclick="setPackingCategory('')">
+            <i class="fa-solid fa-layer-group mr-1.5 text-sky-500"></i>Tout voir
+          </button>
+          <button type="button" class="packing-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition" data-cat="ETIQUETTES" onclick="setPackingCategory('ETIQUETTES')" style="background:var(--bg-input);border:1px solid var(--border);color:var(--text)">
+            <i class="fa-solid fa-tag mr-1.5 text-sky-500"></i>Étiquettes
+          </button>
+          <button type="button" class="packing-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition" data-cat="ETIQUETTES RFID" onclick="setPackingCategory('ETIQUETTES RFID')" style="background:var(--bg-input);border:1px solid var(--border);color:var(--text)">
+            <i class="fa-solid fa-wifi mr-1.5 text-rose-500"></i>RFID
+          </button>
+          <button type="button" class="packing-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition" data-cat="RUBAN TTR" onclick="setPackingCategory('RUBAN TTR')" style="background:var(--bg-input);border:1px solid var(--border);color:var(--text)">
+            <i class="fa-solid fa-tape mr-1.5 text-amber-500"></i>Rubans TTR
+          </button>
+          <button type="button" class="packing-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition" data-cat="CARTE PVC" onclick="setPackingCategory('CARTE PVC')" style="background:var(--bg-input);border:1px solid var(--border);color:var(--text)">
+            <i class="fa-solid fa-id-card mr-1.5 text-slate-600"></i>Cartes PVC
+          </button>
+          <button type="button" class="packing-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition" data-cat="TAGS" onclick="setPackingCategory('TAGS')" style="background:var(--bg-input);border:1px solid var(--border);color:var(--text)">
+            <i class="fa-solid fa-tags mr-1.5 text-emerald-500"></i>Tags
+          </button>
+        </div>
         <div class="panel overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs" style="min-width:980px">
@@ -235,22 +260,22 @@
   <div id="toasts" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
 
   
-<script src="js/config.js?v=5.6.0"></script><script src="js/access-sites.js?v=5.6.0"></script>
-  <script src="js/print-document.js?v=5.6.0"></script>
-  <script src="js/listes.js?v=5.6.0"></script>
-  <script src="js/colisage-calc.js?v=5.6.0"></script>
-  <script src="js/product-reference.js?v=5.6.0"></script>
-  <script src="js/reliquat.js?v=5.6.0"></script>
-  <script src="js/data-pages.js?v=5.6.0"></script>
-  <script src="js/ap-products.js?v=5.6.0"></script>
-  <script src="js/ap-grouping.js?v=5.6.0"></script>
-  <script src="js/ap-calc.js?v=5.6.0"></script>
-  <script src="js/ap-packing.js?v=5.6.0"></script>
+<script src="js/config.js?v=7.0.0"></script><script src="js/access-sites.js?v=7.0.0"></script>
+  <script src="js/print-document.js?v=7.0.0"></script>
+  <script src="js/listes.js?v=7.0.0"></script>
+  <script src="js/colisage-calc.js?v=7.0.0-listes-categories-1"></script>
+  <script src="js/product-reference.js?v=7.0.0"></script>
+  <script src="js/reliquat.js?v=7.0.0"></script>
+  <script src="js/data-pages.js?v=7.0.0"></script>
+  <script src="js/ap-products.js?v=7.0.0"></script>
+  <script src="js/ap-grouping.js?v=7.0.0"></script>
+  <script src="js/ap-calc.js?v=7.0.0"></script>
+  <script src="js/ap-packing.js?v=7.0.0"></script>
   <script>
     const LOCAL_KEY = 'eurequat_expeditions_v1';
     const state = {
       sb: null, session: null, isOperator: false, isAdmin: false, username: '',
-      tab: 'ref',
+      tab: 'ref', referenceCategory: '',
       fiches: [], lots: [], shippedN: {}, shippedM: {}, prodError: null,
       editFicheId: null, rType: 'ETIQUETTE', fromProd: null, lastTare: '',
       currentLot: null, expeditions: [], currentExp: null, mode: 'line'
@@ -269,6 +294,7 @@
     const upv = id => ($(id)?.value || '').trim().toUpperCase();
 
     function toast(msg, type = 'info') {
+      if (window.LTNotify) { window.LTNotify.show(msg, type); return; }
       const cfg = {
         success: { bg:'rgba(16,185,129,.15)', bd:'rgba(16,185,129,.4)', cl:'#34d399', ic:'fa-circle-check' },
         error:   { bg:'rgba(244,63,94,.15)',  bd:'rgba(244,63,94,.4)',  cl:'#fb7185', ic:'fa-circle-exclamation' },
@@ -587,14 +613,22 @@
       await loadData(); resetFiche(); renderFiches();
     }
 
+    function setPackingCategory(value) {
+      state.referenceCategory=value;
+      document.querySelectorAll('.packing-cat-btn').forEach(button=>{const active=button.dataset.cat===value;button.classList.toggle('selected-view',active);button.setAttribute('aria-pressed',String(active));button.style.background=active?'':'var(--bg-input)';button.style.color=active?'':'var(--text)';});
+      renderFiches();
+    }
+
     function renderFiches() {
       const box = $('#refRows');
       if (state.prodError) { box.innerHTML = `<tr><td colspan="6" class="p-6">${prodErrorHtml()}</td></tr>`; return; }
       if (!(state.isOperator || state.isViewer)) { box.innerHTML = '<tr><td colspan="6" class="p-8 text-center" style="color:var(--text-muted)">Réservé aux opérateurs : connectez-vous.</td></tr>'; return; }
       const q = ($('#searchRef').value || '').trim().toLowerCase();
-      const list = state.fiches.filter(f => !q || [f.reference, f.designation, f.categorie, f.matiere, f.mandrin, f.gabarit].join(' ').toLowerCase().includes(q));
+      const selected=LTColis.categoryId(state.referenceCategory);
+      const list = state.fiches.filter(f => (!selected||LTColis.categoryId(f.categorie)===selected) && (!q || [f.reference, f.designation, f.categorie, f.matiere, f.mandrin, f.gabarit].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(a.reference||'').localeCompare(String(b.reference||'')));
       $('#refList').innerHTML = state.fiches.map(f => `<option value="${esc(f.reference)}">`).join('');
-      box.innerHTML = list.length ? list.map(f => {
+      const sections=LTColis.referenceSections(list),starts=new Map();let offset=0;for(const section of sections){starts.set(offset,section);offset+=section.items.length;}
+      box.innerHTML = list.length ? sections.flatMap(section=>section.items).map((f,index) => {
         const t = f.type_produit || 'ETIQUETTE', w = UNIT_WORD[t];
         const kg = f.poids_bobine ? LTColis.boxWeight(f.type_carton, f.qte_par_carton, f) : 0;
         const bobine = [];
@@ -604,7 +638,8 @@
         if (+f.diametre_bobine) bobine.push('Ø ' + f.diametre_bobine + ' mm');
         if (+f.poids_bobine) bobine.push(fmtKg(f.poids_bobine) + ' kg');
         const lourd = kg > LTColis.MAX_CARTON_KG;
-        return `<tr class="hover:bg-[var(--bg-hover)] transition">
+        const section=starts.get(index),heading=section?`<tr class="stock-category-row" data-packing-group="${section.id}"><th colspan="6" style="--stock-group-color:${section.color}"><span class="stock-category-title"><i class="fa-solid ${section.icon}" aria-hidden="true"></i>${esc(section.label)}</span><span class="stock-category-count">${section.items.length} référence${section.items.length>1?'s':''}</span></th></tr>`:'';
+        return `${heading}<tr data-packing-reference="${esc(f.reference)}" class="hover:bg-[var(--bg-hover)] transition">
           <td class="p-3 pl-5"><div class="font-mono-code font-bold text-indigo-400">${esc(f.reference)}</div><div class="font-semibold">${esc(f.designation || '')}</div></td>
           <td class="p-3 font-bold">${esc(f.categorie || '—')}</td>
           <td class="p-3">${esc(f.matiere || '—')}<div style="color:var(--text-muted)">${esc(f.gabarit || '')}</div></td>
@@ -715,7 +750,8 @@
         const badge = g.partiel
           ? `<span class="badge" style="background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35)">Reliquat (${esc(g.type)})</span>`
           : `<span class="badge" style="background:rgba(16,185,129,.15);color:#34d399;border-color:rgba(16,185,129,.35)">Carton plein (${esc(g.type)})</span>`;
-        return `<tr class="hover:bg-[var(--bg-hover)] transition">
+        const section=starts.get(index),heading=section?`<tr class="stock-category-row" data-packing-group="${section.id}"><th colspan="6" style="--stock-group-color:${section.color}"><span class="stock-category-title"><i class="fa-solid ${section.icon}" aria-hidden="true"></i>${esc(section.label)}</span><span class="stock-category-count">${section.items.length} référence${section.items.length>1?'s':''}</span></th></tr>`:'';
+        return `${heading}<tr data-packing-reference="${esc(f.reference)}" class="hover:bg-[var(--bg-hover)] transition">
           <td class="p-3 pl-5"><span class="colis-range">${esc(range)}</span></td>
           <td class="p-3 font-mono-code font-bold text-indigo-400">${esc(p.reference || '-')}</td>
           <td class="p-3 font-semibold">${esc(p.designation || '-')}${specs.length ? `<div class="text-[11px] font-normal" style="color:var(--text-muted)">${esc(specs.join(' • '))}</div>` : ''}</td>
@@ -1002,7 +1038,7 @@
       boot();
     })();
   </script>
-  <script src="js/nav.js?v=5.6.0"></script>
+  <script src="js/nav.js?v=7.0.0"></script>
   <script>
 (() => {
  const ref=document.getElementById('rReference'), category=document.getElementById('rCat'), field=document.getElementById('rInlayField');

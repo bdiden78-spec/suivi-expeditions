@@ -35,14 +35,14 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/tailwind-config.js?v=5.6.0"></script>
+  <script src="js/tailwind-config.js?v=7.0.0"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.6.0">
+  <link rel="stylesheet" href="css/style.css?v=7.0.0">
   <style>
     .stat-card{position:relative;border-radius:var(--radius);padding:22px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow-card);overflow:hidden;transition:all .25s cubic-bezier(0.16,1,0.3,1)}
     .stat-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c1,var(--accent)) 50%,var(--border));box-shadow:var(--shadow-raised),0 0 20px -5px color-mix(in srgb,var(--c1,var(--accent)) 25%,transparent)}
@@ -52,13 +52,24 @@
     .stat-dot{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:var(--c1);background:color-mix(in srgb,var(--c1) 14%,var(--bg-card));border:1px solid color-mix(in srgb,var(--c1) 30%,transparent)}
     .chart-box{position:relative;height:300px;width:100%}
     .production-chart-box{position:relative;height:275px;width:100%}
-  </style>
+  
+    .client-bars{list-style:none;padding:0;margin:18px 0;display:flex;flex-direction:column;gap:16px}
+    .client-bar-row{display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
+    .client-bar-track{height:42px;border-radius:7px;background:#edf3f8;min-width:0}
+    .client-bar-fill{height:100%;border-radius:7px;display:flex;align-items:center;overflow:hidden;min-width:0}
+    .client-bar-name{padding:0 12px;color:#fff;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .client-bars-empty{padding:28px 0;font-size:12px;color:var(--text-muted)}
+    .client-chart-box{height:auto;min-height:220px}
+    @media(prefers-reduced-motion:no-preference){.client-bar-fill{animation:clientBarReveal .35s ease-out;transform-origin:left}@keyframes clientBarReveal{from{transform:scaleX(0)}to{transform:scaleX(1)}}}
+</style>
   <style>
     .monthly-canvas{position:relative;width:100%;max-width:240px;aspect-ratio:1;flex:none;margin:auto}
     .monthly-total{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
     .monthly-total strong{font-size:clamp(1.1rem,2.5vw,1.45rem);font-weight:900;line-height:1.1}
     .monthly-total small{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
-  </style><script>document.documentElement.classList.add("site-access-pending");</script><link rel="stylesheet" href="css/production-periods.css?v=5.6.0"></head>
+  </style><script>document.documentElement.classList.add("site-access-pending");</script><link rel="stylesheet" href="css/production-periods.css?v=7.0.0"><script defer src="js/brand-switch.js?v=7.0.0"></script>
+<script defer src="js/provisional-alerts.js?v=7.0.0"></script>
+</head>
 <body data-module="statistiques" class="min-h-screen flex flex-col antialiased">
 
   <header class="app-header relative z-30 no-print">
@@ -88,14 +99,6 @@
       </div>
     </div>
 
-    <p class="text-xs" style="color:var(--text-muted)"><i class="fa-solid fa-circle-info mr-1"></i>Les Top 5 présentent les quantités produites par référence ou, pour Algérie Poste, par client UPW.</p>
-
-    <!-- Un Top 5 par catégorie (liste dans js/colisage-calc.js) + Algérie Poste -->
-    <p id="statsStatus" class="empty:hidden text-sm" style="color:var(--text-muted)" role="status"></p>
-    <div id="statsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
-    <p id="futureStatsNote" class="hidden text-xs" style="color:var(--text-muted)" role="status"></p>
-    <div id="statsNote" class="hidden px-4 py-3 rounded-xl text-xs" style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);color:#f59e0b"></div>
-
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
     <div class="stat-card md:col-span-2 xl:col-span-3" style="--c1:#0284c7;--c2:#f97316">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
@@ -115,17 +118,28 @@
       <article class="stat-card" style="--c1:#ef4444;--c2:#eab308"><div class="period-card-head"><h3>Production générale (par année)</h3><label>Année <select id="productionAnnualYear" class="inp" aria-label="Année de production"></select></label></div><p id="productionAnnualNote"></p><div id="chartProductionAnnual"></div></article>
       <article class="stat-card" style="--c1:#0284c7;--c2:#10b981"><h3>Production générale cumulée</h3><p id="productionAllNote"></p><div id="chartProductionAll"></div></article>
     </section>
+
+    <p class="text-xs" style="color:var(--text-muted)"><i class="fa-solid fa-circle-info mr-1"></i>Top 5 par référence et par client. Les classements clients comptent les commandes, hors STOCK.</p>
+
+    <!-- Un Top 5 par catégorie (liste dans js/colisage-calc.js) + Algérie Poste -->
+    <p id="statsStatus" class="empty:hidden text-sm" style="color:var(--text-muted)" role="status"></p>
+    <div id="statsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    <p id="futureStatsNote" class="hidden text-xs" style="color:var(--text-muted)" role="status"></p>
+    <div id="statsNote" class="hidden px-4 py-3 rounded-xl text-xs" style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);color:#f59e0b"></div>
+
+
   </main>
 
   <div id="toasts" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
 
-  <script src="js/config.js?v=5.6.0"></script><script src="js/access-sites.js?v=5.6.0"></script>
-  <script src="js/calendar.js?v=5.6.0"></script>
-  <script src="js/data-pages.js?v=5.6.0"></script>
-  <script src="js/colisage-calc.js?v=5.6.0"></script><script src="js/production-periods.js?v=5.6.0"></script>
+  <script src="js/config.js?v=7.0.0"></script><script src="js/access-sites.js?v=7.0.0"></script>
+  <script src="js/calendar.js?v=7.0.0"></script>
+  <script src="js/data-pages.js?v=7.0.0"></script>
+  <script src="js/colisage-calc.js?v=7.0.0"></script><script src="js/production-periods.js?v=7.0.0"></script>
+  <script src="js/customer-orders.js?v=7.0.0"></script><script src="js/ap-products.js?v=7.0.0"></script>
   <script>
 
-    let state = { expeditions: [], production: [] };
+    let state = { expeditions: [], production: [], orders: [] };
     let chartProduction = null, chartShipment = null;
     const charts = {};            // un graphique par catégorie (+ Algérie Poste)
 
@@ -150,21 +164,27 @@
       try {
         const url = lsGet('supabase_url') || SUPABASE_URL, key = lsGet('supabase_key') || SUPABASE_ANON;
         const client = typeof getLogiTrakClient === 'function' ? getLogiTrakClient(url, key) : window.supabase.createClient(url, key);
-        const [shipments, postal, production] = await Promise.allSettled([
+        const [shipments, postal, production, manufacturing, manufacturingEvents] = await Promise.allSettled([
           Promise.all([
             readLogiTrakRows(client, 'expeditions', 'id,date_envoi,created_at,validation'),
             readLogiTrakRows(client, 'lignes_expedition', 'id,expedition_id,production_id,created_at,reference,designation,categorie,destinataire,quantite'),
           ]),
-          Promise.all([readLogiTrakRows(client,'ap_productions','id,commande_id,date_production,statut,quantite_imprimee'),readLogiTrakRows(client,'ap_commandes','id,client')]),
-          Promise.all([readLogiTrakRows(client, 'production', 'id,date_production,reference,designation,categorie,type_produit,quantite_produite'),readLogiTrakRows(client,'lt_production_additions')]),
+          Promise.all([readLogiTrakRows(client,'ap_productions','id,commande_id,date_production,statut,quantite_imprimee'),readLogiTrakRows(client,'ap_commandes','id,client,type_produit')]),
+          Promise.all([readLogiTrakRows(client, 'production', 'id,date_production,reference,designation,categorie,type_produit,quantite_produite,client,of_numero'),readLogiTrakRows(client,'lt_production_additions')]),
+          readLogiTrakRows(client,'lt_manufacturing_orders','id,category,of_numero,client,order_date,details'),
+          readLogiTrakRows(client,'lt_manufacturing_events','id,order_id,production_date,cancelled_at,consumptions'),
         ]);
+        state.events=manufacturingEvents.status==='fulfilled'?manufacturingEvents.value:[];
+        if(manufacturingEvents.status!=='fulfilled')failures.push('Matière consommée indisponible pour les classements clients.');
+        state.orders=manufacturing.status==='fulfilled'?manufacturing.value.filter(o=>!o.details?.deleted_at):[];
+        if(manufacturing.status!=='fulfilled')failures.push('Commandes préparées indisponibles pour les classements clients.');
         if (shipments.status === 'fulfilled') state.expeditions = attachLogiTrakItems(...shipments.value);
         else { console.warn(shipments.reason); failures.push('Classements des envois indisponibles.'); }
         state.postal=[];
         if(postal.status==='fulfilled') {
           const [runs,orders]=postal.value;
-          const clients=new Map(orders.map(order=>[order.id,order.client]));
-          state.postal=runs.filter(run=>run.statut==='TERMINE').map(run=>({...run,client:clients.get(run.commande_id)}));
+          const clients=new Map(orders.map(order=>[order.id,order]));
+          state.postal=runs.filter(run=>run.statut==='TERMINE').map(run=>({...run,client:clients.get(run.commande_id)?.client,postal_category:postalCategoryLabel(clients.get(run.commande_id)?.type_produit)}));
         } else failures.push('Top 5 Algérie Poste indisponible.');
         if (production.status === 'fulfilled') {const [lots,additions]=production.value;state.production=splitProductionStats(lots,additions).filter(row=>LTColis.categoryId(row.categorie)!=='AP');}
         else { console.warn(production.reason); failures.push('Production mensuelle indisponible.'); }
@@ -177,7 +197,7 @@
     function fillYears() {
       const today = logitrakToday();
       const currentYear = today.slice(0, 4);
-      const dates = [...state.expeditions.map(e => e.date_envoi), ...state.production.map(p => p.date_production), ...(state.postal||[]).map(p=>p.date_production)];
+      const dates = [...(state.orders||[]).map(o=>o.order_date), ...state.expeditions.map(e => e.date_envoi), ...state.production.map(p => p.date_production), ...(state.postal||[]).map(p=>p.date_production)];
       const years = [...new Set(dates.filter(date => date && date <= today).map(date => date.slice(0, 4)))].sort().reverse();
       const statYears = [...new Set([currentYear, ...years])].sort().reverse();
       const sel = $('#statsYear');
@@ -187,6 +207,11 @@
         if (prev && statYears.includes(prev)) sel.value = prev;
         else sel.value = years.includes(currentYear) ? currentYear : years[0] || currentYear;
       }
+    }
+
+    function postalCategoryLabel(code) {
+      const names={N_RR:'Intérieur RR 3ex',N_CP:'Intérieur CP 3ex',N_GC:'Intérieur GC 2ex',I_RR:'International RR 3ex',I_CP:'International CP 3ex',I_2EX:'International 2ex'};
+      return Object.hasOwn(names,code)?names[code]:null;
     }
 
     function makeHBar(canvasId, entries, label, color, textColor, gridColor) {
@@ -210,23 +235,32 @@
       });
     }
 
+    function renderClientHistogram(target, entries, unit) {
+      if(!target)return;
+      if(!entries.length){target.innerHTML='<p class="client-bars-empty">Aucune donnée sur cette période.</p>';return;}
+      const maximum=Math.max(...entries.map(r=>Number(r[1])));
+      target.innerHTML='<ol class="client-bars" aria-label="Classement clients">'+entries.map(([name,count],i)=>{
+        const width=100*Number(count)/maximum,light=27+i*4;
+        return '<li class="client-bar-row" aria-label="'+esc(name)+' : '+esc(fmtClientCount(count))+' '+esc(unit)+'"><div class="client-bar-track"><div class="client-bar-fill" style="width:'+width+'%;background:linear-gradient(90deg,hsl(207 76% '+light+'%),hsl(207 76% '+(light+3)+'%))" title="'+esc(name)+'"><span class="client-bar-name">'+esc(name)+' · '+esc(fmtClientCount(count))+' '+esc(unit)+'</span></div></div></li>';
+      }).join('')+'</ol>';
+    }
+    function fmtClientCount(n){return Number(n).toLocaleString('fr-FR');}
+
     // Une carte par catégorie + Algérie Poste
     const AP_CARD = { id: 'AP', label: 'Algérie Poste', short: 'Algérie Poste', icon: 'fa-envelope-open-text', c1: '#f97316', c2: '#fb923c' };
     function allCards() {
       const colors = { ETQ:'#0284c7', RFID:'#ef4444', RUBAN:'#f59e0b', PVC:'#0f172a', TAG:'#10b981', AP:'#8b5cf6' };
-      return [...LTColis.CATEGORIES, AP_CARD].map(card => ({
+      return [...LTColis.CATEGORIES, AP_CARD, {...AP_CARD,id:'AP_REF',label:'Algérie Poste — Catégories'}].map(card => ({
         ...card,
-        title: card.id === 'PVC' ? 'Top5 - Carte PVC' : `Top 5 — ${card.label}`,
+        title: card.id === 'AP' ? 'Top 5 clients UPW' : card.id === 'AP_REF' ? 'Top 5 catégories produites' : `Top 5 références — ${card.label}`,
         c1: colors[card.id] || card.c1,
       }));
     }
     function buildCards() {
-      $('#statsGrid').innerHTML = allCards().map(c => `
-        <div class="stat-card ${c.autoHide ? 'hidden' : ''}" id="card_${c.id}" style="--c1:${c.c1};--c2:${c.c2}">
-          <h3><span class="stat-dot"><i class="fa-solid ${c.icon}"></i></span>${esc(c.title)}</h3>
-          <p id="sub_${c.id}">…</p>
-          <div class="chart-box" id="box_${c.id}"></div>
-        </div>`).join('');
+      const cardMarkup=c=>`<article class="stat-card ${c.autoHide?'hidden':''}" id="card_${c.id}" style="--c1:${c.c1};--c2:${c.c2}"><h3><span class="stat-dot"><i class="fa-solid ${c.icon}"></i></span>${esc(c.title)}</h3><p id="sub_${c.id}">…</p><div class="chart-box" id="box_${c.id}"></div></article>`;
+      const customerMarkup=c=>`<article class="stat-card" style="--c1:${c.c1};--c2:${c.c2}"><h3><span class="stat-dot"><i class="fa-solid fa-users"></i></span>Top 5 clients — ${esc(c.label)}</h3><p>${['ETQ','RUBAN'].includes(c.id)?'Matière consommée (mètres)':['RFID','PVC'].includes(c.id)?'Quantité produite':'Nombre de commandes'} · hors STOCK</p><div id="topClients${c.id}"></div></article>`;
+      const cards=allCards();
+      $('#statsGrid').innerHTML=cards.filter(c=>c.id!=='AP_REF').map(c=>`<section class="col-span-full" aria-label="Classements ${esc(c.label)}"><h2 class="font-extrabold text-lg mb-3">${esc(c.label)}</h2><div class="grid grid-cols-1 lg:grid-cols-2 gap-5">${cardMarkup(c)}${c.id!=='AP'?customerMarkup(c):''}${c.id==='AP'?cardMarkup(cards.find(x=>x.id==='AP_REF')):''}</div></section>`).join('');
     }
 
     // Helper pour détecter une ligne Ruban TTR ou Carte PVC même si la catégorie n'a pas été ressaisie sur une ancienne ligne
@@ -253,6 +287,11 @@
       const year = $('#statsYear')?.value || today.slice(0, 4);
       const startDate = `${year}-01-01`, lastOfYear = `${year}-12-31`;
       const endDate = lastOfYear < today ? lastOfYear : today;
+      for(const category of LTColis.CATEGORIES.map(c=>c.id)) {
+        const mode=['ETQ','RUBAN'].includes(category)?'material':['RFID','PVC'].includes(category)?'produced':'orders',
+          entries=mode==='material'?LTCustomerOrders.topClientsByMaterial(state.events,state.orders,category,startDate,endDate):mode==='produced'?LTCustomerOrders.topClientsByProduced(state.production,category,startDate,endDate):LTCustomerOrders.topClients(state.orders,state.production,category,startDate,endDate),target=document.getElementById('topClients'+category);
+        renderClientHistogram(target,entries.map(r=>[r.client,r.count]),mode==='material'?'m':mode==='produced'?'unités':'commandes');
+      }
       const [yyyy, mm, dd] = endDate.split('-');
       $('#statsPeriodLabel').textContent = `Période du 01/01/${year} au ${dd}/${mm}/${yyyy} (heure d’Algérie)`;
 
@@ -280,11 +319,11 @@
       }
 
       for(const run of state.postal||[]) {
-        if(run.date_production<startDate||run.date_production>endDate||!run.client) continue;
-        const key=run.client.trim().toUpperCase(), qty=parseQty(run.quantite_imprimee);
-        if(!key||!qty) continue;
-        data.AP[key]=(data.AP[key]||0)+qty;
-        totals.AP+=qty;
+        if(!run.date_production||run.date_production<startDate||run.date_production>endDate) continue;
+        const qty=parseQty(run.quantite_imprimee),client=String(run.client||'').trim().toUpperCase(),postalCategory=String(run.postal_category||'').trim();
+        if(!qty)continue;
+        if(client&&client!=='STOCK'){data.AP[client]=(data.AP[client]||0)+qty;totals.AP+=qty;}
+        if(postalCategory){data.AP_REF[postalCategory]=(data.AP_REF[postalCategory]||0)+qty;totals.AP_REF+=qty;}
       }
       const top5 = obj => Object.entries(obj).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr')).slice(0, 5);
       const rgba = hex => {
@@ -300,10 +339,11 @@
         card.style.setProperty('--c1', c.c1);
         if (c.autoHide) card.classList.toggle('hidden', entries.length === 0);
         const nb = Object.keys(data[c.id]).length;
-        const unitLabel = 'référence'+(nb>1?'s':'');
+        const unitLabel = (c.id==='AP'?'client':c.id==='AP_REF'?'catégorie':'référence')+(nb>1?'s':'');
         $('#sub_' + c.id).textContent = entries.length
           ? `${fmt(totals[c.id])} au total • ${nb} ${unitLabel}`
-          : ('Production par référence');
+          : (c.id==='AP_REF'?'Production par catégorie':'Production par référence');
+        if(c.id==='AP'){renderClientHistogram(box,entries,'ID produits');box.classList.add('client-chart-box');return;}
         if (!entries.length) {
           box.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-center" style="color:var(--text-dim)">Aucune donnée en ${esc(year)}.</div>`;
           return;
@@ -560,7 +600,7 @@
       await loadData();
     });
   </script>
-  <script src="js/nav.js?v=5.6.0"></script>
-  <script src="js/pwa.js?v=5.6.0"></script>
+  <script src="js/nav.js?v=7.0.0"></script>
+  <script src="js/pwa.js?v=7.0.0"></script>
 </body>
 </html>

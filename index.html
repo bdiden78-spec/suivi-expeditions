@@ -35,13 +35,13 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/tailwind-config.js?v=5.6.0"></script>
+  <script src="js/tailwind-config.js?v=7.0.0"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=5.6.0">
+  <link rel="stylesheet" href="css/style.css?v=7.0.0">
 
   <style>
     .kpi{padding:16px 20px;border-radius:var(--radius);border-top:3px solid var(--accent);box-shadow:var(--shadow-card);transition:all .25s cubic-bezier(0.16,1,0.3,1)}
@@ -64,9 +64,6 @@
     .hub-lock{position:absolute;top:16px;right:16px;font-size:10px;font-weight:800;padding:4px 10px;border-radius:9999px;
       background:rgba(245,158,11,.14);color:#f59e0b;border:1px solid rgba(245,158,11,.35);display:none;backdrop-filter:blur(4px)}
     body:not(.is-operator) .hub-card[data-op] .hub-lock{display:inline-flex;gap:5px;align-items:center}
-    .recent-row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--border);transition:background-color .2s cubic-bezier(0.16,1,0.3,1)}
-    .recent-row:first-child{border-top:0}
-    .recent-row:hover{background:var(--bg-hover)}
   </style>
 <style>.dashboard-hero{display:block;min-height:0;padding:clamp(22px,4vw,40px)}.dashboard-hero .dashboard-intro{max-width:850px}.dashboard-hero h1{font-size:clamp(1.8rem,3vw,2.8rem)}</style><style>
 .dashboard-hero{position:relative;overflow:hidden;display:flex!important;align-items:center;justify-content:space-between;gap:28px}
@@ -135,7 +132,9 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
 .welcome-package:hover{transform:none!important;animation:welcome-hover-bob 1.5s ease-in-out infinite!important}
 @keyframes welcome-hover-bob{0%,100%{translate:0 -3px;rotate:-3deg}50%{translate:0 -12px;rotate:4deg}}
 @media(prefers-reduced-motion:reduce){.welcome-package:hover{animation:none!important;translate:none;rotate:none}}
-</style><script>document.documentElement.classList.add("site-access-pending");</script></head>
+</style><script>document.documentElement.classList.add("site-access-pending");</script><script defer src="js/brand-switch.js?v=7.0.0"></script>
+<script defer src="js/provisional-alerts.js?v=7.0.0"></script>
+</head>
 <body data-module="index" class="min-h-screen flex flex-col antialiased">
 
 
@@ -155,7 +154,7 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
       <div class="dashboard-intro">
         <span class="dashboard-eyebrow"><i class="fa-solid fa-industry" aria-hidden="true"></i> Eurequat Algérie · Usine Tlemcen</span>
         <h1 id="hello">Pilotage des opérations</h1>
-        <p>Suivez les lots de production, organisez le colisage et retrouvez les expéditions de l’usine.</p>
+        <p>Production, stocks et traçabilité.</p>
       </div>
       <div class="welcome-motion" aria-hidden="true">
         <div class="welcome-orbit"></div>
@@ -166,102 +165,99 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
       </div>
     </section>
 
-    <div class="dashboard-section-label"><h2>Indicateurs d’activité</h2><span>Suivi de l’usine</span></div>
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
-      <div class="panel kpi"><small>Envois ce mois</small><b id="kEnv">…</b></div>
-      <div class="panel kpi"><small>Cartons ce mois</small><b id="kCol" class="text-amber-500">…</b></div>
-      <div class="panel kpi"><small>Lots expédiés</small><b id="kShippedLots" class="text-indigo-400" title="Lots entièrement expédiés dans des envois validés, jusqu’à aujourd’hui">…</b></div>
-      <div class="panel kpi"><small>Lots à expédier</small><b id="kLots" class="text-emerald-500" title="Lots restants disponibles à l'expédition">…</b></div>
+    <div class="dashboard-section-label dashboard-activity-heading"><h2>Indicateurs d’activité</h2><label class="dashboard-month-filter">Mois<input id="activityMonth" type="month" min="2026-01"></label></div>
+    <p id="activityPeriod" class="dashboard-period" aria-live="polite"></p>
+    <section class="dashboard-activity-grid" aria-label="Activité du mois" aria-live="polite">
+      <div class="panel kpi" data-module="envois"><small>Envois validés</small><b id="kEnv">…</b></div>
+      <div class="panel kpi" data-module="ordres-fabrication"><small>Ordres de fabrication créés</small><b id="kWorkOrders">…</b></div>
+      <div class="panel kpi" data-module="algerie-poste"><small>UPW avec production</small><b id="kUpw" title="UPW différentes avec une production terminée sur la période">…</b></div>
     </section>
+    <div class="dashboard-section-label dashboard-category-heading"><h2>MO par catégorie</h2><span>Même période</span></div>
+    <section id="activityCategories" class="dashboard-category-grid" aria-label="MO du mois par catégorie" aria-live="polite"></section>
 
     <div id="pendingBar" class="hidden max-w-4xl mx-auto w-full panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3" style="border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.06)"></div>
 
-    <div class="dashboard-section-label"><h2>Modules LogiTrak</h2><span>Accès aux outils</span></div>
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <a href="production.html" data-module="production" class="hub-card" data-op style="--c1:#10b981;--c2:#34d399">
+    <div class="dashboard-section-label"><h2>Modules LogiTrak</h2><span>Accès direct</span></div>
+    <section class="dashboard-modules grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-label="Modules LogiTrak">
+      <a href="ordres-fabrication.html" data-module="ordres-fabrication" class="hub-card" data-admin>
+        <div class="hub-ico"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></div>
+        <div><h3>Ordres de fabrication</h3><p>Préparer et valider les MO destinés à la production.</p></div>
+        <span class="hub-go">Préparer <i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+      <a href="production.html" data-module="production" class="hub-card" data-op>
         <div class="hub-ico"><i class="fa-solid fa-industry"></i></div>
-        <div><h3>Fabrication (OF)</h3><p>Saisir les lots fabriqués (OF, référence, quantité), cocher ceux à expédier et voir ce qu'il reste.</p></div>
+        <div><h3>Fabrication</h3><p>Préparation des commandes et suivi de production.</p></div>
         <span class="hub-go">Ouvrir <i class="fa-solid fa-arrow-right"></i></span>
       </a>
 
-      <a href="production.html?tab=stock" data-module="stock" class="hub-card" style="--c1:#00d2ff;--c2:#0284c7">
+      <a href="production.html?tab=bobines" data-module="bobines" class="hub-card" data-op>
+        <div class="hub-ico"><i class="fa-solid fa-scroll" aria-hidden="true"></i></div>
+        <div><h3>Matière première</h3><p>Numéros matière, désignations, MO et lots associés.</p></div>
+        <span class="hub-go">Consulter <i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+      <a href="production.html?tab=plaques" data-module="plaques" class="hub-card" data-op>
+        <div class="hub-ico"><i class="fa-solid fa-clone" aria-hidden="true"></i></div>
+        <div><h3>Plaques de découpe</h3><p>Gabarits, cylindres et paramètres de découpe.</p></div>
+        <span class="hub-go">Consulter <i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+      <a href="production.html?tab=stock" data-module="stock" class="hub-card">
         <div class="hub-ico"><i class="fa-solid fa-warehouse"></i></div>
-        <div><h3>Stock de Production</h3><p>Consulter les stocks disponibles réels, les cartons pleins prêts, les réservations BL et exporter l'état d'inventaire.</p></div>
+        <div><h3>Stock de Production</h3><p>Disponibilités, réservations et inventaire.</p></div>
         <span class="hub-go">Consulter le Stock <i class="fa-solid fa-arrow-right"></i></span>
       </a>
 
-      <a href="production.html?tab=recept" data-module="recept" class="hub-card" data-op style="--c1:#ff6b00;--c2:#f59e0b">
+      <a href="production.html?tab=recept" data-module="recept" class="hub-card" data-op>
         <span class="hub-lock"><i class="fa-solid fa-lock"></i>Opérateurs</span>
         <div class="hub-ico"><i class="fa-solid fa-truck-ramp-box"></i></div>
-        <div><h3>Réceptions &amp; Retours</h3><p>Enregistrer les produits confectionnés ailleurs ou les retours clients (SAV) et les expédier depuis l'usine.</p></div>
+        <div><h3>Réceptions &amp; Retours</h3><p>Entrées externes et retours clients.</p></div>
         <span class="hub-go">Gérer les Entrées <i class="fa-solid fa-arrow-right"></i></span>
       </a>
 
-      <a href="colisage.html" data-module="colisage" class="hub-card" style="--c1:#f59e0b;--c2:#fbbf24">
+      <a href="colisage.html" data-module="colisage" class="hub-card">
         <div class="hub-ico"><i class="fa-solid fa-boxes-packing"></i></div>
-        <div><h3>Colisage</h3><p>Une fiche de colisage par référence (matière, gabarit, mandrin, poids, carton), la décision du reliquat et le bordereau des envois.</p></div>
+        <div><h3>Colisage</h3><p>Fiches de conditionnement par référence.</p></div>
         <span class="hub-go">Ouvrir <i class="fa-solid fa-arrow-right"></i></span>
       </a>
 
-      <a href="envois.html?new=1" data-module="new" class="hub-card" style="--c1:#0284c7;--c2:#38bdf8">
+      <a href="envois.html?new=1" data-module="new" class="hub-card">
         <div class="hub-ico"><i class="fa-solid fa-plus"></i></div>
-        <div><h3>Nouvel envoi</h3><p>Créer un envoi en important des lots depuis la production ou en saisissant les lignes.</p></div>
+        <div><h3>Nouvel envoi</h3><p>Préparer une expédition.</p></div>
         <span class="hub-go">Créer <i class="fa-solid fa-arrow-right"></i></span>
       </a>
 
-      <a href="envois.html" data-module="envois" class="hub-card" style="--c1:#06b6d4;--c2:#6366f1">
+      <a href="envois.html" data-module="envois" class="hub-card">
         <div class="hub-ico"><i class="fa-solid fa-truck-ramp-box"></i></div>
-        <div><h3>Liste des envois</h3><p>Consulter, rechercher et exporter tous les envois, avec les statistiques.</p></div>
+        <div><h3>Liste des envois</h3><p>Historique et suivi des expéditions.</p></div>
         <span class="hub-go">Ouvrir <i class="fa-solid fa-arrow-right"></i></span>
       </a>
 
-      <a href="statistiques.html" data-module="statistiques" class="hub-card" style="--c1:#8b5cf6;--c2:#ec4899">
+      <a href="statistiques.html" data-module="statistiques" class="hub-card">
         <div class="hub-ico"><i class="fa-solid fa-chart-pie"></i></div>
-        <div><h3>Statistiques</h3><p>Le Top 5 des destinataires par catégorie, Algérie Poste à part, et la production par mois.</p></div>
+        <div><h3>Statistiques</h3><p>Activité et production par catégorie.</p></div>
         <span class="hub-go">Ouvrir <i class="fa-solid fa-arrow-right"></i></span>
       </a>
 
-      <a href="algerie-poste.html" data-module="algerie-poste" class="hub-card" data-op style="--c1:#f59e0b;--c2:#f472b6">
+      <a href="algerie-poste.html" data-module="algerie-poste" class="hub-card" data-op>
         <span class="hub-lock"><i class="fa-solid fa-lock"></i>Inscrits</span>
         <div class="hub-ico"><i class="fa-solid fa-envelope-open-text"></i></div>
-        <div><h3>Algérie Poste</h3><p>Commandes UPW, suivi des impressions et colisage par paquets de 1 000 ID.</p></div>
+        <div><h3>Algérie Poste</h3><p>Commandes, impressions et colisage UPW.</p></div>
         <span class="hub-go">Ouvrir <i class="fa-solid fa-arrow-right"></i></span>
       </a>
-
-      <a href="pointage.html" data-module="pointage" class="hub-card" style="--c1:#ec4899;--c2:#a855f7">
-        <div class="hub-ico"><i class="fa-solid fa-fingerprint"></i></div>
-        <div><h3>Pointage</h3><p>Le portail de pointage de l'usine, affiché directement dans LogiTrak.</p></div>
-        <span class="hub-go">Ouvrir <i class="fa-solid fa-arrow-right"></i></span>
+      <a href="preparation.html?view=trace" data-module="tracabilite" class="hub-card">
+        <div class="hub-ico"><i class="fa-solid fa-barcode" aria-hidden="true"></i></div>
+        <div><h3>Traçabilité</h3><p>Étiquettes, RFID, rubans TTR et cartes PVC.</p></div>
+        <span class="hub-go">Consulter <i class="fa-solid fa-arrow-right"></i></span>
       </a>
 
-      <a href="https://www.gestion.eurequat-algerie.com/" target="_blank" rel="noopener noreferrer" class="hub-card" style="--c1:#0ea5e9;--c2:#38bdf8">
-        <div class="hub-ico"><i class="fa-solid fa-briefcase"></i></div>
-        <div><h3>Gestion</h3><p>Le portail de gestion Eurequat. S'ouvre dans un nouvel onglet.</p></div>
-        <span class="hub-go">Ouvrir <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-      </a>
-
-      <a href="https://srv29.novihost.net:2096/" target="_blank" rel="noopener noreferrer" class="hub-card" style="--c1:#ef4444;--c2:#f97316">
-        <div class="hub-ico"><i class="fa-solid fa-envelope"></i></div>
-        <div><h3>Webmail</h3><p>La messagerie professionnelle. S'ouvre dans un nouvel onglet.</p></div>
-        <span class="hub-go">Ouvrir <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-      </a>
 
     </section>
 
-    <!-- Derniers envois -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-extrabold"><i class="fa-solid fa-clock-rotate-left text-indigo-400 mr-2"></i>Derniers envois</h2>
-        <a href="envois.html" class="text-xs font-bold text-indigo-400 hover:underline">Tout voir</a>
-      </div>
-      <div id="recent" class="panel overflow-hidden"><div class="p-6 text-center text-xs" style="color:var(--text-muted)">Chargement…</div></div>
-    </section>
   </main>
 
 
-  <script src="js/config.js?v=5.6.0"></script><script src="js/access-sites.js?v=5.6.0"></script>
-  <script src="js/calendar.js?v=5.6.0"></script>
-  <script src="js/data-pages.js?v=5.6.0"></script>
+  <script src="js/config.js?v=7.0.0"></script><script src="js/access-sites.js?v=7.0.0"></script>
+  <script src="js/calendar.js?v=7.0.0"></script><script src="js/colisage-calc.js?v=7.0.0"></script><script src="js/ap-trace.js?v=7.0.0"></script>
+  <script src="js/data-pages.js?v=7.0.0"></script>
   <script>
     const LOCAL_KEY = 'eurequat_expeditions_v1';
     const $ = s => document.querySelector(s);
@@ -273,7 +269,7 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
 
 
 
-    let sb = null, expeditions = [], isOperator = false, isAdmin = false, username = '';
+    let sb = null, expeditions = [], workOrders = null, postalOrders = null, postalRuns = null, isOperator = false, isAdmin = false, username = '';
 
     async function loadRole() {
       try {
@@ -301,14 +297,13 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
     async function loadExpeditions() {
       try {
         const [e, l] = await Promise.all([
-          sb.from('expeditions').select('id,date_envoi,numero_bl,transporteur,validation').order('date_envoi', { ascending: false }),
-          sb.from('lignes_expedition').select('expedition_id,cartons'),
+          readLogiTrakRows(sb,'expeditions','id,date_envoi,numero_bl,transporteur,validation'),
+          readLogiTrakRows(sb,'lignes_expedition','id,expedition_id,cartons'),
         ]);
-        if (e.error || l.error) throw (e.error || l.error);
-        expeditions = (e.data || []).map(x => ({
+        expeditions = e.map(x => ({
           ...x, validation: x.validation || 'VALIDE',
-          colis: (l.data || []).filter(y => y.expedition_id === x.id).reduce((s, y) => s + (Number.isFinite(parseInt(y.cartons)) ? parseInt(y.cartons) : 1), 0),
-        }));
+          colis: l.filter(y => y.expedition_id === x.id).reduce((s, y) => s + (Number.isFinite(parseInt(y.cartons)) ? parseInt(y.cartons) : 1), 0),
+        })).sort((a,b)=>String(b.date_envoi||'').localeCompare(String(a.date_envoi||'')));
         return;
       } catch (err) { /* on tente la copie locale */ }
       try {
@@ -318,36 +313,50 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
       } catch { expeditions = []; }
     }
 
-    async function loadLots() {
-      const lotsBox = $('#kLots'), shippedBox = $('#kShippedLots');
-      if (!window.logitrakProfile) { lotsBox.textContent = '—'; shippedBox.textContent = '—'; return; }
-      try {
-        const [production, lines] = await Promise.all([
-          readLogiTrakRows(sb, 'production', 'id,quantite_produite'),
-          readLogiTrakRows(sb, 'lignes_expedition', 'id,production_id,quantite,expeditions(validation,date_envoi)'),
-        ]);
-        const reserved = new Map(), shipped = new Map();
-        const today = logitrakToday();
-        for (const line of lines) {
-          if (!line.production_id) continue;
-          const quantity = intOf(line.quantite);
-          reserved.set(line.production_id, (reserved.get(line.production_id) || 0) + quantity);
-          if (line.expeditions?.validation === 'VALIDE' && line.expeditions.date_envoi &&
-              line.expeditions.date_envoi <= today) {
-            shipped.set(line.production_id, (shipped.get(line.production_id) || 0) + quantity);
-          }
-        }
-        lotsBox.textContent = fmtNum(production.filter(lot => lot.quantite_produite > (reserved.get(lot.id) || 0)).length);
-        shippedBox.textContent = fmtNum(production.filter(lot => (shipped.get(lot.id) || 0) >= lot.quantite_produite).length);
-      } catch (error) {
-        console.warn(error); lotsBox.textContent = '—'; shippedBox.textContent = '—';
+    const normalizeActivity = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase().replace(/\s+/g, ' ');
+    function activityDate(value) {
+      const text = String(value || '');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+      const parsed = new Date(text);
+      return Number.isFinite(parsed.getTime()) ? parsed.toLocaleDateString('en-CA', {timeZone:'Africa/Algiers'}) : '';
+    }
+    function activityPeriod() {
+      const today = logitrakToday(), chosen = $('#activityMonth').value || today.slice(0,7), parts = chosen.split('-').map(Number);
+      const start = chosen + '-01', last = new Date(Date.UTC(parts[0], parts[1], 0)).toISOString().slice(0,10);
+      return {start, end:last < today ? last : today, month:chosen};
+    }
+    function renderActivity() {
+      const period = activityPeriod(), within = value => {const date = activityDate(value);return Boolean(date && date >= period.start && date <= period.end);};
+      const selected = new Date(period.month + '-01T12:00:00Z').toLocaleDateString('fr-FR', {month:'long',year:'numeric',timeZone:'Africa/Algiers'});
+      $('#activityPeriod').textContent = selected.charAt(0).toUpperCase()+selected.slice(1)+(period.month === logitrakToday().slice(0,7) ? ' · jusqu’à aujourd’hui' : '');
+      const monthlyOrders = workOrders?.filter(order => !order.deleted_at && within(order.created_at || order.data?.validated_at));
+      $('#kWorkOrders').textContent = monthlyOrders ? fmtNum(new Set(monthlyOrders.map(order=>order.id || order.mo || order.provisional_number)).size) : '—';
+      const byCategory = new Map(LTColis.CATEGORIES.map(category => [category.id, new Set()]));
+      for (const order of monthlyOrders || []) {
+        const category = LTColis.categoryId(order.data?.category), mos = [order.mo, ...(order.data?.additional_mos || []).map(line=>line.mo)];
+        for(const mo of mos) {const number = normalizeActivity(mo);if(number && byCategory.has(category))byCategory.get(category).add(number);}
       }
+      $('#activityCategories').innerHTML = LTColis.CATEGORIES.map(category => '<div class="panel kpi dashboard-category-kpi" style="--activity-color:'+category.c1+'"><small><i class="fa-solid '+category.icon+'" aria-hidden="true"></i>'+esc(category.label)+'</small><b data-mo-category="'+category.id+'">'+(monthlyOrders ? fmtNum(byCategory.get(category.id).size) : '—')+'</b></div>').join('');
+      if (!postalOrders || !postalRuns) {$('#kUpw').textContent='—';return;}
+      const orders = new Map(postalOrders.filter(order=>!order.deleted_at).map(order=>[order.id,order])), upw = new Set();
+      for (const run of postalRuns) {
+        if(run.cancelled_at || run.deleted_at || !APtrace.completed(run) || !(Number(run.quantite_imprimee)>0) || !within(run.date_production))continue;
+        const client = normalizeActivity(orders.get(run.commande_id)?.client);
+        if(client && client !== 'STOCK')upw.add(client);
+      }
+      $('#kUpw').textContent=fmtNum(upw.size);
+    }
+    async function loadActivity() {
+      const results = await Promise.allSettled(['lt_work_orders','ap_commandes','ap_productions'].map(table=>readLogiTrakRows(sb,table)));
+      [workOrders,postalOrders,postalRuns] = results.map(result=>result.status==='fulfilled'?result.value:null);
+      for(const result of results)if(result.status==='rejected')console.warn('Indicateurs indisponibles',result.reason);
+      renderActivity();
     }
 
     function renderStats() {
       const today = logitrakToday();
-      const monthStart = today.slice(0, 7) + '-01';
-      const month = expeditions.filter(e => e.validation === 'VALIDE' && e.date_envoi >= monthStart && e.date_envoi <= today);   // seuls les envois validés sont comptabilisés
+      const period = activityPeriod();
+      const month = expeditions.filter(e => e.validation === 'VALIDE' && activityDate(e.date_envoi) >= period.start && activityDate(e.date_envoi) <= period.end);   // seuls les envois validés sont comptabilisés
       const pending = expeditions.filter(e => e.validation !== 'VALIDE').length;
       if (window.LTNavRefreshPending) window.LTNavRefreshPending(isOperator ? pending : 0);
       const pb = $('#pendingBar');
@@ -358,19 +367,9 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
         pb.classList.remove('hidden');
       } else pb.classList.add('hidden');
       $('#kEnv').textContent = fmtNum(month.length);
-      $('#kCol').textContent = fmtNum(month.reduce((s, e) => s + e.colis, 0));
+      renderActivity();
 
-      const rows = expeditions.slice(0, 6);
-      $('#recent').innerHTML = rows.length ? rows.map(e => `
-        <div class="recent-row">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(99,102,241,.14);color:#818cf8"><i class="fa-solid fa-truck-fast"></i></div>
-          <div class="flex-1 min-w-0">
-            <div class="text-xs font-bold truncate"><span class="font-mono-code">${esc(e.numero_bl || 'SANS NUM')}</span> <span style="color:var(--text-dim)">•</span> ${esc(e.transporteur || '')}${e.validation !== 'VALIDE' ? ' <span class="badge" style="background:rgba(245,158,11,.14);color:#f59e0b;border-color:rgba(245,158,11,.4)">À valider</span>' : ''}</div>
-            <div class="text-[11px]" style="color:var(--text-muted)">${esc(fmtDate(e.date_envoi))} • ${fmtNum(e.colis)} colis</div>
-          </div>
-          <a href="colisage.html?id=${encodeURIComponent(e.id)}" class="btn btn-secondary" title="Fiche de colisage"><i class="fa-solid fa-boxes-packing text-amber-500"></i><span class="hidden sm:inline">Colisage</span></a>
-        </div>`).join('')
-        : '<div class="p-6 text-center text-xs" style="color:var(--text-muted)">Aucun envoi pour le moment.</div>';
+
     }
 
     (async function init() {
@@ -393,12 +392,14 @@ html:not(.light) .dashboard-hero:has(.package-three:hover){background:#173451!im
       } catch (e) { sb = null; }
       if (sb) await loadRole();
       if (sb) await loadExpeditions(); else { try { await loadExpeditions(); } catch {} }
+      $('#activityMonth').value=logitrakToday().slice(0,7);
+      $('#activityMonth').addEventListener('change',()=>{if($('#activityMonth').value)renderStats();});
       renderStats();
-      if (sb) loadLots(); else { $('#kLots').textContent = '—'; $('#kShippedLots').textContent = '—'; }
+      if (sb) loadActivity();
     })();
   </script>
-  <script src="js/nav.js?v=5.6.0"></script>
-  <script src="js/pwa.js?v=5.6.0"></script>
+  <script src="js/nav.js?v=7.0.0"></script>
+  <script src="js/pwa.js?v=7.0.0"></script>
 
 
 
