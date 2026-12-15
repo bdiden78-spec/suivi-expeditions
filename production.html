@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=7.0.0">
+  <link rel="stylesheet" href="css/style.css?v=7.0.0-pvc-categories-1">
 
   <style>
     .kpi{padding:16px 18px;border-radius:var(--radius);border-top:3px solid var(--accent);box-shadow:var(--shadow-card);transition:all .22s cubic-bezier(0.16,1,0.3,1)}
@@ -99,7 +99,7 @@ html[data-production-view="stock"] .page-heading p,
 html[data-production-view="recept"] .page-heading p{display:none}
 </style>
 <script src="js/pwa.js?v=7.0.0"></script>
-<link rel="stylesheet" href="css/production-workflow.css?v=7.0.0"><style>#ribbonDropFields[hidden]{display:none!important}</style><script>document.documentElement.classList.add("site-access-pending");</script><script defer src="js/brand-switch.js?v=7.0.0"></script>
+<link rel="stylesheet" href="css/production-workflow.css?v=7.0.0-pvc-categories-1"><style>#ribbonDropFields[hidden]{display:none!important}</style><script>document.documentElement.classList.add("site-access-pending");</script><script defer src="js/brand-switch.js?v=7.0.0"></script>
 <script defer src="js/provisional-alerts.js?v=7.0.0"></script>
 </head>
 <body data-production-section="fab" data-module="production" class="min-h-screen flex flex-col antialiased">
@@ -842,7 +842,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
   <script src="js/cartons-stock.js?v=7.0.0"></script>
   <script src="js/data-pages.js?v=7.0.0"></script>
   <script src="js/calendar.js?v=7.0.0"></script>
-  <script src="js/production-workflow.js?v=7.0.0-listes-categories-1"></script>
+  <script src="js/production-workflow.js?v=7.0.0-pvc-categories-1"></script>
   <script>
 
     const state = { sb: null, session: null, isOperator: false, isAdmin: false, username: '',
@@ -2070,7 +2070,8 @@ html[data-production-view="recept"] .page-heading p{display:none}
         };
       });
 
-      return list.sort((a, b) => a.reference.localeCompare(b.reference));
+      const visible=window.logitrakProfile?.site==='ALGER'?list.filter(item=>item.stock_dispo>0).map(item=>({...item,items_details:item.items_details.filter(detail=>detail.stock_dispo>0)})):list;
+      return visible.sort((a,b)=>a.reference.localeCompare(b.reference));
     }
 
     function toggleStockDetail(idx) {
@@ -2119,6 +2120,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
 
     function renderStockView() {
       const stockList = computeConsolidatedStock();
+      if(window.logitrakProfile?.site==='ALGER'){state.stockFilter='dispo';for(const key of ['all','reserve','empty']){const button=document.getElementById('fltStock_'+key);if(button)button.hidden=true;}document.getElementById('fltStock_dispo')?.classList.add('active');}
       const q = ($('#searchStock')?.value || '').trim().toLowerCase();
       const catFilter = (state.stockCatFilter || '').trim().toUpperCase();
 
@@ -3443,7 +3445,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       start().catch(error=>{console.error('Démarrage production',error);showGate('<h3>Affichage de la production impossible</h3><p>'+esc(error.message||error)+'</p>');});
     })();
   </script>
-  <script src="js/manufacturing-calc.js?v=7.0.0-rendement-suivi-1"></script><script src="js/production-preparation.js?v=7.0.0-rendement-suivi-1"></script>
+  <script src="js/manufacturing-calc.js?v=7.0.0-pvc-categories-1"></script><script src="js/production-preparation.js?v=7.0.0-pvc-categories-1"></script>
   <script src="js/scanner.js?v=7.0.0"></script>
   <script src="js/nav.js?v=7.0.0-alertes-mo-1"></script>
   <script>
@@ -3451,7 +3453,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
  const ref=document.getElementById('fRef'), category=document.getElementById('fCat'), field=document.getElementById('fInlayField');
  const refresh=()=>{
   const traits=currentProductionTraits();
-  field.hidden=!traits.rfid;
+  field.hidden=!traits.rfid||LTColis.categoryId(category.value)==='PVC';
   renderReferenceBadges(document.getElementById('fInlayHint'),traits);
   const packet=document.getElementById('rPaquet');
   if(packet){packet.readOnly=Boolean(traits.packet);if(traits.packet)packet.value=traits.packet;}

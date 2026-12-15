@@ -78,7 +78,7 @@ function syncProductionProductFields(){
   document.getElementById('fPlaque').disabled=Boolean(source?.plaque_id);
   document.getElementById('productionNewPlaque').hidden=Boolean(source?.plaque_id);
   for(const [id,show] of Object.entries({productionLabelCount:label,productionRibbonLength:ribbon,productionCards:card,productionPVCOptions:card,productionPlateField:label,productionCutField:label||type==='AUTRE',ribbonDropFields:ribbon}))document.getElementById(id).hidden=!show;
-  document.getElementById('fInlayField').hidden=!traits.rfid;document.getElementById('fInlay').required=traits.rfid;document.getElementById('fInlay').readOnly=Boolean(source&&source.inlay);
+  document.getElementById('fInlayField').hidden=!traits.rfid||card;document.getElementById('fInlay').required=traits.rfid&&!card;document.getElementById('fInlay').readOnly=Boolean(source&&source.inlay);
   document.getElementById('fPvcRfid').disabled=Boolean(source);document.getElementById('fPvcPrinted').disabled=Boolean(source);
   document.getElementById('fEtqParBob').required=label;
   document.getElementById('fRibbonLength').required=ribbon;

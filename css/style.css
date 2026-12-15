@@ -1529,3 +1529,10 @@ body[data-module] .mfg-main legend{color:var(--module-ink)}
 @media print{.work-order-reminder-notice,.work-order-reminder-dialog{display:none!important}}
 
 #workOrderReminderButton[hidden],#workOrderReminderNotice[hidden]{display:none!important}
+
+.pvc-layer-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px}.pvc-layer-table th,.pvc-layer-table td{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}.pvc-layer-table th{background:var(--bg-input)}.pvc-layer-table input{min-width:125px}.pvc-layer-table select{min-width:115px}.category-section th{padding:12px!important;background:var(--bg-input);border-left:5px solid var(--category-color);text-align:left}.category-section i{color:var(--category-color);margin-right:8px}
+
+
+body[data-site="ALGER"] #fltStock_all,body[data-site="ALGER"] #fltStock_reserve,body[data-site="ALGER"] #fltStock_empty{display:none!important}
+
+#orderPVCFields .mfg-actions{display:flex;gap:18px;flex-wrap:wrap}#orderPVCFields .mfg-actions label{display:inline-flex;flex-direction:row;align-items:center;gap:7px}#orderPVCFields input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;margin:0}
