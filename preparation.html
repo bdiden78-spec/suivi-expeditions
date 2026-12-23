@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Traçabilité • LogiTrak</title>
-<link rel="icon" href="assets/favicon.ico"><link rel="stylesheet" href="css/style.css?v=7.0.0-pvc-categories-1"><link rel="stylesheet" href="css/manufacturing.css?v=7.0.0">
+<link rel="icon" href="assets/favicon.ico"><link rel="stylesheet" href="css/style.css?v=0.7.0.1-pvc-categories-1"><link rel="stylesheet" href="css/manufacturing.css?v=0.7.0.1">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<script src="https://cdn.tailwindcss.com"></script><script src="js/tailwind-config.js?v=7.0.0"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js?v=7.0.0"></script><script src="js/access-sites.js?v=7.0.0"></script>
-<script defer src="js/brand-switch.js?v=7.0.0"></script>
-<script defer src="js/provisional-alerts.js?v=7.0.0"></script>
+<script src="https://cdn.tailwindcss.com"></script><script src="js/tailwind-config.js?v=0.7.0.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js?v=0.7.0.1"></script><script src="js/access-sites.js?v=0.7.0.1"></script>
+<script defer src="js/brand-switch.js?v=0.7.0.1"></script>
+<script defer src="js/provisional-alerts.js?v=0.7.0.1"></script>
 </head><body data-module="preparation">
 <header class="app-header"><div class="mfg-header"><a href="index.html"><img src="assets/logitrak-eurequat.jpg" alt="LogiTrak Eurequat Algérie" width="180"></a><span class="site-label">Usine Tlemcen</span><div id="headerActions" class="flex items-center gap-2"></div></div></header>
 <main class="mfg-main">
 <div class="mfg-heading section-heading section-trace"><div class="section-heading-identity"><div class="heading-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v16M8 4v16M12 4v16M17 4v16M20 4v16"/></svg></div><div><h1>Traçabilité</h1><p>Suivi des lots et des matières</p></div></div><div class="section-heading-actions"><button type="button" id="newOrder" hidden>Nouvelle préparation</button><button type="button" id="refresh" class="section-heading-action">Actualiser</button></div></div>
 <p id="status" role="status" aria-live="polite">Connexion…</p>
 <nav class="mfg-tabs" aria-label="Vue" hidden><button id="viewOrders" aria-pressed="false">Préparations</button><button id="viewTrace" aria-pressed="true">Traçabilité</button></nav>
-<nav id="categories" class="mfg-tabs" aria-label="Catégorie"><button data-category="ETQ" aria-pressed="true">Étiquettes</button><button data-category="RFID" aria-pressed="false">Étiquettes RFID</button><button data-category="RUBAN" aria-pressed="false">Rubans TTR</button><button data-category="PVC" aria-pressed="false">Cartes PVC</button></nav>
+<nav id="categories" class="mfg-tabs" aria-label="Catégorie"><button data-category="ETQ" aria-pressed="true">Étiquettes</button><button data-category="RFID" aria-pressed="false">Étiquettes RFID</button><button data-category="RUBAN" aria-pressed="false">Rubans TTR</button><button data-category="PVC" aria-pressed="false">Cartes PVC</button><button type="button" data-category="TAG">Tags</button></nav>
 <div class="trace-filters"><label class="mfg-search">Rechercher<input id="search" type="search" aria-label="Commande, client, référence, lot ou matière"></label><label class="trace-year-filter">Année<select id="traceYear"><option value="">Toutes les années</option></select></label></div>
 <section id="list" class="mfg-panel" aria-label="Commandes"></section>
 <section id="trace" class="mfg-panel" aria-label="Traçabilité" hidden></section>
@@ -40,4 +40,4 @@
 </form><section id="preview" aria-live="polite"></section></section>
 <section id="validation" class="mfg-panel" hidden><h2>Validation de production</h2><p id="validationIdentity"></p><form id="validationForm"><label>Date de production<input id="actualDate" type="date" required></label><h3>Quantités réalisées</h3><div id="actualLots" class="mfg-grid"></div><h3>Consommations réelles (m)</h3><div id="actualMaterials" class="mfg-grid"></div><label class="mfg-check"><input id="closeOrder" type="checkbox">Clôturer la commande</label><div class="mfg-actions"><button type="submit">Valider et entrer en stock</button><button type="button" id="cancelValidation">Fermer</button></div></form></section>
 <section id="detail" class="mfg-panel" hidden></section>
-</main><script src="js/data-pages.js?v=7.0.0"></script><script src="js/manufacturing-calc.js?v=7.0.0-pvc-categories-1"></script><script src="js/manufacturing.js?v=7.0.0-pvc-categories-1"></script><script src="js/nav.js?v=7.0.0"></script><script src="js/pwa.js?v=7.0.0"></script></body></html>
+</main><script src="js/data-pages.js?v=0.7.0.1"></script><script src="js/manufacturing-calc.js?v=0.7.0.1-pvc-categories-1"></script><script src="js/manufacturing.js?v=0.7.0.1-pvc-categories-1"></script><script src="js/nav.js?v=0.7.0.1"></script><script src="js/pwa.js?v=0.7.0.1"></script></body></html>

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr" class="h-full">
 <head>
-<link rel="stylesheet" href="css/tailwind-built.css?v=7.0.0">
+<script>if(new URLSearchParams(location.search).get('tab')==='bobines')location.replace('preparation.html?view=trace');</script>
+<link rel="stylesheet" href="css/tailwind-built.css?v=0.7.0.1">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f8fafc">
@@ -36,13 +37,13 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/tailwind-config.js?v=7.0.0"></script>
+  <script src="js/tailwind-config.js?v=0.7.0.1"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/style.css?v=7.0.0-pvc-categories-1">
+  <link rel="stylesheet" href="css/style.css?v=0.7.0.1-dec21">
 
   <style>
     .kpi{padding:16px 18px;border-radius:var(--radius);border-top:3px solid var(--accent);box-shadow:var(--shadow-card);transition:all .22s cubic-bezier(0.16,1,0.3,1)}
@@ -98,10 +99,10 @@ html[data-production-view="recept"] .page-heading h2::after{content:"Réceptions
 html[data-production-view="stock"] .page-heading p,
 html[data-production-view="recept"] .page-heading p{display:none}
 </style>
-<script src="js/pwa.js?v=7.0.0"></script>
-<link rel="stylesheet" href="css/production-workflow.css?v=7.0.0-pvc-categories-1"><style>#ribbonDropFields[hidden]{display:none!important}</style><script>document.documentElement.classList.add("site-access-pending");</script><script defer src="js/brand-switch.js?v=7.0.0"></script>
-<script defer src="js/provisional-alerts.js?v=7.0.0"></script>
-</head>
+<script src="js/pwa.js?v=0.7.0.1"></script>
+<link rel="stylesheet" href="css/production-workflow.css?v=0.7.0.1-dec21"><style>#ribbonDropFields[hidden]{display:none!important}</style><script>document.documentElement.classList.add("site-access-pending");</script><script defer src="js/brand-switch.js?v=0.7.0.1"></script>
+<script defer src="js/provisional-alerts.js?v=0.7.0.1"></script>
+<script src="js/archives.js"></script></head>
 <body data-production-section="fab" data-module="production" class="min-h-screen flex flex-col antialiased">
 
   <header class="app-header relative z-30 no-print">
@@ -834,15 +835,15 @@ html[data-production-view="recept"] .page-heading p{display:none}
   <datalist id="refList"></datalist>
   <div id="toasts" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
 
-  <script src="js/config.js?v=7.0.0"></script><script src="js/access-sites.js?v=7.0.0"></script>
-  <script src="js/listes.js?v=7.0.0"></script>
-  <script src="js/colisage-calc.js?v=7.0.0-listes-categories-1"></script>
-  <script src="js/product-reference.js?v=7.0.0"></script>
-  <script src="js/reliquat.js?v=7.0.0"></script>
-  <script src="js/cartons-stock.js?v=7.0.0"></script>
-  <script src="js/data-pages.js?v=7.0.0"></script>
-  <script src="js/calendar.js?v=7.0.0"></script>
-  <script src="js/production-workflow.js?v=7.0.0-pvc-categories-1"></script>
+  <script src="js/config.js?v=0.7.0.1"></script><script src="js/access-sites.js?v=0.7.0.1"></script>
+  <script src="js/listes.js?v=0.7.0.1"></script>
+  <script src="js/colisage-calc.js?v=0.7.0.1-listes-categories-1"></script>
+  <script src="js/product-reference.js?v=0.7.0.1"></script>
+  <script src="js/reliquat.js?v=0.7.0.1"></script>
+  <script src="js/cartons-stock.js?v=0.7.0.1"></script>
+  <script src="js/data-pages.js?v=0.7.0.1"></script>
+  <script src="js/calendar.js?v=0.7.0.1"></script>
+  <script src="js/production-workflow.js?v=0.7.0.1-dec21"></script>
   <script>
 
     const state = { sb: null, session: null, isOperator: false, isAdmin: false, username: '',
@@ -997,7 +998,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
     async function loadData() {
       try {
         // 1. Lots de production
-        const p = await state.sb.from('production').select('*').order('date_production', { ascending: false }).order('created_at', { ascending: false });
+        LTArchives.mount(state.sb); const p = await state.sb.from('production').select('*').order('date_production', { ascending: false }).order('created_at', { ascending: false });
         if (p.error) {
           console.error('Erreur production :', p.error);
           showGate(`
@@ -1437,7 +1438,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       ['#fRef', '#fDes', '#fQty', '#fClient', '#fLot'].forEach(s => { if ($(s)) $(s).value = ''; });
       $('#fClient').value='STOCK';
       setProductBatches(null);
-      $('#fDate').value = new Date().toISOString().slice(0, 10);
+      $('#fDate').value = LTArchives.today();
       $('#fOF').readOnly=false;
       $('#fOF').value = ofPrefix($('#fDate').value);
       $('#fCat').value = '';
@@ -1568,7 +1569,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
         numero_lot: batches.map(batch=>batch.numero).join(' · '), lots_tracabilite: batches,
         type_produit: $('#fType').value || 'ETIQUETTE', unite: $('#fUni').value,
         objectif_of: Number($('#fTarget').value)||null,
-        quantite_produite: qty, date_production: $('#fDate').value || new Date().toISOString().slice(0, 10),
+        quantite_produite: qty, date_production: $('#fDate').value || LTArchives.today(),
         // Outillage découpe, drops & matière
         plaque_id: dropsData.plaque_id,
         bobine_mere_id: dropsData.bobine_mere_id,
@@ -1906,8 +1907,8 @@ html[data-production-view="recept"] .page-heading p{display:none}
       if (btnNewRecept) btnNewRecept.classList.toggle('hidden', tab !== 'recept' || !state.isOperator);
       if (btnNewPlq) btnNewPlq.classList.toggle('hidden', tab !== 'plaques' || !state.isOperator);
       if (btnNewBob) btnNewBob.classList.toggle('hidden', tab !== 'bobines' || !state.isOperator);
-      if (btnPrintStock) btnPrintStock.classList.toggle('hidden', tab !== 'stock');
-      if (btnExportStock) btnExportStock.classList.toggle('hidden', tab !== 'stock');
+      if (btnPrintStock) btnPrintStock.classList.add('hidden');
+      if (btnExportStock) btnExportStock.classList.add('hidden');
 
       try {
         const url = new URL(location);
@@ -2385,7 +2386,7 @@ html[data-production-view="recept"] .page-heading p{display:none}
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Stock-Production-LogiTrak-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `Stock-Production-LogiTrak-${LTArchives.today()}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -3445,9 +3446,9 @@ html[data-production-view="recept"] .page-heading p{display:none}
       start().catch(error=>{console.error('Démarrage production',error);showGate('<h3>Affichage de la production impossible</h3><p>'+esc(error.message||error)+'</p>');});
     })();
   </script>
-  <script src="js/manufacturing-calc.js?v=7.0.0-pvc-categories-1"></script><script src="js/production-preparation.js?v=7.0.0-pvc-categories-1"></script>
-  <script src="js/scanner.js?v=7.0.0"></script>
-  <script src="js/nav.js?v=7.0.0-alertes-mo-1"></script>
+  <script src="js/manufacturing-calc.js?v=0.7.0.1-dec21"></script><script src="js/production-preparation.js?v=0.7.0.1-dec21"></script>
+  <script src="js/scanner.js?v=0.7.0.1"></script>
+  <script src="js/nav.js?v=0.7.0.1-alertes-mo-1"></script>
   <script>
 (() => {
  const ref=document.getElementById('fRef'), category=document.getElementById('fCat'), field=document.getElementById('fInlayField');

@@ -1,12 +1,12 @@
 /* ==========================================================
    LogiTrak — Barre d'onglets, identité visuelle et contrôles
    Palette officielle Eurequat Algérie (Bleu marine, Cyan & Orange vif)
-   Version v7.0.0 — Thème Clair Dynamique & Personnalisation
+   Version v0.7.0.1 — Thème Clair Dynamique & Personnalisation
    ========================================================== */
 (function () {
   'use strict';
 
-  const APP_VERSION = 'v7.0.0';
+  const APP_VERSION = 'v0.7.0.1';
 
   /* ---------- Identité Visuelle Immuable Eurequat Algérie ---------- */
   const BRAND_LOGO = 'assets/logitrak-eurequat.jpg';
@@ -70,7 +70,7 @@
   function checkAuthAccess() {
     const user = readUser();
     if (!user) {
-      const cur = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/i, '') + '.html';
+      const cur = (location.pathname.replace(/\/+$/,'').split('/').pop() || 'index.html').replace(/\.html$/i, '') + '.html';
       if (cur !== 'login.html') {
         const from = encodeURIComponent(cur + (location.search || ''));
         location.replace('login.html?from=' + from);
@@ -99,7 +99,6 @@
     { group: 'Fabrication' },
     { id: 'ordres-fabrication', href: 'ordres-fabrication.html', icon: 'fa-file-lines', label: 'Ordres de fabrication', c1: '#0284c7', c2: '#0891b2' },
     { id: 'production',    href: 'production.html',    icon: 'fa-industry',           label: 'Production',    c1: '#0ea5e9', c2: '#22d3ee' },
-    { id: 'bobines',       href: 'production.html?tab=bobines', icon: 'fa-scroll',    label: 'Matière première', c1: '#0d9488', c2: '#2dd4bf' },
     { id: 'plaques',       href: 'production.html?tab=plaques', icon: 'fa-clone',     label: 'Plaques de découpe', c1: '#7c3aed', c2: '#a78bfa' },
     { group: '' },
     { id: 'algerie-poste', href: 'algerie-poste.html', icon: 'fa-envelope-open-text', label: 'Algérie Poste', c1: '#f97316', c2: '#fbbf24' },
@@ -117,7 +116,7 @@
     { id: 'webmail',       href: 'https://srv29.novihost.net:2096/',         external: true, icon: 'fa-envelope',  label: 'Webmail', c1: '#ea580c', c2: '#f97316' },
   ];
 
-  const file = (location.pathname.split('/').pop() || 'index').replace(/\.html$/i, '') || 'index';
+  const file = (location.pathname.replace(/\/+$/,'').split('/').pop() || 'index').replace(/\.html$/i, '') || 'index';
   const tabParam = new URLSearchParams(location.search).get('tab');
   let current = file;
   if (file === 'production') {
@@ -337,7 +336,7 @@
           <img src="assets/favicon.ico" alt="LogiTrak" width="44" height="44" style="width:44px;height:44px;object-fit:contain">
         </div>
         <div class="space-y-2">
-          <h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">v7.0.0</span></h3>
+          <h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">v0.7.0.1</span></h3>
           <div class="p-3.5 rounded-xl border space-y-2" style="background:var(--bg-soft);border-color:var(--border)">
             <p class="text-xs text-slate-700 font-bold">
               Contacter le propriétaire sur :
@@ -602,7 +601,7 @@
     if (a.target && a.target !== '_self') return;
     const href = a.getAttribute('href') || '';
     if (!/^[\w\-./]+\.html(\?[\w\-=&%.]*)?$/i.test(href)) return;
-    if (a.classList.contains('active')) { e.preventDefault(); return; }
+    const destination=new URL(href,location.href),canonical=path=>path.replace(/\/+$/,'').replace(/\.html$/i,'').replace(/\/index$/,'')||'/';if(destination.origin===location.origin&&canonical(destination.pathname)===canonical(location.pathname)&&destination.search===location.search&&destination.hash===location.hash){e.preventDefault();return;}
     e.preventDefault(); go(href);
   });
   /* Redressement automatique du texte des boutons inclinés à -14deg */
@@ -643,7 +642,7 @@
 function addSectionMenu(parentId,label){const parent=document.getElementById(parentId);if(!parent)return null;const box=document.createElement('div');box.className='section-submenu';box.setAttribute('role','group');box.setAttribute('aria-label',label);parent.after(box);return box;}
 function addSectionLink(box,href,label,icon,active=false){const link=document.createElement('a');link.className='seg section-submenu-button'+(active?' active':'');link.href=href;if(href.includes('new=1')){link.classList.add('op-only');link.id='navNewExpedition';}link.innerHTML='<i class="fa-solid '+icon+'" aria-hidden="true"></i><span>'+label+'</span>';if(active)link.setAttribute('aria-current','page');box.append(link);return link;}
 function moveSubmenu(){
- const page=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');
+ const page=(location.pathname.replace(/\/+$/,'').split('/').pop()||'index.html').replace(/\.html$/,'');
  if(page==='production'){
   const stock=addSectionMenu('navTab_stock','Stock');
   const buttons=[...document.querySelectorAll('[id^="tabBtn_"]')],containers=new Set(buttons.map(button=>button.parentElement));
@@ -704,7 +703,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 
-(()=>{const src=new URL('nos-apps.js?v=7.0.0',document.currentScript.src);const script=document.createElement('script');script.src=src.href;document.head.append(script);})();
+(()=>{const src=new URL('nos-apps.js?v=0.7.0.1',document.currentScript.src);const script=document.createElement('script');script.src=src.href;document.head.append(script);})();
 
 (()=>{if(window.logitrakProfile)window.dispatchEvent(new CustomEvent("logitrak-profile-ready"));})();
 

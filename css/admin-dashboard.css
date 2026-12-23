@@ -6,3 +6,5 @@
 .machine-category-options label{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
 .machine-category-options input{width:16px;height:16px;min-height:0;accent-color:var(--module)}
 .machine-category-label{font-size:11px;font-weight:600;color:var(--text-muted)}
+
+.section-administration{--section-accent:var(--module);--section-ink:var(--module-ink);--section-wash:var(--module-bg)}.admin-overview>.panel{border-top-color:var(--module);border-radius:14px;box-shadow:var(--shadow-sm)}.admin-setting{min-height:112px;background:var(--bg-card);box-shadow:var(--shadow-sm)}.admin-setting:hover{border-color:var(--module);background:var(--module-bg)}.admin-table-wrap th{color:var(--module-ink)}.admin-submenu .seg.active{background:var(--module);color:white}.admin-overview b{color:var(--module-ink)}
