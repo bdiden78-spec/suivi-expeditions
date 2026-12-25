@@ -3,3 +3,7 @@
 select{font:inherit;padding:12px;border:1px solid #94a3b8;border-radius:10px;background:white}hr{border:0;border-top:1px solid #cbd5e1;margin:28px 0}#saveMixed{width:100%;margin-bottom:24px}#refreshStock{margin-top:12px}
 
 header img{width:48px;height:48px;border-radius:12px}
+
+/* v0.7.0.6 — pas de flèches +/- dans les champs numériques */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}

@@ -57,7 +57,7 @@
  const workOrderFields=['fOF','fRef','fCat','fDes','fClient','fTarget','fOrderDate','fCut','fEtqParBob','fPlaque','fUni','fRibbonLength','fRibbonCutWidth','fCardsPerPack','preparationBoxType','preparationBoxCapacity','fFinishedWeight'];
  function lockWorkOrderFields(){const locked=Boolean(linkedWorkOrder);for(const id of workOrderFields){const el=by(id);if(!el)continue;if(el.tagName==='SELECT')el.disabled=locked&&(id!=='fPlaque'||Boolean(linkedWorkOrder.data.plate)||active?.status==='PARTIELLE');else el.readOnly=locked;}if(by('enteredMotherMaterial'))by('enteredMotherMaterial').readOnly=false;if(by('enteredMotherWidth'))by('enteredMotherWidth').readOnly=false;if(locked){const d=linkedWorkOrder.data;if(d.material&&!by('enteredMotherMaterial').value.trim())by('enteredMotherMaterial').value=d.material;if(d.material_width&&!by('enteredMotherWidth').value)by('enteredMotherWidth').value=d.material_width;let info=by('workOrderTechnicalInfo');if(!info){info=document.createElement('span');info.id='workOrderTechnicalInfo';info.style.display='block';by('linkedWorkOrderInfo').append(info);}info.textContent=[d.material?'Matière prévue : '+d.material:'',d.material_width?'Laize prévue : '+d.material_width+' mm':'',d.core?'Mandrin : '+d.core:'',d.core_width?'Laize mandrin : '+d.core_width+' mm':'',d.requester?'Demandeur : '+d.requester:''].filter(Boolean).join(' · ');}}
  function chooseWorkOrderPlate(order,candidates,acknowledgedPartner){let dialog=by('workOrderPlateChoice');if(!dialog){dialog=document.createElement('dialog');dialog.id='workOrderPlateChoice';dialog.className='production-category-choice';dialog.setAttribute('aria-labelledby','workOrderPlateChoiceTitle');dialog.innerHTML='<div class="category-choice-heading"><h2 id="workOrderPlateChoiceTitle">Choisir la plaque de découpe</h2><button type="button" id="cancelWorkOrderPlate" aria-label="Fermer">×</button></div><p>Plusieurs plaques correspondent au gabarit.</p><label class="lbl">Plaque correspondante<select class="inp" id="workOrderPlateSelect"></select></label><button type="button" class="btn btn-primary mt-3" id="confirmWorkOrderPlate" disabled>Choisir cette plaque</button>';document.body.append(dialog);by('cancelWorkOrderPlate').onclick=()=>dialog.close();by('workOrderPlateSelect').onchange=()=>by('confirmWorkOrderPlate').disabled=!by('workOrderPlateSelect').value;}by('workOrderPlateSelect').innerHTML='<option value="">— Choisir —</option>'+candidates.map(p=>'<option value="'+esc(p.id)+'">'+esc(plateDescription(p))+'</option>').join('');by('confirmWorkOrderPlate').disabled=true;by('confirmWorkOrderPlate').onclick=()=>{const id=by('workOrderPlateSelect').value;if(!id)return;dialog.close();loadWorkOrder(order.mo||order.provisional_number,id,acknowledgedPartner);};if(!dialog.open)dialog.showModal();}
- async function acknowledgeAssociatedOrder(order,acknowledgedPartner){let links;try{links=await readLogiTrakRows(state.sb,'lt_work_order_links');}catch(error){toast('Impossible de vérifier les MO associés. Actualisez après installation de la migration 0.7.0.1.','error');return false;}const pair=links.find(pair=>pair.order_a===order.id||pair.order_b===order.id);if(!pair)return '';const partner=preparedWorkOrders.find(row=>row.id===(pair.order_a===order.id?pair.order_b:pair.order_a));if(!partner){toast('Le MO associé doit être actualisé avant chargement.','warning');return false;}if(acknowledgedPartner===partner.id)return partner.id;let dialog=by('associatedMoNotice');if(!dialog){dialog=document.createElement('dialog');dialog.id='associatedMoNotice';dialog.className='production-category-choice';dialog.setAttribute('aria-labelledby','associatedMoNoticeTitle');dialog.innerHTML='<h2 id="associatedMoNoticeTitle">MO associé</h2><p></p><form method="dialog" class="associated-mo-actions"><button value="continue" class="btn btn-primary">Continuer avec ce MO</button><button value="cancel" class="btn btn-secondary">Retour</button></form>';document.body.append(dialog);}dialog.querySelector('p').textContent=(order.mo||order.provisional_number)+' est associé à '+partner.mo+' · '+partner.data.reference+'. Chaque MO conserve sa production et ses lots.';dialog.returnValue='';return new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue==='continue'?partner.id:false),{once:true});dialog.showModal();});}
+ async function acknowledgeAssociatedOrder(order,acknowledgedPartner){let links;try{links=await readLogiTrakRows(state.sb,'lt_work_order_links');}catch(error){toast('Impossible de vérifier les MO associés. Actualisez après installation de la migration 0.7.0.6.','error');return false;}const pair=links.find(pair=>pair.order_a===order.id||pair.order_b===order.id);if(!pair)return '';const partner=preparedWorkOrders.find(row=>row.id===(pair.order_a===order.id?pair.order_b:pair.order_a));if(!partner){toast('Le MO associé doit être actualisé avant chargement.','warning');return false;}if(acknowledgedPartner===partner.id)return partner.id;let dialog=by('associatedMoNotice');if(!dialog){dialog=document.createElement('dialog');dialog.id='associatedMoNotice';dialog.className='production-category-choice';dialog.setAttribute('aria-labelledby','associatedMoNoticeTitle');dialog.innerHTML='<h2 id="associatedMoNoticeTitle">MO associé</h2><p></p><form method="dialog" class="associated-mo-actions"><button value="continue" class="btn btn-primary">Continuer avec ce MO</button><button value="cancel" class="btn btn-secondary">Retour</button></form>';document.body.append(dialog);}dialog.querySelector('p').textContent=(order.mo||order.provisional_number)+' est associé à '+partner.mo+' · '+partner.data.reference+'. Chaque MO conserve sa production et ses lots.';dialog.returnValue='';return new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue==='continue'?partner.id:false),{once:true});dialog.showModal();});}
   
  const panel=document.createElement('details');
  panel.id='mixTTR';
@@ -101,18 +101,19 @@
  function mixEdit(plan,initial){
  current=plan;mx('result').replaceChildren();mx('msg').textContent='';
  const recipe=plan?.recipe||{lines:initial||[{}],mothers:[{}]};
- mx('edit').innerHTML='<h3>Références par descente</h3><div id="mxlines"></div><button id="mxplus">+ Référence</button><h3>Bobines mères</h3><p>Réserve de 100 m par mère et chute minimale de 20 mm. Corrigez le métrage directement sur la ligne.</p><div id="mxmothers"></div><button id="mxadd">+ Mère</button><button id="mxsave">Enregistrer et recalculer</button>';
+ mx('edit').innerHTML='<h3>Références par descente</h3><div id="mxlines"></div><button id="mxplus">+ Référence</button><h3>Bobines mères</h3><p>Réserve de 100 m par mère et chute minimale de 20 mm. Corrigez le métrage directement sur la ligne. Les numéros des bobines mères seront demandés à la validation.</p><div id="mxmothers"></div><button id="mxadd">+ Mère</button><button id="mxsave">Enregistrer et recalculer</button>';
+ function renumber(list){list.querySelectorAll('.mxno').forEach((x,i)=>{x.textContent='Mère '+(i+1)+' :'})}
  function dirty(){mx('result').replaceChildren();mx('msg').textContent='Recalculez avant impression. Remplacez les étiquettes concernées.'}
  function add(group,obj){
  const list=mx(group),item=document.createElement('article'),isRef=group==='lines';
  if(isRef&&list.children.length>=4)return;
- const fields=isRef?{mo:'MO ou PROV',ref:'Référence',lanes:'Bobines filles / drop',width:'Largeur mm',length:'Longueur m',cap:'Qté / carton',box:'Type carton',weight:'Poids carton kg',client:'Client'}:{lot:'Lot mère',width:'Largeur mm',length:'Métrage m'};
- item.innerHTML=Object.entries(fields).map(([key,label])=>{
+ const fields=isRef?{mo:'MO ou PROV',ref:'Référence',lanes:'Bobines filles / drop',width:'Largeur mm',length:'Longueur m',cap:'Qté / carton',box:'Type carton',weight:'Poids carton kg',client:'Client'}:{width:'Largeur mm',length:'Métrage m'};
+ item.innerHTML=(isRef?'':'<strong class="mxno"></strong> ')+Object.entries(fields).map(([key,label])=>{
  const num=['width','length','cap','lanes','weight'].includes(key);
  return '<label>'+label+'<input name="'+key+'" style="width:'+(num?95:155)+'px" '+(num?'type="number" min="0" step="any"':'')+' value="'+esc(String(obj[key]??''))+'"></label>'
  }).join('')+'<button>Retirer</button>';
- item.querySelector('button').onclick=()=>{if(list.children.length>1){item.remove();dirty()}};
- list.append(item);
+ item.querySelector('button').onclick=()=>{if(list.children.length>1){item.remove();renumber(list);dirty()}};
+ list.append(item);renumber(list);
  }
  for(const k of ['lines','mothers'])recipe[k].forEach(x=>add(k,x));
  mx('plus').onclick=()=>{add('lines',{});dirty()};
@@ -139,7 +140,9 @@
  }
  function mixResults(){
  const cells=current.matrix;
- mx('result').innerHTML='<h3>Lots et colisage</h3><p>Indiquez les quantités à valider. Un carton ouvert pourra recevoir d’autres lots. Seule la validation clôture la préparation et ajoute les quantités saisies au stock.</p>'+cells.map(c=>'<article><div><strong>'+esc(c.line.ref)+' · '+esc(c.lot)+'</strong><br>'+esc(c.line.mo)+' · mère '+esc(c.mother.lot)+' · prévu '+c.q+'</div><label>À valider<input type="number" min="0" max="'+c.q+'" value="'+c.q+'"></label><div class="pack"></div></article>').join('')+'<div id="mxpreview"></div><button id="mxprint">Imprimer les étiquettes cartons</button><button id="mxcommit">Valider et clôturer</button>';
+ const motherNos=[...new Set(cells.map(c=>c.mother_no).filter(Boolean))].sort((a,b)=>a-b),savedNumbers=current.recipe?.mother_numbers||[];
+ const motherHtml=motherNos.length?'<h3>Matières premières utilisées</h3><p>Saisissez le numéro réel de chaque bobine mère utilisée. Un même numéro peut avoir déjà servi à une autre production.</p>'+motherNos.map(no=>{const sv=savedNumbers[no-1]||{},m=cells.find(c=>c.mother_no===no).mother;return '<div class="mxmother" data-no="'+no+'"><strong>Mère '+no+'</strong> · '+Number(m.width)+' mm × '+Number(m.length)+' m <label>N° de bobine<input name="number" value="'+esc(sv.number||'')+'"></label><label>Lot fournisseur<input name="supplier_lot" value="'+esc(sv.supplier_lot||'')+'"></label><label>Matière<input name="material" value="'+esc(sv.material||'')+'"></label></div>'}).join(''):'';
+ mx('result').innerHTML='<h3>Lots et colisage</h3><p>Indiquez les quantités à valider. Un carton ouvert pourra recevoir d’autres lots. Seule la validation clôture la préparation et ajoute les quantités saisies au stock.</p>'+cells.map(c=>'<article><div><strong>'+esc(c.line.ref)+' · '+esc(c.lot)+'</strong><br>'+esc(c.line.mo)+' · mère '+esc(c.mother_no||c.mother.lot||'')+' · prévu '+c.q+'</div><label>À valider<input type="number" min="0" max="'+c.q+'" value="'+c.q+'"></label><div class="pack"></div></article>').join('')+motherHtml+'<div id="mxpreview"></div><button id="mxprint">Imprimer les étiquettes cartons</button><button id="mxcommit">Valider et clôturer</button>';
  const items=[...mx('result').querySelectorAll('article')];
  function compute(){
  const actual=[],packs=[],labels=[],changed=new Map(),available=new Map(boxes.filter(b=>!b.closed).map(b=>[b.code,structuredClone(b)]));
@@ -166,13 +169,17 @@
  packs[i]={code,closed:box.closed};
  changed.set(code,box);available.set(code,box);
  });
+ const motherNumbers=[];
+ mx('result').querySelectorAll('.mxmother').forEach(d=>{const no=+d.dataset.no,val=n=>d.querySelector('[name='+n+']').value.trim(),used=cells.some((c,i)=>c.mother_no===no&&actual[i]>0);motherNumbers[no-1]={no,number:val('number'),supplier_lot:val('supplier_lot'),material:val('material')};if(used&&!val('number'))valid=false});
+ const dupNumbers=motherNumbers.filter(x=>x&&x.number).map(x=>x.number.toUpperCase());
+ if(new Set(dupNumbers).size!==dupNumbers.length){valid=false;mx('msg').textContent='Deux bobines mères ne peuvent pas porter le même numéro dans une même production.'}else if(mx('msg').textContent.startsWith('Deux bobines'))mx('msg').textContent='';
  labels.push(...changed.values());
- mx('preview').innerHTML=[...changed.values()].map(x=>'<p><b>'+esc(x.code)+(x.closed?' · fermé':' · ouvert')+'</b><br>'+mixInfo(x)+'</p>').join('')+(valid?'':'Vérifiez les quantités et choisissez un carton pour chaque reliquat.');
+ mx('preview').innerHTML=[...changed.values()].map(x=>'<p><b>'+esc(x.code)+(x.closed?' · fermé':' · ouvert')+'</b><br>'+mixInfo(x)+'</p>').join('')+(valid?'':'Vérifiez les quantités, choisissez un carton pour chaque reliquat et saisissez le numéro de chaque bobine mère utilisée.');
  mx('print').disabled=mx('commit').disabled=!valid||!labels.length;
  mx('print').onclick=()=>mixPrint(labels);
  mx('commit').onclick=()=>mixRun(async()=>{
  if(!valid||!confirm('Ajouter '+actual.reduce((a,b)=>a+b,0)+' bobines au stock et clôturer cette préparation ? Les quantités écartées resteront hors stock.'))return;
- await mixRpc('lt_ttr',{pid:current.id,version_no:current.rev,actual,settings:{packs}});
+ await mixRpc('lt_ttr',{pid:current.id,version_no:current.rev,actual,settings:{packs,mother_numbers:motherNumbers}});
  mixEdit(null);mx('msg').textContent='Production validée et enregistrée en stock.';
  await mixRefresh();
  });
@@ -211,7 +218,7 @@
   const rawGrid=by('enteredMotherNumber').closest('.production-subgrid');
   const ribbonKind=document.createElement('label');ribbonKind.id='enteredRibbonKindField';ribbonKind.className='lbl';ribbonKind.innerHTML='Matière<select id="enteredRibbonKind" class="inp"><option value="">— Choisir —</option><option value="CIRE">CIRE</option><option value="CIRE RESINE">CIRE RÉSINE</option><option value="RESINE">RÉSINE</option></select>';rawGrid.prepend(ribbonKind);
   const jumboState=document.createElement('label');jumboState.id='enteredJumboStateField';jumboState.className='lbl';jumboState.innerHTML='Jumbo<select id="enteredJumboState" class="inp"><option value="NEUF">NEUF</option><option value="ENTAME">ENTAMÉ</option></select>';rawGrid.append(jumboState);
-  by('enteredMotherNumber').addEventListener('input',useMaterialNumber);by('enteredMotherNumber').addEventListener('change',useMaterialNumber);by('enteredMotherNumber').setAttribute('list','knownMaterialNumbers');const numbers=document.createElement('datalist');numbers.id='knownMaterialNumbers';by('enteredMotherNumber').after(numbers);by('preparationMotherSelect').closest('details').hidden=true;const balance=document.createElement('div');balance.id='preparationMaterialBalance';balance.className='prep-balance';balance.setAttribute('role','status');by('preparationMothers').prepend(balance);for(const id of ['enteredMotherLength','enteredMotherWidth'])by(id).addEventListener('input',()=>{sync();updateMaterialBalance();});
+  by('enteredMotherNumber').placeholder='Facultatif : demandé à la validation';by('enteredMotherNumber').addEventListener('input',useMaterialNumber);by('enteredMotherNumber').addEventListener('change',useMaterialNumber);by('enteredMotherNumber').setAttribute('list','knownMaterialNumbers');const numbers=document.createElement('datalist');numbers.id='knownMaterialNumbers';by('enteredMotherNumber').after(numbers);by('preparationMotherSelect').closest('details').hidden=true;const balance=document.createElement('div');balance.id='preparationMaterialBalance';balance.className='prep-balance';balance.setAttribute('role','status');by('preparationMothers').prepend(balance);for(const id of ['enteredMotherLength','enteredMotherWidth'])by(id).addEventListener('input',()=>{sync();updateMaterialBalance();});
   const summary=document.createElement('div');summary.id='wizardMotherSummary';summary.className='prep-mother-summary';by('preparationMothers').append(summary);
   const saved=by('supplierAdministration'),savedPicker=by('preparationMotherSelect').closest('details');for(const block of [saved,savedPicker]){if(!block)continue;const button=block.querySelector('summary');if(button){const label=document.createElement('h4');label.textContent=button.textContent;button.replaceWith(label);}block.open=true;const flat=document.createElement('section');flat.id=block.id;flat.className=block.className;flat.hidden=block.hidden;flat.append(...block.childNodes);block.replaceWith(flat);}
   const validation=by('productionValidationDetails');validation.querySelector('summary').hidden=true;validation.hidden=true;fields.append(validation);
@@ -245,7 +252,7 @@
  function removeUnusedMothers(){try{const result=assessMaterial();if(!result?.enough||!result.unusedIds.length)return 0;const unused=new Set(result.unusedIds);sources=sources.filter(s=>!unused.has(s.id));toast(result.unusedIds.length+' bobine(s) mère(s) superflue(s) exclue(s) de la préparation.','warning');return result.unusedIds.length;}catch(error){return 0;}}
  function consumedHere(id,orderId=active?.id){if(!orderId)return 0;return state.lots.filter(l=>l.manufacturing_order_id===orderId).reduce((n,l)=>n+(l.manufacturing_trace?.plan?.material||[]).filter(m=>m.id===id).reduce((q,m)=>q+Number(m.consumed||0),0),0);}
  function traceSource(source,orderId=active?.id){if(source.entered)return structuredClone(source);const b=state.bobines.find(b=>b.id===source.id);if(!b)return {...source};return {...source,entered:{number:b.numero_bobine||'',material:b.matiere||'',supplier:b.fournisseur||'',width:Number(b.laize_mm),length:Math.max(0,...state.lots.filter(l=>l.manufacturing_order_id===orderId).flatMap(l=>(l.manufacturing_trace?.plan?.material||[]).filter(m=>m.id===source.id).map(m=>Number(m.available)||0)))||Number(b.lineaire_restant_m)+consumedHere(source.id,orderId)}};}
- function motherOf(id){const entry=sources.find(s=>s.id===id)?.entered;return entry?{id,numero_bobine:entry.number||'SANS N°',fournisseur:entry.supplier,matiere:entry.material||'',laize_mm:entry.width,lineaire_restant_m:entry.length}:state.bobines.find(b=>b.id===id)||null;}
+ function motherOf(id){const entry=sources.find(s=>s.id===id)?.entered;return entry?{id,numero_bobine:(entry.number&&!/^A-DECLARER-/.test(entry.number)?entry.number:'À déclarer'),fournisseur:entry.supplier,matiere:entry.material||'',laize_mm:entry.width,lineaire_restant_m:entry.length}:state.bobines.find(b=>b.id===id)||null;}
  function remaining(id){const entry=sources.find(s=>s.id===id)?.entered;return entry?Math.max(0,Number(entry.length)-consumedHere(id)):Number(motherOf(id)?.lineaire_restant_m||0);}
  function addSelectedMother(){
   const select=by('preparationMotherSelect'),id=select.value;
@@ -278,9 +285,9 @@
 
   if(!Number.isFinite(width)||width<=0||!Number.isFinite(length)||length<=0)return fail('Saisissez la laize et la longueur de matière par bobine.');
   if(!Number.isSafeInteger(count)||count<1||count+sources.length>500)return fail('Nombre entier de bobines requis, dans la limite de 500.');
-  if(!number||!by('enteredMotherMaterial').value.trim())return fail('Saisissez le numéro de bobine et la matière utilisée.');
+  if(!by('enteredMotherMaterial').value.trim())return fail('Saisissez la matière utilisée (le numéro de bobine sera demandé à la validation).');
   if(category()==='RUBAN'&&!by('enteredRibbonKind').value)return fail('Choisissez la matière du ruban.');
-  const createdIds=[];for(let i=0;i<count;i++){let lot='';const previous=sources.at(-1)?.lot,match=/^(.*-)([0-9]{4})$/.exec(previous||'');if(match&&Number(match[2])<9999)lot=match[1]+String(Number(match[2])+1).padStart(4,'0');const id=crypto.randomUUID();createdIds.push(id);sources.push({id,lot,trace:{supplier_lot:''},entered:{number,supplier,width,length,...(category()==='RUBAN'?{material_type:by('enteredRibbonKind').value,jumbo_state:by('enteredJumboState').value}:{}),material:by('enteredMotherMaterial').value.trim().toUpperCase()}});}
+  const createdIds=[];for(let i=0;i<count;i++){let lot='';const previous=sources.at(-1)?.lot,match=/^(.*-)([0-9]{4})$/.exec(previous||'');if(match&&Number(match[2])<9999)lot=match[1]+String(Number(match[2])+1).padStart(4,'0');const id=crypto.randomUUID();createdIds.push(id);sources.push({id,lot,trace:{supplier_lot:''},entered:{number:number||('A-DECLARER-'+id.replace(/-/g,'').slice(0,8).toUpperCase()),supplier,width,length,...(category()==='RUBAN'?{material_type:by('enteredRibbonKind').value,jumbo_state:by('enteredJumboState').value}:{}),material:by('enteredMotherMaterial').value.trim().toUpperCase()}});}
   sources.sort((a,b)=>remaining(a.id)-remaining(b.id));renderSources();by('enteredMotherNumber').value='';const kept=createdIds.filter(id=>sources.some(s=>s.id===id)).length;if(kept)toast(kept+' bobine(s) mère(s) ajoutée(s) à la préparation.','success');
  }
  const productionMachines=()=>traceMachines.filter(m=>m.etat==='En service'&&!m.imprimante_ap&&Array.isArray(m.categories_production)&&m.categories_production.includes(category()));
@@ -372,16 +379,85 @@ for(const id of ['productionRibbonPerDrop','productionRibbonCutWidth','productio
   if(active?.id===item.id)resetForm();await loadData();render();toast('Préparation supprimée.','success');
  }
  async function run(fn){if(busy)return;busy=true;by('saveAndPrintPreparation').disabled=true;by('btnSave').disabled=true;by('btnValidatePreparation').disabled=true;try{await fn();}catch(error){toast(error.message||String(error),'error');}finally{busy=false;by('saveAndPrintPreparation').disabled=false;by('btnSave').disabled=false;by('btnValidatePreparation').disabled=false;}}
+ /* ===== v0.7.0.6 : colisage et plaque de découpe OBLIGATOIRES avant validation ===== */
+ function askDialog(title,intro,fields,submitLabel){
+  return new Promise(resolve=>{
+   const dlg=document.createElement('dialog');dlg.className='panel';dlg.style.cssText='max-width:32rem;width:94vw;padding:1rem;border-radius:12px;max-height:90vh;overflow:auto';
+   dlg.innerHTML='<form method="dialog"><h3 style="font-weight:800;margin-bottom:.4rem" data-t></h3><p style="font-size:12px;margin-bottom:.6rem" data-i></p><div data-f style="display:grid;gap:.5rem"></div><p data-e style="color:#ef4444;font-size:12px;margin-top:.4rem"></p><div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.7rem"><button type="button" class="btn" data-c>Annuler</button><button type="submit" class="btn btn-primary" data-s></button></div></form>';
+   dlg.querySelector('[data-t]').textContent=title;dlg.querySelector('[data-i]').textContent=intro;dlg.querySelector('[data-s]').textContent=submitLabel;
+   const box=dlg.querySelector('[data-f]');
+   for(const f of fields){
+    const label=document.createElement('label');label.style.cssText='font-size:11px;font-weight:700;display:block';label.append(f.label+(f.required?' *':''));
+    let el;if(f.type==='select'){el=document.createElement('select');for(const [v,l] of f.options){const o=document.createElement('option');o.value=v;o.textContent=l;el.append(o)}}else{el=document.createElement('input');el.type=f.type||'text';if(f.type==='number'){el.step='any';el.inputMode='decimal'}}
+    el.className='inp';el.name=f.name;el.value=f.value??'';label.append(el);box.append(label);
+   }
+   const finish=v=>{dlg.close();dlg.remove();resolve(v)};
+   dlg.querySelector('[data-c]').onclick=()=>finish(null);
+   dlg.addEventListener('cancel',e=>{e.preventDefault();finish(null)});
+   dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const v={};for(const f of fields){const el=dlg.querySelector('[name="'+f.name+'"]');v[f.name]=el.value.trim();if(f.required&&!v[f.name]&&!(f.requiredUnless&&dlg.querySelector('[name="'+f.requiredUnless+'"]').value)){dlg.querySelector('[data-e]').textContent='Renseignez : '+f.label;el.focus();return}}finish(v)};
+   document.body.append(dlg);dlg.showModal();
+  });
+ }
+ const likeEscape=v=>String(v).replace(/[\\%_]/g,'\\$&');
+ async function colisageRow(reference){const r=await state.sb.from('colisage_ref').select('*').ilike('reference',likeEscape(reference)).limit(1);if(r.error)throw r.error;return r.data?.[0]||null}
+ const colisageOk=row=>!!row&&Number(row.qte_par_carton)>0&&!!String(row.type_carton||'').trim();
+ const needsPlate=d=>['ETQ','RFID','TAG'].includes(d.category)&&Number(d.config?.width)>0&&Number(d.config?.height)>0;
+ async function plateFor(d){const ref=String(d.core.reference||'').trim().toUpperCase();const r=await state.sb.from('plaques_decoupe').select('id,code_plaque,largeur_etiquette,hauteur_etiquette,references_liees,statut').or('statut.is.null,statut.eq.EN_SERVICE').limit(1000);if(r.error)throw r.error;const w=Number(d.config.width),h=Number(d.config.height);const plates=r.data||[];const ok=plates.find(p=>(p.references_liees||[]).some(x=>String(x).trim().toUpperCase()===ref)||(Math.abs(Number(p.largeur_etiquette)-w)<0.01&&Math.abs(Number(p.hauteur_etiquette)-h)<0.01));return{ok,plates}}
+ async function missingInfo(d){const out=[];try{if(!colisageOk(await colisageRow(d.core.reference)))out.push('fiche de colisage');if(needsPlate(d)&&!(await plateFor(d)).ok)out.push('plaque de découpe')}catch(e){}return out}
+ async function ensureColisage(d){
+  const ref=String(d.core.reference||'').trim();const row=await colisageRow(ref);if(colisageOk(row))return;
+  const v=await askDialog('Colisage obligatoire','La référence '+ref+' n’a pas de fiche de colisage complète. Complétez-la : vos autres saisies sont conservées et la validation reprendra ensuite.',[
+   {name:'type_carton',label:'Type de carton',type:'select',options:[['H1','H1'],['H2','H2']],value:row?.type_carton||'H2',required:true},
+   {name:'qte_par_carton',label:'Quantité par carton ('+(d.core.unite||'unités')+')',type:'number',value:Number(row?.qte_par_carton)>0&&Number(row.qte_par_carton)!==1?row.qte_par_carton:'',required:true},
+   {name:'poids_bobine',label:'Poids d’une unité/bobine (kg, facultatif)',type:'number',value:row?.poids_bobine||''},
+   {name:'poids_carton_vide',label:'Poids du carton vide (kg, facultatif)',type:'number',value:row?.poids_carton_vide||''}],'Enregistrer le colisage et continuer');
+  if(!v)throw Error('Validation annulée : la fiche de colisage de '+ref+' est obligatoire.');
+  const qpc=Math.floor(Number(v.qte_par_carton));if(!Number.isSafeInteger(qpc)||qpc<1)throw Error('La quantité par carton doit être un nombre entier supérieur à 0.');
+  const body={type_carton:v.type_carton,qte_par_carton:qpc,poids_bobine:Number(v.poids_bobine)||0,poids_carton_vide:Number(v.poids_carton_vide)||0};
+  let res=row?await state.sb.from('colisage_ref').update(body).eq('id',row.id):await state.sb.from('colisage_ref').insert({reference:ref,designation:d.core.designation||'',categorie:by('fCat').value||'',...body});
+  if(res.error&&res.error.code==='23505'){const again=await colisageRow(ref);if(again)res=await state.sb.from('colisage_ref').update(body).eq('id',again.id)}
+  if(res.error)throw res.error;toast('Fiche de colisage de '+ref+' enregistrée.','success');
+ }
+ async function ensurePlate(d){
+  if(!needsPlate(d))return;const ref=String(d.core.reference||'').trim().toUpperCase();const {ok,plates}=await plateFor(d);if(ok)return;
+  const options=[['','— Créer une nouvelle plaque —'],...plates.map(p=>[p.id,p.code_plaque+' ('+Number(p.largeur_etiquette)+'×'+Number(p.hauteur_etiquette)+' mm)'])];
+  const v=await askDialog('Plaque de découpe obligatoire','Aucune plaque compatible n’est liée à la référence '+ref+'. Choisissez une plaque existante ou créez-en une. La liaison sera enregistrée.',[
+   {name:'plate',label:'Plaque existante',type:'select',options,value:''},
+   {name:'code_plaque',label:'Nouveau : numéro de plaque',requiredUnless:'plate',required:true},
+   {name:'largeur_etiquette',label:'Nouveau : largeur étiquette (mm)',type:'number',value:d.config.width,requiredUnless:'plate',required:true},
+   {name:'hauteur_etiquette',label:'Nouveau : hauteur étiquette (mm)',type:'number',value:d.config.height,requiredUnless:'plate',required:true},
+   {name:'nb_poses_front',label:'Nouveau : nombre de rangées',type:'number',value:d.config.lanes||1},
+   {name:'entre_pose_frontale',label:'Nouveau : gap entre rangées (mm)',type:'number',value:3},
+   {name:'entre_pose_avance',label:'Nouveau : gap d’avancement (mm)',type:'number',value:d.config.gap||3},
+   {name:'developpement_z',label:'Nouveau : cylindre (Z)',type:'number',value:''}],'Enregistrer la plaque et continuer');
+  if(!v)throw Error('Validation annulée : une plaque de découpe liée à '+ref+' est obligatoire.');
+  let res;if(v.plate){const p=plates.find(x=>x.id===v.plate);res=await state.sb.from('plaques_decoupe').update({references_liees:[...new Set([...(p.references_liees||[]),ref])]}).eq('id',v.plate)}
+  else res=await state.sb.from('plaques_decoupe').insert({code_plaque:v.code_plaque,largeur_etiquette:Number(v.largeur_etiquette),hauteur_etiquette:Number(v.hauteur_etiquette),nb_poses_front:Math.max(1,Math.floor(Number(v.nb_poses_front))||1),entre_pose_frontale:Number(v.entre_pose_frontale)||3,entre_pose_avance:Number(v.entre_pose_avance)||3,developpement_z:Math.floor(Number(v.developpement_z))||0,references_liees:[ref]});
+  if(res.error)throw res.error;toast('Plaque liée à '+ref+'.','success');
+ }
+ /* ===== v0.7.0.6 : numéros des bobines mères déclarés à la VALIDATION (production normale) ===== */
+ async function declareMotherNumbers(d){
+  const pending=sources.filter(s=>s.entered&&/^A-DECLARER-/.test(s.entered.number||''));if(!pending.length)return;
+  let ids=null;
+  if(['ETQ','RUBAN'].includes(d.category)){try{ids=new Set(LTManufacturing.calculate({...d.config,target:Number(by('fQty').value)},d.sources.filter(s=>remaining(s.id)>0).map(s=>{const b=motherOf(s.id);return {...s,width:b.laize_mm,available:remaining(s.id)}})).material.filter(m=>m.consumed>0).map(m=>m.id))}catch(e){ids=null}}
+  const list=pending.filter(s=>!ids||ids.has(s.id));if(!list.length)return;
+  const fields=[{name:'same',label:'Même numéro pour toutes les bobines ci-dessous (facultatif)'},...list.map((s,i)=>({name:'n'+i,label:'Bobine mère '+(i+1)+' · '+Number(s.entered.width)+' mm × '+Number(s.entered.length)+' m'+(s.lot?' · lot '+s.lot:''),required:true,requiredUnless:'same'}))];
+  const v=await askDialog('Numéros des matières utilisées','Saisissez le numéro réel de chaque bobine mère utilisée pour cette production. Un même numéro peut avoir déjà servi à une autre production.',fields,'Enregistrer les numéros et continuer');
+  if(!v)throw Error('Validation annulée : les numéros des bobines mères sont obligatoires.');
+  list.forEach((s,i)=>{const num=String(v['n'+i]||v.same||'').trim().toUpperCase();if(!num)throw Error('Numéro manquant pour la bobine mère '+(i+1)+'.');if(/^A-DECLARER-/.test(num)||num.length>100)throw Error('Numéro invalide pour la bobine mère '+(i+1)+'.');s.entered.number=num;const copy=d.sources.find(x=>x.id===s.id);if(copy&&copy.entered&&copy.entered!==s.entered)copy.entered={...copy.entered,number:num}});
+  renderSources();
+ }
  async function savePreparation(validate){
   if(!state.isOperator)throw Error('Connexion opérateur requise.');if(legacy()){await oldSave();return;}
   removeUnusedMothers();const d=recipe();if(d.category==='PVC'){const error=LTManufacturing.pvcError(d.core.pvc,validate);if(error)throw Error(error);}if(!d.core.of_numero||!d.core.reference||!by('fCat').value||!Number.isSafeInteger(d.target)||d.target<1||!d.production_date)throw Error('Complétez OF, référence, catégorie, quantité commandée et date.');
-  if(!validate){const res=await state.sb.rpc(d.material_mode==='TRACE'?'lt_mfg_save_trace_draft':'lt_mfg_save_production_draft',{p_id:active?.id||null,p_revision:active?.revision||0,p_data:d});if(res.error)throw res.error;active=res.data;validationToken=null;sync();await loadData();render();window.refreshProvisionalProductionAlerts?.();toast('Préparation enregistrée — non validée, aucun ajout au stock.','success');return active;}
+  if(!validate){const res=await state.sb.rpc(d.material_mode==='TRACE'?'lt_mfg_save_trace_draft':'lt_mfg_save_production_draft',{p_id:active?.id||null,p_revision:active?.revision||0,p_data:d});if(res.error)throw res.error;active=res.data;validationToken=null;sync();await loadData();render();window.refreshProvisionalProductionAlerts?.();toast('Préparation enregistrée — non validée, aucun ajout au stock.','success');missingInfo(d).then(m=>{if(m.length)toast('À compléter avant validation : '+m.join(' et ')+'.','warning')});return active;}
   if(!productionMachines().some(machine=>machine.nom===by('fMachineFab').value)){by('productionValidationDetails').open=true;by('productionValidationDetails').hidden=false;by('fMachineFab').focus();throw Error(productionMachines().length?'Choisissez une machine compatible avec ce produit.':'Aucune machine compatible en service : l’administrateur doit affecter les catégories aux machines.');}
   const quantity=Number(by('fQty').value),mode=by('fValidationMode').value;if(!Number.isSafeInteger(quantity)||quantity<1){by('productionValidationDetails').open=true;by('productionValidationDetails').hidden=false;by('fQty').focus();throw Error('Saisissez la quantité fabriquée.');}if(!mode){by('productionValidationDetails').open=true;by('productionValidationDetails').hidden=false;by('fValidationMode').focus();throw Error('Choisissez Production partielle ou Production totale.');}
   if(['RFID','TAG'].includes(d.category)&&d.sources.some(s=>!s.trace?.supplier_lot?.trim()))throw Error('Complétez le lot matière de chaque bobine utilisée.');
   let batches=[];if(['RFID','PVC','TAG'].includes(d.category))batches=readProductBatches(quantity);
   if(d.category!=='PVC'&&!sources.length){wizardStep=2;applyWizardStep();by('productionTracePanel').hidden=false;by('toggleProductionTrace').setAttribute('aria-expanded','true');by('preparationMothers').open=true;throw Error('Ajoutez les matières à l’étape Matière.');}
   if(['ETQ','RUBAN'].includes(d.category)){let used;try{used=LTManufacturing.calculate({...d.config,target:quantity},d.sources.filter(s=>remaining(s.id)>0).map(s=>{const b=motherOf(s.id);return {...s,width:b.laize_mm,available:remaining(s.id)};})).material.filter(s=>s.consumed>0);}catch(error){throw Error(error.message);}const missing=used.filter(m=>!d.sources.find(s=>s.id===m.id)?.trace?.supplier_lot?.trim());if(missing.length){wizardStep=3;applyWizardStep();const index=sources.findIndex(s=>s.id===missing[0].id);by('preparationMotherRows').querySelector('[data-trace-field="supplier_lot"][data-source-index="'+index+'"]')?.focus();throw Error('Saisissez le lot matière de chaque bobine mère utilisée avant validation.');}}
+  await ensureColisage(d);await ensurePlate(d);await declareMotherNumbers(d);
   // Enregistrer la recette avant la validation explicite ; une erreur de validation laisse le brouillon intact.
   if(!validationToken){const res=await state.sb.rpc(d.material_mode==='TRACE'?'lt_mfg_save_trace_draft':'lt_mfg_save_production_draft',{p_id:active?.id||null,p_revision:active?.revision||0,p_data:d});if(res.error)throw res.error;active=res.data;validationToken=crypto.randomUUID();}
   const result=await state.sb.rpc(d.material_mode==='TRACE'?'lt_mfg_validate_trace_draft':'lt_mfg_validate_production_draft',{p_id:active.id,p_revision:active.revision,p_token:validationToken,p_date:by('fDate').value,p_quantity:quantity,p_mode:mode,p_batches:batches});

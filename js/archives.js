@@ -15,27 +15,7 @@ const LTArchives=(()=>{
    if(!data.length||rows.length>count)throw Error('Lecture incomplète, veuillez réessayer.');
   }
  }
- function mount(sb){
-  const anchor=document.getElementById('newProductionPreparation');
-  if(!anchor||document.getElementById('annualExport'))return;
-  const button=document.createElement('button');
-  button.id='annualExport';button.type='button';button.className='btn btn-secondary text-xs';
-  button.textContent='Archives annuelles';
-  anchor.before(button);
-  button.onclick=async()=>{
-   const year=Number(prompt('Année de production à télécharger (JSON)',today().slice(0,4)));
-   if(!year)return;
-   button.disabled=true;
-   try{
-    const rows=await read(sb,year);
-    if(!rows.length)return alert('Aucune production accessible pour '+year);
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([JSON.stringify({year,exportDate:today(),production:rows},null,2)],{type:'application/json'}));
-    a.download='LogiTrak-production-'+year+'.json';a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-   }catch(e){alert(e.message)}finally{button.disabled=false}
-  };
- }
+ function mount(){/* v0.7.0.6 : bouton « Archives annuelles » retiré de l'interface ; read() et l'export restent disponibles. */}
  return {today,read,mount};
 })();
 if(typeof module!=='undefined')module.exports=LTArchives;

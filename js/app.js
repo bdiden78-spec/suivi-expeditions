@@ -1,3 +1,5 @@
+/* v0.7.0.6 : date du jour en heure d'Algérie (Africa/Algiers), jamais en UTC ni en heure de l'appareil */
+function algiersToday() { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
 const THEME_KEY  = 'logitrak_theme';
 const LOCAL_KEY  = 'eurequat_expeditions_v1';
 const CFG_URL    = 'supabase_url';
@@ -320,7 +322,7 @@ function fillFilters() {
   fill('filterCarrier', '🚛 Tous transporteurs', carriers);
 
   // Remplissage du sélecteur d'année des statistiques (du 1er janvier au 31 décembre)
-  const currentYear = String(new Date().getFullYear());
+  const currentYear = String(algiersToday().slice(0, 4));
   const statYears = [...new Set([currentYear, ...years])].sort().reverse();
   const sSel = document.getElementById('statsYear');
   if (sSel) {
@@ -642,9 +644,9 @@ function nextNumEnvoi(dateStr) {
     y = dateStr.slice(2, 4);
     m = dateStr.slice(5, 7);
   } else {
-    const d = new Date();
-    y = String(d.getFullYear()).slice(-2);
-    m = String(d.getMonth() + 1).padStart(2, '0');
+    const dz = algiersToday();
+    y = dz.slice(2, 4);
+    m = dz.slice(5, 7);
   }
   const prefix = `ENV${y}${m}-`;
   const re = new RegExp('^' + prefix + '(\\d+)$');
@@ -669,7 +671,7 @@ function openExpeditionModal(id) {
 
   $('#expId').value = isEdit ? exp.id : '';
   $('#expTitle').textContent = isEdit ? `Modifier l'envoi du ${fmtDate(exp.date_envoi)}` : 'Nouvel envoi';
-  const today = new Date().toISOString().slice(0,10);
+  const today = algiersToday();
   $('#formDate').value = isEdit ? exp.date_envoi : today;
   $('#formBL').value = isEdit ? (exp.numero_bl || '') : nextNumEnvoi(today);
   // N° d'envoi verrouillé : seul l'administrateur peut le modifier
@@ -1202,6 +1204,19 @@ async function syncData(button) {
 function apShipmentParts(quantity, spec, settings) {
   return apCartons(quantity,spec,settings).map(group=>({type:group.carton,nb:group.count,qte:group.ids,poids:group.grossKg??group.netKg}));
 }
+/* v0.7.0.6 : petit dialogue à choix multiples (carton incomplet : fermer ou mixer) */
+function askChoice(title, text, buttons) {
+  return new Promise(resolve => {
+    const dlg = document.createElement('dialog'); dlg.className = 'panel'; dlg.style.cssText = 'max-width:34rem;width:94vw;padding:1rem;border-radius:12px;max-height:90vh;overflow:auto';
+    dlg.innerHTML = '<h3 style="font-weight:800;margin-bottom:.5rem"></h3><div data-t style="font-size:13px;white-space:pre-line;margin-bottom:.8rem"></div><div data-b style="display:grid;gap:.5rem"></div>';
+    dlg.querySelector('h3').textContent = title; dlg.querySelector('[data-t]').textContent = text;
+    const finish = v => { dlg.close(); dlg.remove(); resolve(v); };
+    for (const [value, label] of buttons) { const b = document.createElement('button'); b.type = 'button'; b.className = value === 'cancel' ? 'btn btn-secondary' : 'btn btn-primary'; b.textContent = label; b.onclick = () => finish(value === 'cancel' ? null : value); dlg.querySelector('[data-b]').append(b); }
+    dlg.addEventListener('cancel', e => { e.preventDefault(); finish(null); });
+    document.body.append(dlg); dlg.showModal();
+  });
+}
+function apFmt8(n) { return String(n).padStart(8, '0').replace(/^(\d{2})(\d{3})(\d{3})$/, '$1 $2 $3'); }
 let apShipmentContext=null;
 async function availableAPShipmentItems(orderId, includeDraft) {
   const [orders,runs]=await Promise.all([
@@ -1318,7 +1333,24 @@ async function openAPShipmentPicker(preselectedOrderId=null) {
         const selected=await availableAPShipmentItems(seedId,true);
         if(!selected.length)throw Error('Ces paquets ne sont plus disponibles. Actualisez la liste.');
         for(const row of $$('#itemsBody tr'))if(!row.querySelector('[data-field="reference"]').value.trim()&&!row.querySelector('[data-field="designation"]').value.trim())row.remove();
-        selected.forEach(addItemRow);updateModalTotals();picker.hidden=true;
+        let toImport=selected, mixRun=null;
+        const reliquats=selected.map(item=>{const pk=item.colisage_detail.ap_pack,spec=apProductSpec(pk.type);if(!spec||pk.groupId)return null;const cap=Math.round(apPackingSettings(pk.settings,spec).capacity*1000),q=Number(item.quantite),rem=cap>0?q%cap:0;return rem>0&&q>=1?{item,rem,cap,q}:null}).filter(Boolean);
+        if(reliquats.length){
+          const lignes=reliquats.map(r=>'• APN° '+r.item.colisage_detail.ap_pack.orderNumber+' : '+fmtNum(r.q-r.rem)+' ID en cartons pleins + '+fmtNum(r.rem)+' ID de reliquat ('+Math.ceil(r.rem/1000)+' paquet(s))').join('\n');
+          const choice=await askChoice('Carton incomplet','Cette commande ne remplit pas exactement ses cartons :\n'+lignes+'\n\nQue voulez-vous faire du reliquat ?',[['mix','Mixer le reliquat avec d’autres paquets'],['close','Fermer le carton incomplet tel quel'],['cancel','Annuler l’import']]);
+          if(!choice)return;
+          if(choice==='mix'){
+            toImport=[];
+            for(const item of selected){const r=reliquats.find(x=>x.item===item);if(!r){toImport.push(item);continue;}
+              mixRun=mixRun||item;const q=r.q-r.rem;if(q<=0)continue;
+              const pk=item.colisage_detail.ap_pack,spec=apProductSpec(pk.type),settings={...pk.settings,regroupement_h2:false},parts=apShipmentParts(q,spec,settings);
+              item.quantite=String(q);item.cartons=parts.reduce((n,p)=>n+p.nb,0);pk.settings=settings;item.colisage_detail.parts=parts;
+              const first=String(item.colisage_detail.ap_range?.first||'').replace(/\s/g,'');if(/^\d{8}$/.test(first))item.colisage_detail.ap_range.last=apFmt8(Number(first)+q-1);
+              toImport.push(item);}
+          }
+        }
+        toImport.forEach(addItemRow);updateModalTotals();picker.hidden=true;
+        if(mixRun){window.open('cartons-ap.html?client='+encodeURIComponent(mixRun.destinataire)+'&run='+encodeURIComponent(mixRun.colisage_detail.ap_production_id),'_blank');toast('Reliquat laissé en stock. Dans l’onglet ouvert, composez le carton mixte ; revenez ici puis utilisez « Importer un carton mixte AP ».','success');return;}
         toast('Fractions importées et cartons recalculés.','success');
       }catch(error){console.error(error);toast('Import Algérie Poste : '+error.message,'error');}
       finally{importButton.disabled=false;}
@@ -1495,10 +1527,20 @@ async function loadProductionLots() {
     recData = [];
   }
 
-  state.production = (prodRes.data || []).filter(l=>LTColis.categoryId(l.categorie)!=='AP').map(l => ({
-    ...l, quantite_produite: +l.quantite_produite || 0, qte_par_carton: +l.qte_par_carton || 1, poids_carton: +l.poids_carton || 0,
-    poids_bobine: +l.poids_bobine || 0, poids_carton_vide: +l.poids_carton_vide || 0, qte_reliquat: +l.qte_reliquat || 0,
-  }));
+  // v0.7.0.6 : le colisage d'expédition vient de la FICHE de colisage actuelle de la référence (le lot garde sa copie historique).
+  const ficheByRef = new Map();
+  try {
+    const fr = await state.supabase.from('colisage_ref').select('reference,type_carton,qte_par_carton,poids_bobine,poids_carton_vide').limit(5000);
+    if (!fr.error) (fr.data || []).forEach(f => { if (+f.qte_par_carton > 0) ficheByRef.set(String(f.reference || '').trim().toUpperCase(), f); });
+  } catch (e) { /* sans fiches : on garde la copie du lot */ }
+  state.production = (prodRes.data || []).filter(l=>LTColis.categoryId(l.categorie)!=='AP').map(l => {
+    const fiche = ficheByRef.get(String(l.reference || '').trim().toUpperCase());
+    const base = { ...l, quantite_produite: +l.quantite_produite || 0, qte_par_carton: +l.qte_par_carton || 0, poids_carton: +l.poids_carton || 0,
+      poids_bobine: +l.poids_bobine || 0, poids_carton_vide: +l.poids_carton_vide || 0, qte_reliquat: +l.qte_reliquat || 0 };
+    if (!fiche) return base;
+    return { ...base, colisage_fiche: true, qte_par_carton: +fiche.qte_par_carton, type_carton: fiche.type_carton || base.type_carton,
+      poids_bobine: +fiche.poids_bobine || base.poids_bobine, poids_carton_vide: +fiche.poids_carton_vide || base.poids_carton_vide };
+  });
   state.receptions = recData.map(r => ({
     ...r, quantite_recue: +r.quantite_recue || 0, cartons: +r.cartons || 1
   }));
@@ -1575,13 +1617,13 @@ function renderProdPicker() {
       group.rows.push(`<div class="pp-row panel-soft p-3 flex flex-wrap items-center gap-3" data-id="${esc(lot.id)}" data-search="${esc(search)}">
         <input type="checkbox" class="pp-check w-5 h-5 accent-indigo-500" aria-label="Sélectionner">
         ${headOf(lot)}
-          <div class="text-[11px]" style="color:var(--text-muted)">Client d’origine : <b>${esc(lot.client||'STOCK')}</b> · Dispo : <b>${fmtNum(av.normal)}</b> ${esc(lot.unite)} • ${esc(lot.type_carton)} = ${lot.qte_par_carton} par carton${lot.reliquat_mode === 'STOCK' && window.LTColis.remainderOf(lot) ? ' • reliquat en stock' : ''}</div>
-          <div class="text-[11px] font-bold text-amber-400 mt-0.5 pp-smart-detail">${pk ? esc(window.LTColis.text(pk.parts)) : ''}</div>
+          <div class="text-[11px]" style="color:var(--text-muted)">Client d’origine : <b>${esc(lot.client||'STOCK')}</b> · Dispo : <b>${fmtNum(av.normal)}</b> ${esc(lot.unite)} • ${lot.qte_par_carton ? esc(lot.type_carton) + ' = ' + lot.qte_par_carton + ' par carton' + (lot.qte_par_carton === 1 && av.normal > 1 ? ' <b style="color:#f59e0b">⚠ 1 par carton : vérifiez la fiche de colisage</b>' : '') : '<b style="color:#f59e0b">colisage non renseigné</b>'}${lot.reliquat_mode === 'STOCK' && window.LTColis.remainderOf(lot) ? ' • reliquat en stock' : ''}</div>
+          <div class="text-[11px] font-bold text-amber-400 mt-0.5 pp-smart-detail">${pk && pk.missing ? '⚠ Colisage manquant : complétez la fiche de cette référence dans le module Colisage' : (pk ? esc(window.LTColis.text(pk.parts)) : '')}</div>
         </div>
         <div class="w-32"><label class="block text-[10px] font-bold mb-1" style="color:var(--text-muted)">Qté (${esc(lot.unite)})</label>
           <input class="inp text-right font-mono-code font-bold pp-qty" inputmode="numeric" pattern="[0-9]*" maxlength="9" value="${av.normal}" data-avail="${av.normal}"></div>
         <div class="w-24"><label class="block text-[10px] font-bold mb-1" style="color:var(--text-muted)">Cartons</label>
-          <input type="number" min="1" step="1" class="inp text-center font-bold text-amber-400 pp-cartons" value="${pk ? pk.total : 1}"></div>
+          <input type="number" min="1" step="1" class="inp text-center font-bold text-amber-400 pp-cartons" value="${pk && !pk.missing ? pk.total : ''}"${pk && pk.missing ? ' disabled' : ''}></div>
       </div>`);
     }
     if (av.mixte > 0) {
@@ -1736,6 +1778,7 @@ $('#prodPickerModal')?.addEventListener('click', () => queueMicrotask(previewMix
 async function importFromProduction() {
   const dest = $('#ppDest').value.trim().toUpperCase();
   const picked = [];
+  const missingColisage = [];
   $$('#ppList .pp-row').forEach(row => {
     if (row.dataset.nocol || !row.querySelector('.pp-check').checked) return;
     if (row.dataset.stockBox) {
@@ -1763,10 +1806,12 @@ async function importFromProduction() {
     const lot = state.production.find(l => l.id === row.dataset.id); if (!lot) return;
     const qty = parseQty(row.querySelector('.pp-qty').value);
     if (qty < 1) return;
+    if (!row.classList.contains('pp-mix') && !(+lot.qte_par_carton > 0)) { missingColisage.push(lot.reference); return; }
     if (row.classList.contains('pp-mix')) { const existing=$$('#itemsBody tr').map(getDetail).find(d=>d?.mixte&&!d.stock_box_id); picked.push({ lot, qty, mixte: true, mixedType:existing?.carton_mixte||$('#ppMixedType').value }); return; }
     const cInp = row.querySelector('.pp-cartons');
     picked.push({ lot, qty, cartons: Math.max(1, parseInt(cInp.value) || 1), manual: cInp.dataset.manual === '1', mixte: false });
   });
+  if (missingColisage.length) return toast('Colisage manquant pour : ' + [...new Set(missingColisage)].join(', ') + '. Complétez la fiche dans le module Colisage (quantité par carton, type de carton) avant d’importer.', 'error');
   if (!picked.length) return toast('Cochez au moins un lot ou produit avec une quantité.', 'warning');
   const selectedOFs=new Set(picked.filter(line=>!line.box && !line.isReception).map(({lot})=>JSON.stringify([lot.of_numero,lot.reference,lot.client])));
   const loose=state.production.filter(lot=>lotAvail(lot).mixte>0&&
