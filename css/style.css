@@ -1537,6 +1537,6 @@ body[data-site="ALGER"] #fltStock_all,body[data-site="ALGER"] #fltStock_reserve,
 
 #orderPVCFields .mfg-actions{display:flex;gap:18px;flex-wrap:wrap}#orderPVCFields .mfg-actions label{display:inline-flex;flex-direction:row;align-items:center;gap:7px}#orderPVCFields input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;margin:0}
 
-/* v0.7.0.6 — pas de flèches +/- dans les champs numériques */
+/* v0.7.0.8 — pas de flèches +/- dans les champs numériques */
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}

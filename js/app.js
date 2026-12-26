@@ -1,4 +1,4 @@
-/* v0.7.0.6 : date du jour en heure d'Algérie (Africa/Algiers), jamais en UTC ni en heure de l'appareil */
+/* v0.7.0.8 : date du jour en heure d'Algérie (Africa/Algiers), jamais en UTC ni en heure de l'appareil */
 function algiersToday() { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
 const THEME_KEY  = 'logitrak_theme';
 const LOCAL_KEY  = 'eurequat_expeditions_v1';
@@ -1204,7 +1204,7 @@ async function syncData(button) {
 function apShipmentParts(quantity, spec, settings) {
   return apCartons(quantity,spec,settings).map(group=>({type:group.carton,nb:group.count,qte:group.ids,poids:group.grossKg??group.netKg}));
 }
-/* v0.7.0.6 : petit dialogue à choix multiples (carton incomplet : fermer ou mixer) */
+/* v0.7.0.8 : petit dialogue à choix multiples (carton incomplet : fermer ou mixer) */
 function askChoice(title, text, buttons) {
   return new Promise(resolve => {
     const dlg = document.createElement('dialog'); dlg.className = 'panel'; dlg.style.cssText = 'max-width:34rem;width:94vw;padding:1rem;border-radius:12px;max-height:90vh;overflow:auto';
@@ -1527,7 +1527,7 @@ async function loadProductionLots() {
     recData = [];
   }
 
-  // v0.7.0.6 : le colisage d'expédition vient de la FICHE de colisage actuelle de la référence (le lot garde sa copie historique).
+  // v0.7.0.8 : le colisage d'expédition vient de la FICHE de colisage actuelle de la référence (le lot garde sa copie historique).
   const ficheByRef = new Map();
   try {
     const fr = await state.supabase.from('colisage_ref').select('reference,type_carton,qte_par_carton,poids_bobine,poids_carton_vide').limit(5000);
@@ -1813,6 +1813,18 @@ async function importFromProduction() {
   });
   if (missingColisage.length) return toast('Colisage manquant pour : ' + [...new Set(missingColisage)].join(', ') + '. Complétez la fiche dans le module Colisage (quantité par carton, type de carton) avant d’importer.', 'error');
   if (!picked.length) return toast('Cochez au moins un lot ou produit avec une quantité.', 'warning');
+  // v0.7.0.8 : un carton incomplet n'est jamais fermé automatiquement : l'opérateur choisit.
+  const incompletes = picked.filter(p => !p.box && !p.isReception && !p.mixte && p.lot && +p.lot.qte_par_carton > 0 && p.qty % (+p.lot.qte_par_carton) > 0).map(p => ({ p, rem: p.qty % (+p.lot.qte_par_carton) }));
+  if (incompletes.length) {
+    const lignes = incompletes.map(({ p, rem }) => '• ' + p.lot.of_numero + ' · ' + p.lot.reference + ' : ' + fmtNum(p.qty - rem) + ' ' + p.lot.unite + ' en cartons pleins + ' + fmtNum(rem) + ' de reliquat').join('\n');
+    const choice = await askChoice('Carton incomplet', 'Ces lots ne remplissent pas exactement leurs cartons :\n' + lignes + '\n\nQue voulez-vous faire du reliquat ?', [['keep', 'Garder le reliquat en stock (importer seulement les cartons pleins)'], ['close', 'Fermer le carton incomplet tel quel'], ['cancel', 'Annuler l’import']]);
+    if (!choice) return;
+    if (choice === 'keep') {
+      for (const { p, rem } of incompletes) { p.qty -= rem; if (p.qty <= 0) { picked.splice(picked.indexOf(p), 1); continue; } const pkg = packingFor(p.lot, p.qty); p.cartons = pkg && !pkg.missing ? pkg.total : p.cartons; p.manual = false; }
+      if (!picked.length) return toast('Rien à importer : seuls des reliquats étaient sélectionnés. Ils restent en stock pour un carton mixte ou un complément ultérieur.', 'info');
+      toast('Reliquats laissés en stock (disponibles pour un prochain envoi ou un carton mixte).', 'success');
+    }
+  }
   const selectedOFs=new Set(picked.filter(line=>!line.box && !line.isReception).map(({lot})=>JSON.stringify([lot.of_numero,lot.reference,lot.client])));
   const loose=state.production.filter(lot=>lotAvail(lot).mixte>0&&
     selectedOFs.has(JSON.stringify([lot.of_numero,lot.reference,lot.client]))&&

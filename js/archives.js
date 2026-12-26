@@ -15,7 +15,7 @@ const LTArchives=(()=>{
    if(!data.length||rows.length>count)throw Error('Lecture incomplète, veuillez réessayer.');
   }
  }
- function mount(){/* v0.7.0.6 : bouton « Archives annuelles » retiré de l'interface ; read() et l'export restent disponibles. */}
+ function mount(){/* v0.7.0.8 : bouton « Archives annuelles » retiré de l'interface ; read() et l'export restent disponibles. */}
  return {today,read,mount};
 })();
 if(typeof module!=='undefined')module.exports=LTArchives;
