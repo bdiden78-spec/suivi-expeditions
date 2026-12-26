@@ -1,4 +1,4 @@
-/* v0.7.0.8 : date du jour en heure d'Algérie (Africa/Algiers), jamais en UTC ni en heure de l'appareil */
+/* v0.7.1.1 : date du jour en heure d'Algérie (Africa/Algiers), jamais en UTC ni en heure de l'appareil */
 function algiersToday() { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
 const THEME_KEY  = 'logitrak_theme';
 const LOCAL_KEY  = 'eurequat_expeditions_v1';
@@ -1204,7 +1204,7 @@ async function syncData(button) {
 function apShipmentParts(quantity, spec, settings) {
   return apCartons(quantity,spec,settings).map(group=>({type:group.carton,nb:group.count,qte:group.ids,poids:group.grossKg??group.netKg}));
 }
-/* v0.7.0.8 : petit dialogue à choix multiples (carton incomplet : fermer ou mixer) */
+/* v0.7.1.1 : petit dialogue à choix multiples (carton incomplet : fermer ou mixer) */
 function askChoice(title, text, buttons) {
   return new Promise(resolve => {
     const dlg = document.createElement('dialog'); dlg.className = 'panel'; dlg.style.cssText = 'max-width:34rem;width:94vw;padding:1rem;border-radius:12px;max-height:90vh;overflow:auto';
@@ -1333,24 +1333,34 @@ async function openAPShipmentPicker(preselectedOrderId=null) {
         const selected=await availableAPShipmentItems(seedId,true);
         if(!selected.length)throw Error('Ces paquets ne sont plus disponibles. Actualisez la liste.');
         for(const row of $$('#itemsBody tr'))if(!row.querySelector('[data-field="reference"]').value.trim()&&!row.querySelector('[data-field="designation"]').value.trim())row.remove();
-        let toImport=selected, mixRun=null;
-        const reliquats=selected.map(item=>{const pk=item.colisage_detail.ap_pack,spec=apProductSpec(pk.type);if(!spec||pk.groupId)return null;const cap=Math.round(apPackingSettings(pk.settings,spec).capacity*1000),q=Number(item.quantite),rem=cap>0?q%cap:0;return rem>0&&q>=1?{item,rem,cap,q}:null}).filter(Boolean);
+        let toImport=selected, mixOrderId=null;
+        const byOrder=new Map();selected.forEach(item=>{const pk=item.colisage_detail.ap_pack;if(pk.groupId)return;if(!byOrder.has(pk.orderId))byOrder.set(pk.orderId,[]);byOrder.get(pk.orderId).push(item);});
+        const reliquats=[],pos=x=>APReliquat.num8(x)??APReliquat.digits(x);
+        for(const [oid,items] of byOrder){
+          const pk=items[0].colisage_detail.ap_pack,spec=apProductSpec(pk.type);if(!spec)continue;
+          const cap=Math.round(apPackingSettings(pk.settings,spec).capacity*1000),q=items.reduce((n,i)=>n+Number(i.quantite),0),rem=cap>0?q%cap:0;if(rem<=0)continue;
+          const sorted=[...items].sort((a,b)=>pos(a.colisage_detail.ap_range?.first)-pos(b.colisage_detail.ap_range?.first)),tail=[];let left=rem;
+          for(let i=sorted.length-1;i>=0&&left>0;i--){const it=sorted[i],take=Math.min(Number(it.quantite),left),last=APReliquat.num8(it.colisage_detail.ap_range?.last);tail.push({item:it,take,first:last!==null?APReliquat.fmt8(last-take+1):'',last:last!==null?APReliquat.fmt8(last):''});left-=take;}
+          reliquats.push({oid,pk,q,rem,tail:tail.reverse()});
+        }
         if(reliquats.length){
-          const lignes=reliquats.map(r=>'• APN° '+r.item.colisage_detail.ap_pack.orderNumber+' : '+fmtNum(r.q-r.rem)+' ID en cartons pleins + '+fmtNum(r.rem)+' ID de reliquat ('+Math.ceil(r.rem/1000)+' paquet(s))').join('\n');
+          const lignes=reliquats.map(r=>'• APN° '+r.pk.orderNumber+' : '+fmtNum(r.q-r.rem)+' ID en cartons pleins + '+fmtNum(r.rem)+' ID de reliquat ('+Math.ceil(r.rem/1000)+' paquet(s))\n   Derniers paquets produits : '+r.tail.map(t=>t.first&&t.last?t.first+' → '+t.last:'(numéros non numériques)').join(' ; ')).join('\n');
           const choice=await askChoice('Carton incomplet','Cette commande ne remplit pas exactement ses cartons :\n'+lignes+'\n\nQue voulez-vous faire du reliquat ?',[['mix','Mixer le reliquat avec d’autres paquets'],['close','Fermer le carton incomplet tel quel'],['cancel','Annuler l’import']]);
           if(!choice)return;
           if(choice==='mix'){
+            const removeBy=new Map();for(const r of reliquats)for(const x of r.tail)removeBy.set(x.item,(removeBy.get(x.item)||0)+x.take);
             toImport=[];
-            for(const item of selected){const r=reliquats.find(x=>x.item===item);if(!r){toImport.push(item);continue;}
-              mixRun=mixRun||item;const q=r.q-r.rem;if(q<=0)continue;
+            for(const item of selected){const take=removeBy.get(item)||0;if(!take){toImport.push(item);continue;}
+              const q=Number(item.quantite)-take;if(q<=0)continue;
               const pk=item.colisage_detail.ap_pack,spec=apProductSpec(pk.type),settings={...pk.settings,regroupement_h2:false},parts=apShipmentParts(q,spec,settings);
               item.quantite=String(q);item.cartons=parts.reduce((n,p)=>n+p.nb,0);pk.settings=settings;item.colisage_detail.parts=parts;
-              const first=String(item.colisage_detail.ap_range?.first||'').replace(/\s/g,'');if(/^\d{8}$/.test(first))item.colisage_detail.ap_range.last=apFmt8(Number(first)+q-1);
+              const first=APReliquat.num8(item.colisage_detail.ap_range?.first);if(first!==null)item.colisage_detail.ap_range.last=APReliquat.fmt8(first+q-1);
               toImport.push(item);}
+            mixOrderId=reliquats[0].oid;
           }
         }
         toImport.forEach(addItemRow);updateModalTotals();picker.hidden=true;
-        if(mixRun){window.open('cartons-ap.html?client='+encodeURIComponent(mixRun.destinataire)+'&run='+encodeURIComponent(mixRun.colisage_detail.ap_production_id),'_blank');toast('Reliquat laissé en stock. Dans l’onglet ouvert, composez le carton mixte ; revenez ici puis utilisez « Importer un carton mixte AP ».','success');return;}
+        if(mixOrderId){const o0=selected.find(i=>i.colisage_detail.ap_pack.orderId===mixOrderId);window.open('cartons-ap.html?client='+encodeURIComponent(o0.destinataire)+'&order='+encodeURIComponent(mixOrderId),'_blank');toast('Reliquat laissé en stock. Dans l’onglet ouvert, composez le carton mixte ; revenez ici puis utilisez « Importer un carton mixte AP ».','success');return;}
         toast('Fractions importées et cartons recalculés.','success');
       }catch(error){console.error(error);toast('Import Algérie Poste : '+error.message,'error');}
       finally{importButton.disabled=false;}
@@ -1527,7 +1537,7 @@ async function loadProductionLots() {
     recData = [];
   }
 
-  // v0.7.0.8 : le colisage d'expédition vient de la FICHE de colisage actuelle de la référence (le lot garde sa copie historique).
+  // v0.7.1.1 : le colisage d'expédition vient de la FICHE de colisage actuelle de la référence (le lot garde sa copie historique).
   const ficheByRef = new Map();
   try {
     const fr = await state.supabase.from('colisage_ref').select('reference,type_carton,qte_par_carton,poids_bobine,poids_carton_vide').limit(5000);
@@ -1813,7 +1823,7 @@ async function importFromProduction() {
   });
   if (missingColisage.length) return toast('Colisage manquant pour : ' + [...new Set(missingColisage)].join(', ') + '. Complétez la fiche dans le module Colisage (quantité par carton, type de carton) avant d’importer.', 'error');
   if (!picked.length) return toast('Cochez au moins un lot ou produit avec une quantité.', 'warning');
-  // v0.7.0.8 : un carton incomplet n'est jamais fermé automatiquement : l'opérateur choisit.
+  // v0.7.1.1 : un carton incomplet n'est jamais fermé automatiquement : l'opérateur choisit.
   const incompletes = picked.filter(p => !p.box && !p.isReception && !p.mixte && p.lot && +p.lot.qte_par_carton > 0 && p.qty % (+p.lot.qte_par_carton) > 0).map(p => ({ p, rem: p.qty % (+p.lot.qte_par_carton) }));
   if (incompletes.length) {
     const lignes = incompletes.map(({ p, rem }) => '• ' + p.lot.of_numero + ' · ' + p.lot.reference + ' : ' + fmtNum(p.qty - rem) + ' ' + p.lot.unite + ' en cartons pleins + ' + fmtNum(rem) + ' de reliquat').join('\n');

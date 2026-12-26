@@ -734,6 +734,22 @@ async function deleteOrder(order, button) {
     await loadAP(); message('Commande supprimée.');
   });
 }
+/* v0.7.1.1 : fin de production d'une commande -> avertir du reliquat et lister les derniers paquets produits */
+async function showReliquatNotice(orderId) {
+  try {
+    const order = apState.orders.find(o => o.id === orderId);
+    if (!order || remainingForPrint(order) > 0) return;
+    const spec = apProductSpec(order.type_produit); if (!spec) return;
+    const runs = apState.runs.filter(r => r.commande_id === orderId && r.statut === 'TERMINE'); if (!runs.length) return;
+    const [lines, boxes] = await Promise.all([readLogiTrakRows(sb, 'lignes_expedition', 'id,ap_production_id,quantite,expedition_id'), readLogiTrakRows(sb, 'lt_ap_stock_boxes')]);
+    const cap = Math.round(apPackingSettings(runs[0], spec).capacity * 1000), info = APReliquat.orderReliquat({ runs, lines, boxes, cap });
+    if (!info.rem) return;
+    const fr = n => Number(n).toLocaleString('fr-FR'), shown = info.parts.slice(-30);
+    const list = shown.map(p => '• ' + p.first + ' → ' + p.last + ' (' + fr(p.quantity) + ' ID)').join('\n') + (info.parts.length > shown.length ? '\n… (' + (info.parts.length - shown.length) + ' autre(s) paquet(s) plus anciens)' : '');
+    const text = 'COMMANDE APN° ' + order.ap_numero + ' TERMINÉE — RELIQUAT À SÉCURISER\n\n' + fr(info.full) + ' carton(s) plein(s) de ' + fr(cap) + ' ID + un reliquat de ' + fr(info.rem) + ' ID (' + Math.ceil(info.rem / 1000) + ' paquet(s)).\n\nDerniers paquets produits à mettre de côté :\n' + list + '\n\nVérifiez ces numéros sur les paquets avant de les placer dans un carton mixte.\n\nOK = composer le carton mixte maintenant · Annuler = plus tard';
+    if (window.confirm(text)) window.open('cartons-ap.html?client=' + encodeURIComponent(order.client) + '&order=' + encodeURIComponent(order.id), '_blank');
+  } catch (error) { console.warn('Avertissement reliquat indisponible', error); }
+}
 async function validateAPPrint(run, button) {
   if(apNow()<printUnlockTime(run)) return message('Attendez la fin du compte à rebours avant de valider.',true);
   if (!canEdit(run)) return;
@@ -743,6 +759,7 @@ async function validateAPPrint(run, button) {
     delete $('#apPrintRows').dataset.orderId;
     await loadAP();
     message('Paquet validé et mis en stock.');
+    await showReliquatNotice(run.commande_id);
   });
 }
 
@@ -787,6 +804,7 @@ async function validateAndContinueAPPrint(run, button) {
       delete $('#apPrintRows').dataset.orderId;
       await loadAP();
       message('Paquet validé et mis en stock (commande complète).');
+      await showReliquatNotice(run.commande_id);
     }
   });
 }

@@ -1,12 +1,12 @@
 /* ==========================================================
    LogiTrak — Barre d'onglets, identité visuelle et contrôles
    Palette officielle Eurequat Algérie (Bleu marine, Cyan & Orange vif)
-   Version v0.7.0.8 — Thème Clair Dynamique & Personnalisation
+   Version v0.7.1.1 — Thème Clair Dynamique & Personnalisation
    ========================================================== */
 (function () {
   'use strict';
 
-  const APP_VERSION = 'v0.7.0.8';
+  const APP_VERSION = 'v0.7.1.1';
 
   /* ---------- Identité Visuelle Immuable Eurequat Algérie ---------- */
   const BRAND_LOGO = 'assets/logitrak-eurequat.jpg';
@@ -336,7 +336,7 @@
           <img src="assets/favicon.ico" alt="LogiTrak" width="44" height="44" style="width:44px;height:44px;object-fit:contain">
         </div>
         <div class="space-y-2">
-          <h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">v0.7.0.8</span></h3>
+          <h3 class="text-base font-extrabold text-slate-900">LogiTrak <span class="text-sky-600">v0.7.1.1</span></h3>
           <div class="p-3.5 rounded-xl border space-y-2" style="background:var(--bg-soft);border-color:var(--border)">
             <p class="text-xs text-slate-700 font-bold">
               Contacter le propriétaire sur :
@@ -703,7 +703,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 
-(()=>{const src=new URL('nos-apps.js?v=0.7.0.8',document.currentScript.src);const script=document.createElement('script');script.src=src.href;document.head.append(script);})();
+(()=>{const src=new URL('nos-apps.js?v=0.7.1.1',document.currentScript.src);const script=document.createElement('script');script.src=src.href;document.head.append(script);})();
 
 (()=>{if(window.logitrakProfile)window.dispatchEvent(new CustomEvent("logitrak-profile-ready"));})();
 
@@ -777,5 +777,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
-/* v0.7.0.8 — la molette ne modifie plus les champs numériques */
+/* v0.7.1.1 — la molette ne modifie plus les champs numériques */
 document.addEventListener('wheel',function(e){var t=document.activeElement;if(t&&t.tagName==='INPUT'&&t.type==='number'&&t===e.target)t.blur();},{passive:true});
