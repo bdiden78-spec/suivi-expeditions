@@ -4,6 +4,6 @@ select{font:inherit;padding:12px;border:1px solid #94a3b8;border-radius:10px;bac
 
 header img{width:48px;height:48px;border-radius:12px}
 
-/* v0.7.1.4 — pas de flèches +/- dans les champs numériques */
+/* v0.7.2.0 — pas de flèches +/- dans les champs numériques */
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}

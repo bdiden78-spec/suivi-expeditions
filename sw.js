@@ -1,6 +1,6 @@
-/* LogiTrak v0.7.1.4. Seuls l'écran hors connexion et son icône sont mis en cache. */
+/* LogiTrak v0.7.2.0. Seuls l'écran hors connexion et son icône sont mis en cache. */
 'use strict';
-const VERSION = '0.7.1.4';
+const VERSION = '0.7.2.0';
 const CACHE_PREFIX = 'logitrak-offline:' + self.registration.scope + ':';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const offlineURL = new URL('offline.html', self.registration.scope).href;

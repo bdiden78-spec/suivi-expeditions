@@ -1,4 +1,4 @@
-/* LogiTrak 0.7.1.4 — reliquat Algérie Poste calculé PAR COMMANDE sur les DERNIERS paquets produits. */
+/* LogiTrak 0.7.2.0 — reliquat Algérie Poste calculé PAR COMMANDE sur les DERNIERS paquets produits. */
 (function(){
  const digits=v=>Number(String(v??'').replace(/[^0-9]/g,''))||0;
  const num8=v=>{const d=String(v??'').replace(/\s/g,'');return /^\d{8}$/.test(d)?Number(d):null;};
