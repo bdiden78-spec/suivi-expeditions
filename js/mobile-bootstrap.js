@@ -20,5 +20,5 @@
   }
 })();
 
-/* v0.7.1.1 — la molette ne modifie plus les champs numériques */
+/* v0.7.1.4 — la molette ne modifie plus les champs numériques */
 document.addEventListener('wheel',function(e){var t=document.activeElement;if(t&&t.tagName==='INPUT'&&t.type==='number'&&t===e.target)t.blur();},{passive:true});
