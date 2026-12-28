@@ -80,7 +80,7 @@
   function packing(lot, qty) {
     const q = toInt(qty), qpc = toInt(lot && lot.qte_par_carton);
     if (q < 1) return null;
-    // v0.7.2.0 : sans quantité par carton, on ne devine plus « 1 carton par unité » (bug des 136 cartons).
+    // v0.7.2.1 : sans quantité par carton, on ne devine plus « 1 carton par unité » (bug des 136 cartons).
     if (qpc < 1) return { parts: [], total: 0, kg: 0, heavy: false, missing: true };
     const mainType = up(lot.type_carton) || 'H2';
     const full = Math.floor(q / qpc), rem = q % qpc, parts = [];

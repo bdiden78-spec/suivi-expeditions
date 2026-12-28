@@ -734,7 +734,7 @@ async function deleteOrder(order, button) {
     await loadAP(); message('Commande supprimée.');
   });
 }
-/* v0.7.2.0 : fin de production d'une commande -> avertir du reliquat et lister les derniers paquets produits */
+/* v0.7.2.1 : fin de production d'une commande -> avertir du reliquat et lister les derniers paquets produits */
 async function showReliquatNotice(orderId) {
   try {
     const order = apState.orders.find(o => o.id === orderId);
